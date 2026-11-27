@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, DimensionValue, Text, View } from 'react-native';
-import { PrimaryButton } from '../components/Buttons';
+import { DimensionValue, Text, View } from 'react-native';
+import { PrimaryButton, SecondaryButton } from '../components/Buttons';
+import { CurrentDateBadge } from '../components/CurrentDateBadge';
 import { EmptyState } from '../components/EmptyState';
 import { GridList } from '../components/GridList';
 import { ListCard } from '../components/ListCard';
@@ -17,6 +18,13 @@ import { formatINR, formatShortDate, isValidDateString, parseAmount, todayDateSt
 
 type RecordsSection = 'overview' | 'finance' | 'harvests';
 
+const SEASON_IDS: Record<string, number> = {
+  kharif: 1,
+  rabi: 2,
+  zaid: 3,
+  perennial: 4,
+};
+
 const EMPTY_FINANCE: FinanceFormState = { type: 'expense', category: 'seeds', amount: '', date: todayDateString(), notes: '' };
 const EMPTY_HARVEST: HarvestFormState = {
   cropId: null, plotId: null, harvestDate: todayDateString(), quantity: '', quantityUnit: 'kg', sellingPrice: '', buyer: '', notes: '',
@@ -25,7 +33,7 @@ const EMPTY_HARVEST: HarvestFormState = {
 export function RecordsScreen({
   t, language, lg, isMobile, gridColumns, cardWidth,
   activitiesCount, finance, harvests, crops, plots,
-  onDeleteFinanceConfirm, onDeleteHarvestConfirm, onError,
+  onDeleteFinanceConfirm, onDeleteHarvestConfirm, onError, onOpenExport,
 }: {
   t: Copy;
   language: Language;
@@ -49,6 +57,7 @@ export function RecordsScreen({
   onDeleteFinanceConfirm: (entry: FinanceEntry) => void;
   onDeleteHarvestConfirm: (harvest: Harvest) => void;
   onError: (message: string) => void;
+  onOpenExport: () => void;
 }) {
   const [section, setSection] = useState<RecordsSection>('overview');
 
@@ -84,7 +93,7 @@ export function RecordsScreen({
 
   const openAddFinance = (type: 'expense' | 'income') => {
     setEditingFinanceId(null);
-    setFinanceForm({ ...EMPTY_FINANCE, type });
+    setFinanceForm({ ...EMPTY_FINANCE, type, date: todayDateString() });
     setFinanceErrors({});
     setFinanceModalVisible(true);
   };
@@ -115,7 +124,12 @@ export function RecordsScreen({
   const [harvestForm, setHarvestForm] = useState<HarvestFormState>(EMPTY_HARVEST);
   const [harvestErrors, setHarvestErrors] = useState<{ quantity?: string; harvestDate?: string }>({});
 
-  const openAddHarvest = () => { setEditingHarvestId(null); setHarvestForm(EMPTY_HARVEST); setHarvestErrors({}); setHarvestModalVisible(true); };
+  const openAddHarvest = () => {
+    setEditingHarvestId(null);
+    setHarvestForm({ ...EMPTY_HARVEST, harvestDate: todayDateString() });
+    setHarvestErrors({});
+    setHarvestModalVisible(true);
+  };
   const openEditHarvest = (h: Harvest) => {
     setEditingHarvestId(h.id);
     setHarvestForm({
@@ -174,15 +188,22 @@ export function RecordsScreen({
               lg={lg}
             />
           </View>
+          <View style={{ marginBottom: 14 }}>
+            <SecondaryButton label={`📄 ${t.shareBackup}`} onPress={onOpenExport} />
+          </View>
           <SectionTitle title={t.seasonalHistory} lg={lg} />
           {seasonalGroups.length ? (
             <GridList
-              items={seasonalGroups.map(([season, list]) => ({ id: season.length, season, list }))}
+              items={seasonalGroups.map(([season, list], index) => ({
+                id: SEASON_IDS[season] ?? (index + 10),
+                season,
+                list,
+              }))}
               gridColumns={gridColumns}
               cardWidth={cardWidth}
               renderItem={group => (
                 <ListCard
-                  icon="📅"
+                  icon={<CurrentDateBadge />}
                   title={seasonLabel(language, group.season)}
                   meta={`${group.list.length} ${t.cropsTab.toLowerCase()}`}
                   note={group.list.map(c => c.cropName).join(', ')}
@@ -202,7 +223,7 @@ export function RecordsScreen({
             <View style={{ flex: 1 }}><PrimaryButton label={`＋ ${t.addExpense}`} onPress={() => openAddFinance('expense')} /></View>
             <View style={{ flex: 1 }}><PrimaryButton label={`＋ ${t.addIncome}`} onPress={() => openAddFinance('income')} /></View>
           </View>
-          {finance.loading ? <ActivityIndicator style={{ marginTop: 20 }} /> : finance.items.length ? (
+          {finance.items.length ? (
             <GridList
               items={finance.items}
               gridColumns={gridColumns}
@@ -228,7 +249,7 @@ export function RecordsScreen({
       {section === 'harvests' && (
         <>
           <PrimaryButton label={`＋ ${t.addHarvest}`} onPress={openAddHarvest} />
-          {harvests.loading ? <ActivityIndicator style={{ marginTop: 20 }} /> : harvests.items.length ? (
+          {harvests.items.length ? (
             <GridList
               items={harvests.items}
               gridColumns={gridColumns}

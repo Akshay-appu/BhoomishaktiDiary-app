@@ -1,6 +1,7 @@
 import {
-  createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword,
-  signOut, GoogleAuthProvider, signInWithCredential, signInWithPopup, type User,
+  createUserWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithCredential, signInWithPopup,
+  updateProfile, type User,
 } from 'firebase/auth';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
@@ -33,14 +34,24 @@ export function useAuth() {
   const [loading, setLoading] = useState(isFirebaseConfigured);
 
   useEffect(() => {
-    // loading's initial state already matches !isFirebaseConfigured, so
-    // there's nothing to flip synchronously when auth is null here.
     if (!auth) return;
-    const unsubscribe = onAuthStateChanged(auth, nextUser => {
-      setUser(nextUser);
-      setLoading(false);
-    });
-    return unsubscribe;
+    try {
+      const unsubscribe = onAuthStateChanged(auth, nextUser => {
+        setUser(nextUser);
+        setLoading(false);
+      });
+      return () => {
+        try {
+          if (typeof unsubscribe === 'function') {
+            unsubscribe();
+          }
+        } catch (err) {
+          console.warn('Auth unsubscribe failed:', err);
+        }
+      };
+    } catch (err) {
+      console.warn('onAuthStateChanged setup failed:', err);
+    }
   }, []);
 
   const requireAuth = useCallback(() => {
@@ -48,8 +59,34 @@ export function useAuth() {
     return auth;
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string) => {
-    await createUserWithEmailAndPassword(requireAuth(), email, password);
+  const signUp = useCallback(async (email: string, password: string, displayName?: string) => {
+    const cred = await createUserWithEmailAndPassword(requireAuth(), email, password);
+    if (displayName && cred.user) {
+      await updateProfile(cred.user, { displayName }).catch(() => {});
+    }
+    if (cred.user) {
+      // Trigger Firebase verification email (configurable under bhoomishakti.in in Firebase Console);
+      // fall back to default verification link if custom domain isn't yet allowlisted.
+      await sendEmailVerification(cred.user, {
+        url: 'https://bhoomishakti.in',
+        handleCodeInApp: false,
+      }).catch(() => sendEmailVerification(cred.user).catch(() => {}));
+    }
+  }, [requireAuth]);
+
+  const resendEmailVerification = useCallback(async (): Promise<boolean> => {
+    const currentUser = requireAuth().currentUser;
+    if (!currentUser || currentUser.emailVerified) return false;
+    try {
+      await sendEmailVerification(currentUser, {
+        url: 'https://bhoomishakti.in',
+        handleCodeInApp: false,
+      });
+      return true;
+    } catch {
+      await sendEmailVerification(currentUser);
+      return true;
+    }
   }, [requireAuth]);
 
   const signIn = useCallback(async (email: string, password: string) => {
@@ -79,6 +116,7 @@ export function useAuth() {
 
   return {
     user, loading, isFirebaseConfigured,
-    signUp, signIn, signOutUser, resetPassword, signInWithGoogleWeb, signInWithGoogleIdToken,
+    signUp, signIn, signOutUser, resetPassword, resendEmailVerification,
+    signInWithGoogleWeb, signInWithGoogleIdToken,
   };
 }

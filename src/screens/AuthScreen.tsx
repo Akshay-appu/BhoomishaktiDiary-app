@@ -5,6 +5,7 @@ import { FormField } from '../components/FormField';
 import { FormModal } from '../components/FormModal';
 import { authErrorKey, useAuth } from '../hooks/useAuth';
 import { Copy } from '../i18n/copy';
+import { notifyBhoomiEmailService } from '../services/notifications';
 import { shared } from '../styles/shared';
 
 type Mode = 'signIn' | 'signUp';
@@ -40,7 +41,12 @@ export function AuthScreen({
     setBusy(true);
     try {
       if (mode === 'signUp') {
-        await auth.signUp(email.trim(), password);
+        const cleanEmail = email.trim();
+        await auth.signUp(cleanEmail, password);
+        void notifyBhoomiEmailService({
+          event: 'account_created',
+          email: cleanEmail,
+        });
       } else {
         await auth.signIn(email.trim(), password);
       }
@@ -92,7 +98,7 @@ export function AuthScreen({
   return (
     <FormModal visible={visible} title={mode === 'signUp' ? t.createAccount : t.signIn} isMobile={isMobile} onClose={close}>
       <FormField label={t.emailField} value={email} onChangeText={setEmail} placeholder={t.emailPlaceholder} keyboardType="email-address" required />
-      <FormField label={t.passwordField} value={password} onChangeText={setPassword} placeholder={t.passwordPlaceholder} required />
+      <FormField label={t.passwordField} value={password} onChangeText={setPassword} placeholder={t.passwordPlaceholder} required secureTextEntry />
       {!!error && <Text style={shared.fieldError}>{error}</Text>}
       {!!info && <Text style={shared.statNote}>{info}</Text>}
 

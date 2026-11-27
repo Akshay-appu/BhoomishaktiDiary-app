@@ -2,10 +2,15 @@ import React, {
   useCallback, useEffect, useMemo, useRef, useState,
 } from 'react';
 import {
-  SafeAreaView, ScrollView, StatusBar, Text, TouchableOpacity, View,
+  Platform, ScrollView, StatusBar, Text, TouchableOpacity, View,
 } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import * as SplashScreen from 'expo-splash-screen';
 import * as SQLite from 'expo-sqlite';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { AlertModal } from './src/components/AlertModal';
+import { LanguageProvider } from './src/i18n/LanguageContext';
 import { useCrossPlatformAlert } from './src/hooks/useCrossPlatformAlert';
 import { useResponsive } from './src/hooks/useResponsive';
 import { useActivities } from './src/hooks/useActivities';
@@ -19,10 +24,11 @@ import { useAuth } from './src/hooks/useAuth';
 import { useClaimLocalData } from './src/hooks/useClaimLocalData';
 import { useSync } from './src/hooks/useSync';
 import { useAccountDeletion } from './src/hooks/useAccountDeletion';
+import { useWorkspaces } from './src/hooks/useWorkspaces';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { DeleteAccountModal } from './src/screens/DeleteAccountModal';
-import { openDatabase } from './src/db/schema';
-import { Crop, Entry, FinanceEntry, Harvest, Plot } from './src/db/schema';
+import { ExportReportModal } from './src/components/ExportReportModal';
+import { openDatabase, Crop, Entry, FinanceEntry, Harvest, Plot } from './src/db/schema';
 import { BackupData } from './src/db/backupRepo';
 import { copy, Language, languages } from './src/i18n/copy';
 import { seasonLabel } from './src/i18n/vocab';
@@ -33,13 +39,21 @@ import { FarmScreen } from './src/screens/FarmScreen';
 import { RecordsScreen } from './src/screens/RecordsScreen';
 import { MoreScreen } from './src/screens/MoreScreen';
 import { shared } from './src/styles/shared';
-import { CONTENT_MAX_WIDTH, NAV_MAX_WIDTH } from './src/theme';
+import { GREEN } from './src/theme';
+import { setupNotificationHandler, setupNotificationChannels } from './src/services/notifications';
 
 type Tab = 'Home' | 'Diary' | 'Farm' | 'Records' | 'More';
 
-export default function App() {
+if (Platform.OS !== 'web') {
+  void SplashScreen.preventAutoHideAsync().catch(() => {});
+}
+void openDatabase().catch(() => {});
+
+function MainApp() {
   const [db, setDb] = useState<SQLite.SQLiteDatabase | null>(null);
   const [dbReady, setDbReady] = useState(false);
+  const [bootTimedOut, setBootTimedOut] = useState(false);
+  const splashHiddenRef = useRef(false);
   const [tab, setTab] = useState<Tab>('Home');
   const [language, setLanguage] = useState<Language>('en');
   const [showAdd, setShowAdd] = useState(false);
@@ -51,21 +65,24 @@ export default function App() {
   const [activityCropId, setActivityCropId] = useState<number | null>(null);
   const [showAuth, setShowAuth] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
 
-  const { isMobile, lg, horizontalPadding, gridColumns, cardWidth } = useResponsive();
+  const { isMobile, lg, horizontalPadding, gridColumns, cardWidth, contentMaxWidth } = useResponsive();
   const { webAlert, setWebAlert, showAlert } = useCrossPlatformAlert();
   const auth = useAuth();
   // Every entity query is scoped by this value (see schema.ts's
   // SyncColumns): null while signed out (today's local-only behavior,
   // untouched), the Firebase uid once signed in.
   const ownerId: string | null = auth.user?.uid ?? null;
-  const activities = useActivities(db, dbReady, ownerId);
-  const profile = useFarmProfile(db, dbReady, ownerId);
-  const plots = usePlots(db, dbReady, ownerId);
-  const crops = useCrops(db, dbReady, ownerId);
-  const finance = useFinance(db, dbReady, ownerId);
-  const harvests = useHarvests(db, dbReady, ownerId);
-  const backup = useBackup(db, ownerId);
+  const workspaces = useWorkspaces(db, dbReady, ownerId);
+  const activeWsId = workspaces.activeWorkspaceId;
+  const activities = useActivities(db, dbReady, ownerId, activeWsId);
+  const profile = useFarmProfile(db, dbReady, ownerId, activeWsId);
+  const plots = usePlots(db, dbReady, ownerId, activeWsId);
+  const crops = useCrops(db, dbReady, ownerId, activeWsId);
+  const finance = useFinance(db, dbReady, ownerId, activeWsId);
+  const harvests = useHarvests(db, dbReady, ownerId, activeWsId);
+  const backup = useBackup(db, ownerId, activeWsId);
 
   const refreshAllEntities = useCallback(async () => {
     await Promise.all([
@@ -102,6 +119,34 @@ export default function App() {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    setupNotificationHandler();
+    const channelTimer = setTimeout(() => {
+      void setupNotificationChannels();
+    }, 300);
+    return () => clearTimeout(channelTimer);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const timer = setTimeout(() => setBootTimedOut(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Dismiss splash as soon as core SQLite schema is ready; entity lists, auth,
+  // and cloud sync populate asynchronously after HomeScreen renders.
+  const isBootReady = bootTimedOut || dbReady;
+
+  const hideSplashIfReady = useCallback(() => {
+    if (!isBootReady || splashHiddenRef.current || Platform.OS === 'web') return;
+    splashHiddenRef.current = true;
+    void SplashScreen.hideAsync().catch(() => {});
+  }, [isBootReady]);
+
+  useEffect(() => {
+    hideSplashIfReady();
+  }, [hideSplashIfReady]);
 
   useEffect(() => {
     if (!claimLocalData.pendingClaim) return;
@@ -211,51 +256,97 @@ export default function App() {
     ]);
   }, [backup, refreshAllEntities, showAlert, t.cancel, t.confirmRestore, t.replaceDataWarning, t.restoreSuccess, t.restoreWarningTitle]);
 
+  const activeWorkspace = workspaces.workspaces.find(w => (w.uuid ?? w.id) === activeWsId);
+  const workspaceName = activeWorkspace?.name ?? 'Default Workspace';
+
   const dateLabel = new Date().toLocaleDateString(
     language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN',
     { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
   );
 
-  return (
-    <SafeAreaView style={shared.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      <View style={shared.header}>
-        <View style={[shared.headerInner, { maxWidth: CONTENT_MAX_WIDTH, paddingHorizontal: horizontalPadding }]}>
-          <View style={shared.brandMark}><Text style={shared.brandLeaf}>✦</Text></View>
-          <View style={{ flex: 1 }}>
-            <Text style={[shared.brand, lg && shared.brandLg]}>BHOOMISHAKTI</Text>
-            <Text style={[shared.brandSub, lg && shared.brandSubLg]}>DIARY · {t.tagline}</Text>
-          </View>
-          <TouchableOpacity style={shared.langButton} onPress={() => {
-            const next: Language = language === 'en' ? 'kn' : language === 'kn' ? 'hi' : 'en';
-            setLanguage(next);
-          }}>
-            <Text style={shared.langButtonText}>{languages[language]}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+  const totalIncome = finance.items.filter(i => i.type === 'income').reduce((sum, i) => sum + i.amount, 0);
+  const totalExpenses = finance.items.filter(i => i.type === 'expense').reduce((sum, i) => sum + i.amount, 0);
+  const netBalance = totalIncome - totalExpenses;
 
-      <ScrollView
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0);
+
+  if (Platform.OS !== 'web' && !isBootReady) {
+    return null;
+  }
+
+  return (
+    <LanguageProvider language={language} setLanguage={setLanguage}>
+      <SafeAreaView edges={['left', 'right']} style={shared.safe} onLayout={hideSplashIfReady}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <View style={[
+          shared.header,
+          {
+            paddingTop: topInset,
+            minHeight: 62 + topInset,
+          }
+        ]}>
+          <View style={[shared.headerInner, { maxWidth: contentMaxWidth, paddingHorizontal: horizontalPadding }]}>
+            <View style={shared.brandMark} accessibilityLabel="BS Diary — BhoomiShakti">
+              <MaterialCommunityIcons
+                name="sprout"
+                size={12}
+                color="#C8F7C5"
+                style={shared.brandSproutAccent}
+              />
+              <MaterialCommunityIcons
+                name="book-open-page-variant"
+                size={22}
+                color="#FFFFFF"
+                style={shared.brandBookIcon}
+              />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, flexShrink: 1, marginRight: 8 }}>
+              <Text style={[shared.brand, lg && shared.brandLg]} numberOfLines={1}>BS DIARY</Text>
+              <Text style={[shared.brandSub, lg && shared.brandSubLg]} numberOfLines={1} ellipsizeMode="tail">BhoomiShakti · {t.tagline}</Text>
+            </View>
+            <TouchableOpacity
+              style={shared.langButton}
+              onPress={() => {
+                const next: Language = language === 'en' ? 'kn' : language === 'kn' ? 'hi' : 'en';
+                setLanguage(next);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Change language, current is ${languages[language]}`}
+            >
+              <Text style={shared.langButtonText}>{languages[language]}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <ScrollView
         contentContainerStyle={[
           shared.content,
-          { paddingHorizontal: horizontalPadding, paddingTop: isMobile ? 18 : 28, maxWidth: CONTENT_MAX_WIDTH, width: '100%', alignSelf: 'center' },
+          { paddingHorizontal: horizontalPadding, paddingTop: isMobile ? 18 : 28, maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
         keyboardShouldPersistTaps="handled"
       >
         {tab === 'Home' && (
           <HomeScreen
             t={t}
+            language={language}
             lg={lg}
             gridColumns={gridColumns}
             cardWidth={cardWidth}
             dateLabel={dateLabel}
             entries={activities.entries}
-            loading={activities.loading}
             plotsCount={plots.items.length}
+            cropsCount={crops.items.length}
+            workspaceName={workspaceName}
+            workspaceId={activeWsId}
+            db={db}
+            farmProfile={profile.profile}
+            financeTotals={{ totalIncome, totalExpenses, netBalance }}
             currentSeasonLabel={crops.items.length ? seasonLabel(language, crops.items[0].season) : ''}
             onAddPress={openAddActivity}
             onDeleteEntry={id => deleteActivity(id)}
             onViewAll={() => setTab('Diary')}
+            onOpenExport={() => setShowExportModal(true)}
           />
         )}
         {tab === 'Diary' && (
@@ -265,7 +356,6 @@ export default function App() {
             gridColumns={gridColumns}
             cardWidth={cardWidth}
             entries={activities.entries}
-            loading={activities.loading}
             onAddPress={openAddActivity}
             onEditEntry={openEditActivity}
             onDeleteEntry={id => deleteActivity(id)}
@@ -303,6 +393,7 @@ export default function App() {
             onDeleteFinanceConfirm={deleteFinanceConfirm}
             onDeleteHarvestConfirm={deleteHarvestConfirm}
             onError={message => showAlert('Save failed', message)}
+            onOpenExport={() => setShowExportModal(true)}
           />
         )}
         {tab === 'More' && (
@@ -317,23 +408,51 @@ export default function App() {
             onSignOutConfirm={() => auth.signOutUser()}
             onDeleteAccount={() => setShowDeleteAccount(true)}
             backup={backup}
+            workspaces={workspaces.workspaces}
+            activeWorkspaceId={workspaces.activeWorkspaceId}
+            onSwitchWorkspace={workspaces.switchWorkspace}
+            onCreateWorkspace={workspaces.createWorkspace}
+            onUpdateWorkspace={workspaces.updateWorkspace}
+            onDeleteWorkspace={workspaces.deleteWorkspace}
             onError={message => showAlert('Save failed', message)}
             onConfirmRestore={confirmRestore}
+            onOpenExport={() => setShowExportModal(true)}
+            db={db}
+            profile={profile}
           />
         )}
       </ScrollView>
 
-      <View style={shared.bottomNav}>
-        <View style={[shared.bottomNavInner, { maxWidth: isMobile ? '100%' : NAV_MAX_WIDTH }]}>
+      <View style={[shared.bottomNav, { paddingBottom: Math.max(8, insets.bottom) }]}>
+        <View style={[shared.bottomNavInner, { maxWidth: isMobile ? '100%' : contentMaxWidth, paddingHorizontal: horizontalPadding }]}>
           {([
-            ['Home', '⌂', t.home], ['Diary', '▤', t.diary], ['Farm', '♧', t.farm],
-            ['Records', '▣', t.records], ['More', '•••', t.more],
-          ] as [Tab, string, string][]).map(([key, icon, label]) => (
-            <TouchableOpacity key={key} style={shared.navItem} onPress={() => setTab(key)}>
-              <Text style={[shared.navIcon, tab === key && shared.navActive]}>{icon}</Text>
-              <Text style={[shared.navLabel, lg && shared.navLabelLg, tab === key && shared.navActive]}>{label}</Text>
-            </TouchableOpacity>
-          ))}
+            ['Home', tab === 'Home' ? 'home' : 'home-outline', t.home, 'ionic'],
+            ['Diary', tab === 'Diary' ? 'book' : 'book-outline', t.diary, 'ionic'],
+            ['Farm', tab === 'Farm' ? 'sprout' : 'sprout-outline', t.farm, 'mci'],
+            ['Records', tab === 'Records' ? 'bar-chart' : 'bar-chart-outline', t.records, 'ionic'],
+            ['More', tab === 'More' ? 'ellipsis-horizontal' : 'ellipsis-horizontal-outline', t.more, 'ionic'],
+          ] as [Tab, string, string, 'ionic' | 'mci'][]).map(([key, iconName, label, family]) => {
+            const isActive = tab === key;
+            const iconColor = isActive ? GREEN : '#87948A';
+            return (
+              <TouchableOpacity
+                key={key}
+                style={[shared.navItem, lg && shared.navItemLg, isActive && lg && shared.navItemLgActive]}
+                onPress={() => setTab(key)}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+              >
+                {family === 'mci' ? (
+                  <MaterialCommunityIcons name={iconName as any} size={22} color={iconColor} style={{ height: 25 }} />
+                ) : (
+                  <Ionicons name={iconName as any} size={22} color={iconColor} style={{ height: 25 }} />
+                )}
+                <Text style={[shared.navLabel, lg && shared.navLabelLg, isActive && shared.navActive]}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
@@ -370,7 +489,36 @@ export default function App() {
         onClose={() => setShowDeleteAccount(false)}
       />
 
+      <ExportReportModal
+        visible={showExportModal}
+        isMobile={isMobile}
+        t={t}
+        language={language}
+        db={db}
+        ownerId={ownerId}
+        workspaceId={activeWsId}
+        workspaceName={workspaceName}
+        userEmail={auth.user?.email ?? null}
+        counts={{
+          activities: activities.entries.length,
+          finance: finance.items.length,
+          harvests: harvests.items.length,
+        }}
+        onClose={() => setShowExportModal(false)}
+      />
+
       <AlertModal alert={webAlert} onClose={() => setWebAlert(null)} />
     </SafeAreaView>
+  </LanguageProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ErrorBoundary>
+        <MainApp />
+      </ErrorBoundary>
+    </SafeAreaProvider>
   );
 }

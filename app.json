@@ -1,19 +1,20 @@
 {
   "expo": {
-    "name": "BhoomiShaktiDiary-App",
+    "name": "BS Diary",
     "slug": "BhoomiShaktiDiary-App",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.bhoomishakti.diary",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.bhoomishakti.diary",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
+        "backgroundColor": "#1B5E20",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -23,7 +24,51 @@
     },
     "plugins": [
       "expo-sqlite",
-      "expo-web-browser"
-    ]
+      "expo-web-browser",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow BhoomiShakti Diary to use the microphone for voice typing.",
+          "speechRecognitionPermission": "Allow BhoomiShakti Diary to recognize speech."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow BhoomiShakti Diary to access your photos for bills and soil reports.",
+          "cameraPermission": "Allow BhoomiShakti Diary to use the camera to capture receipts and soil reports."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#1B5E20",
+          "sounds": ["./assets/sounds/farm_alarm.wav"]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow BhoomiShakti Diary to access your location for live local farm weather and spray advisories."
+        }
+      ],
+      "expo-sharing",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#1B5E20"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "125090d5-abbc-49e4-8ccf-2d58340316a8"
+      }
+    }
   }
 }
