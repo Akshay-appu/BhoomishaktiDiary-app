@@ -27,6 +27,7 @@ export type Copy = {
   farmName: string; farmNamePlaceholder: string;
   farmerName: string; farmerNamePlaceholder: string;
   village: string; villagePlaceholder: string;
+  taluk: string; talukPlaceholder: string;
   district: string; districtPlaceholder: string;
   stateField: string; statePlaceholder: string;
   totalArea: string; unit: string; profileIntro: string;
@@ -293,6 +294,165 @@ export type Copy = {
   reportGeneratedOn: string;
   reportNoRecords: string;
   reportWorkspaceLabel: string;
+
+  // Daily Market Ledger & Mandi Patti
+  marketTab: string;
+  dailyMarket: string;
+  dailyMarketSubtitle: string;
+  newMarketRecord: string;
+  editMarketRecord: string;
+  deleteMarketRecord: string;
+  noMarketRecordsYet: string;
+  addFirstMarketRecord: string;
+  liveClockLabel: string;
+  marketGrossIncome: string;
+  marketTotalExpenses: string;
+  marketNetProfit: string;
+  marketNetLoss: string;
+  pendingBaaki: string;
+  pendingCrates: string;
+  cratesPendingBadge: string;
+  boxesCountLabel: string;
+  marketLocationHeading: string;
+  marketNameLabel: string;
+  marketNamePlaceholder: string;
+  marketDateLabel: string;
+  marketTimeLabel: string;
+  timeNowBtn: string;
+  invalidTime: string;
+  vegetableBoxesHeading: string;
+  addVegetableBox: string;
+  quickAddVegetables: string;
+  vegetableNameLabel: string;
+  vegetableNamePlaceholder: string;
+  gradeOptionalLabel: string;
+  gradePlaceholder: string;
+  weightPerUnitLabel: string;
+  ratePerUnitLabel: string;
+  lineTotalLabel: string;
+  removeItem: string;
+  atLeastOneVegetable: string;
+  marketExpensesHeading: string;
+  addCustomExpense: string;
+  expenseLabelPlaceholder: string;
+  expenseCommissionPreset: string;
+  expenseTransportPreset: string;
+  expenseHamaliPreset: string;
+  expenseCrateRentPreset: string;
+  expensePercentToggle: string;
+  expenseFlatToggle: string;
+  expensePercentPlaceholder: string;
+  settlementHeading: string;
+  paymentStatusLabel: string;
+  pendingAmountLabel: string;
+  agentNameLabel: string;
+  agentNamePlaceholder: string;
+  cratesSentLabel: string;
+  cratesReturnedLabel: string;
+  attachPattiPhoto: string;
+  pattiCameraBtn: string;
+  pattiGalleryBtn: string;
+  removePattiPhoto: string;
+  darkSlipModeOn: string;
+  darkSlipModeOff: string;
+  exportMarketLedgerCsv: string;
+  exportPattiPdf: string;
+  exportDayCsv: string;
+  marketPattiTitle: string;
+  marketPattiFooter: string;
+  shareMarketPdfDialog: string;
+  shareMarketCsvDialog: string;
+  marketExportNoRecords: string;
+  mandiAlarmTitle: string;
+  mandiAlarmSubtitle: string;
+  mandiAlarmTimeLabel: string;
+  mandiAlarmCustomTimePlaceholder: string;
+  mandiAlarmSetTimeBtn: string;
+  mandiAlarmNotifTitle: string;
+  mandiAlarmNotifBody: string;
+  mandiAlarmScheduledNote: string;
+
+  // User-Owned Google Drive BYOC Backup & Report Vault
+  driveCardTitle: string;
+  driveCardSubtitle: string;
+  driveConnectBtn: string;
+  driveReconnectBtn: string;
+  driveDisconnectBtn: string;
+  driveConnectedBadge: string;
+  driveConnectedAs: string;
+  driveLastBackup: string;
+  driveNeverBackedUp: string;
+  driveBackupNowBtn: string;
+  driveBackingUp: string;
+  driveBackupSuccess: string;
+  driveRestoreBtn: string;
+  driveCheckingBackup: string;
+  driveRestoreNewerWarning: string;
+  saveToMyDrive: string;
+  savingToDrive: string;
+  savedToDriveSuccess: string;
+  saveReportToDriveDesc: string;
+  driveErrorNotConfigured: string;
+  driveErrorNotConnected: string;
+  driveErrorTokenExpired: string;
+  driveErrorQuotaExceeded: string;
+  driveErrorNetwork: string;
+  driveErrorNoBackup: string;
+  driveErrorInvalidBackup: string;
+  driveErrorCancelled: string;
+  driveErrorGeneric: string;
+
+  // Warranty Slips, Expiry Alarms & Notification Troubleshooting
+  vaultCatWarrantySlip: string;
+  warrantyItemNameLabel: string;
+  warrantyItemNamePlaceholder: string;
+  warrantyExpiryDateLabel: string;
+  warrantyQuickDurationLabel: string;
+  warrantyAlertBeforeLabel: string;
+  warrantyAlertSameDay: string;
+  warrantyAlert3Days: string;
+  warrantyAlert7Days: string;
+  warrantyAlert15Days: string;
+  warrantyInvalidExpiryMsg: string;
+  warrantyExpiresInDays: string;
+  warrantyExpiringToday: string;
+  warrantyExpired: string;
+  warrantyExpiryNotifTitle: string;
+  warrantyExpiryNotifBody: string;
+  warrantyPreExpiryNotifTitle: string;
+  warrantyPreExpiryNotifBody: string;
+  alarmTroubleshootHint: string;
+
+  // Phase 2 Sprint 6 — Slip Reference Code, Buyer/Mandi Insights & Share BS Diary
+  marketSlipRefLabel: string;
+  marketViewDailySlips: string;
+  marketViewByBuyerMarket: string;
+  unnamedMarketOrBuyer: string;
+  tripsCountLabel: string;
+  tripSingleLabel: string;
+  unitsCountLabel: string;
+  latestTripLabel: string;
+  marketSummaryCsvHeading: string;
+  tripsColumnLabel: string;
+  totalUnitsColumnLabel: string;
+  shareAppTitle: string;
+  shareAppSubtitle: string;
+  shareAppBtn: string;
+  shareAppCopyBtn: string;
+  shareAppCopied: string;
+  shareAppMessage: string;
+
+  // Phase 2 Sprint 7 — Custom Items Box & Buyer/Marketer Income/Expense
+  customItemsNoteLabel: string;
+  customItemsNotePlaceholder: string;
+  buyerMarketerSectionHeading: string;
+  buyerMarketerSectionHint: string;
+  buyerIncomeLabel: string;
+  buyerExpenseLabel: string;
+  buyerMarketerNetLabel: string;
+  settledAmountLabel: string;
+  settledAmountShort: string;
+  fillPendingBalanceBtn: string;
 };
 
 export const copy: Record<Language, Copy> = {
@@ -324,6 +484,7 @@ export const copy: Record<Language, Copy> = {
     farmName: 'Farm name', farmNamePlaceholder: 'e.g. Green Valley Farm',
     farmerName: 'Farmer name', farmerNamePlaceholder: 'e.g. Ramesh Kumar',
     village: 'Village', villagePlaceholder: 'e.g. Hosahalli',
+    taluk: 'Taluk', talukPlaceholder: 'e.g. Nanjangud',
     district: 'District', districtPlaceholder: 'e.g. Mysuru',
     stateField: 'State', statePlaceholder: 'e.g. Karnataka',
     totalArea: 'Total land area', unit: 'Unit',
@@ -486,11 +647,11 @@ export const copy: Record<Language, Copy> = {
     chooseAlarmTone: 'Choose Alarm Tone',
     previewAlarmTone: 'Preview Tone',
     alarmTonePreviewing: 'Alarm tone preview triggered — check your sound and volume!',
-    alarmTonePreviewTitle: '🔔 BS Diary Alarm Tone',
+    alarmTonePreviewTitle: 'BS Diary Alarm Tone',
     alarmTonePreviewBody: 'Farm Chime alarm preview. Tap Choose Alarm Tone anytime to pick your device alarm sound.',
     morningWeatherAlert: 'Morning Weather & Spray Alert (6:30 AM)',
     morningWeatherAlertSubtitle: 'Daily 6:30 AM alert to check local wind, rain risk, and safe spraying conditions before field work.',
-    morningWeatherAlertNotifTitle: '☀️ Morning Weather & Spray Alert',
+    morningWeatherAlertNotifTitle: 'Morning Weather & Spray Alert',
     morningWeatherAlertNotifBody: 'Check wind speed, rain risk, and today’s safe spraying window in BS Diary before heading to your field.',
 
     daysCultivatedLabel: 'Days Already Cultivated',
@@ -616,6 +777,160 @@ export const copy: Record<Language, Copy> = {
     reportGeneratedOn: 'Generated on',
     reportNoRecords: 'No records recorded yet.',
     reportWorkspaceLabel: 'Workspace',
+
+    marketTab: 'Market',
+    dailyMarket: 'Daily Market',
+    dailyMarketSubtitle: 'Log early-morning mandi sales, vegetable boxes, expenses & net profit.',
+    newMarketRecord: 'New Market Record',
+    editMarketRecord: 'Edit Market Record',
+    deleteMarketRecord: 'Delete market record?',
+    noMarketRecordsYet: 'No market records yet',
+    addFirstMarketRecord: 'Tap "+ New Market Record" to log today’s vegetable boxes, mandi expenses, and net profit.',
+    liveClockLabel: 'Live',
+    marketGrossIncome: 'Gross Income',
+    marketTotalExpenses: 'Market Expenses',
+    marketNetProfit: 'Net Profit',
+    marketNetLoss: 'Net Loss',
+    pendingBaaki: 'Pending Baaki',
+    pendingCrates: 'Pending Crates',
+    cratesPendingBadge: '{count} crates pending',
+    boxesCountLabel: '{count} items',
+    marketLocationHeading: 'Market Location & Time',
+    marketNameLabel: 'Market / APMC Name',
+    marketNamePlaceholder: 'e.g. KR Market / APMC Yard',
+    marketDateLabel: 'Market Date',
+    marketTimeLabel: 'Market Time (24h)',
+    timeNowBtn: 'Now',
+    invalidTime: 'Enter a valid time as HH:MM (00:00–23:59).',
+    vegetableBoxesHeading: 'Vegetable Boxes',
+    addVegetableBox: 'Add Vegetable Box',
+    quickAddVegetables: 'Quick tap to add:',
+    vegetableNameLabel: 'Vegetable Name',
+    vegetableNamePlaceholder: 'e.g. Tomato, Beans, Chilli…',
+    gradeOptionalLabel: 'Grade (optional)',
+    gradePlaceholder: 'e.g. Grade A / Local',
+    weightPerUnitLabel: 'Wt/Unit kg (opt)',
+    ratePerUnitLabel: 'Rate / Unit (₹)',
+    lineTotalLabel: 'Line Total',
+    removeItem: 'Remove',
+    atLeastOneVegetable: 'Add at least one vegetable box with a name.',
+    marketExpensesHeading: 'Market Expenses',
+    addCustomExpense: 'Add Custom Expense',
+    expenseLabelPlaceholder: 'e.g. Entry fee, Weighbridge…',
+    expenseCommissionPreset: 'Mandi Commission / Dalali',
+    expenseTransportPreset: 'Transport / Tempo',
+    expenseHamaliPreset: 'Hamali / Unloading',
+    expenseCrateRentPreset: 'Crate Rent',
+    expensePercentToggle: '% of Gross',
+    expenseFlatToggle: 'Flat ₹',
+    expensePercentPlaceholder: 'e.g. 8',
+    settlementHeading: 'Settlement, Crates & Patti Photo',
+    paymentStatusLabel: 'Payment Status',
+    pendingAmountLabel: 'Pending Amount (₹)',
+    agentNameLabel: 'Agent / Buyer Name (optional)',
+    agentNamePlaceholder: 'e.g. Sri Lakshmi Traders',
+    cratesSentLabel: 'Crates Sent',
+    cratesReturnedLabel: 'Crates Returned',
+    attachPattiPhoto: 'Attach Patti Photo (optional)',
+    pattiCameraBtn: 'Camera',
+    pattiGalleryBtn: 'Gallery',
+    removePattiPhoto: 'Remove Photo',
+    darkSlipModeOn: 'Dark Slip',
+    darkSlipModeOff: 'Light Slip',
+    exportMarketLedgerCsv: 'Export Ledger (Excel/CSV)',
+    exportPattiPdf: 'PDF Patti',
+    exportDayCsv: 'Excel (.csv)',
+    marketPattiTitle: 'DAILY MARKET PATTI',
+    marketPattiFooter: 'BhoomiShakti Daily Market Ledger · bhoomishakti.in',
+    shareMarketPdfDialog: 'Share BhoomiShakti Market Patti (PDF)',
+    shareMarketCsvDialog: 'Share BhoomiShakti Market Sheet (Excel/CSV)',
+    marketExportNoRecords: 'No market records to export yet.',
+    mandiAlarmTitle: 'Mandi Morning Wake-Up Alarm',
+    mandiAlarmSubtitle: 'Loud daily wake-up alarm before early-morning market loading and travel.',
+    mandiAlarmTimeLabel: 'Alarm Time',
+    mandiAlarmCustomTimePlaceholder: 'HH:MM (e.g. 03:15)',
+    mandiAlarmSetTimeBtn: 'Set Time',
+    mandiAlarmNotifTitle: 'Mandi Morning Alarm',
+    mandiAlarmNotifBody: 'Time to prepare for the morning mandi! Open BS Diary to log today’s vegetable boxes.',
+    mandiAlarmScheduledNote: 'Scheduled daily at {time}',
+
+    driveCardTitle: 'My Google Drive Backup (15 GB Free)',
+    driveCardSubtitle: 'Back up your entire diary privately to your own Google Drive and archive Market Pattis in your "BS Diary" folder.',
+    driveConnectBtn: 'Connect Google Drive',
+    driveReconnectBtn: 'Reconnect Drive',
+    driveDisconnectBtn: 'Disconnect',
+    driveConnectedBadge: 'Connected',
+    driveConnectedAs: 'Connected to Google Drive',
+    driveLastBackup: 'Last Drive backup',
+    driveNeverBackedUp: 'Not backed up to Drive yet',
+    driveBackupNowBtn: 'Back Up Now to My Drive',
+    driveBackingUp: 'Backing up to Google Drive…',
+    driveBackupSuccess: 'Backed up {count} workspace(s) safely to your Google Drive.',
+    driveRestoreBtn: 'Restore from My Drive',
+    driveCheckingBackup: 'Checking backup in Google Drive…',
+    driveRestoreNewerWarning: 'Note: This device has newer local edits than the Drive backup. Review carefully before restoring.',
+    saveToMyDrive: 'Save to My Drive',
+    savingToDrive: 'Saving to Drive…',
+    savedToDriveSuccess: 'Saved to your "BS Diary" folder in Google Drive.',
+    saveReportToDriveDesc: 'Archive this farm report directly inside your "BS Diary" Google Drive folder.',
+    driveErrorNotConfigured: 'Google Drive OAuth Client IDs are not configured in this build yet.',
+    driveErrorNotConnected: 'Connect your Google Drive first to use Drive backup and archiving.',
+    driveErrorTokenExpired: 'Your Google Drive session expired. Tap Connect Google Drive to sign in again.',
+    driveErrorQuotaExceeded: 'Your 15 GB Google Drive storage is full. Your records remain safely saved on this device.',
+    driveErrorNetwork: 'No internet connection. Your records stay safely saved on this device until you are back online.',
+    driveErrorNoBackup: 'No backup file was found in your Google Drive for this workspace yet.',
+    driveErrorInvalidBackup: 'The backup file in Google Drive could not be read.',
+    driveErrorCancelled: 'Google Drive sign-in was cancelled.',
+    driveErrorGeneric: 'Google Drive action could not complete. Please try again.',
+
+    vaultCatWarrantySlip: 'Warranty Slip',
+    warrantyItemNameLabel: 'Equipment / Item Name',
+    warrantyItemNamePlaceholder: 'e.g. Borewell Motor, Battery Sprayer, Tractor…',
+    warrantyExpiryDateLabel: 'Warranty Expiry Date (YYYY-MM-DD)',
+    warrantyQuickDurationLabel: 'Quick warranty duration:',
+    warrantyAlertBeforeLabel: 'Expiry Alarm Reminder',
+    warrantyAlertSameDay: 'Same Day',
+    warrantyAlert3Days: '3 Days Before',
+    warrantyAlert7Days: '7 Days Before',
+    warrantyAlert15Days: '15 Days Before',
+    warrantyInvalidExpiryMsg: 'Please enter a valid warranty expiry date as YYYY-MM-DD.',
+    warrantyExpiresInDays: 'Expires in {days}d',
+    warrantyExpiringToday: 'Expiring Today',
+    warrantyExpired: 'Expired',
+    warrantyExpiryNotifTitle: 'Warranty Expires Today · BS Diary',
+    warrantyExpiryNotifBody: 'Your warranty for {item} expires today ({date}). Open BS Diary Vault to check the warranty slip.',
+    warrantyPreExpiryNotifTitle: 'Warranty Expiring in {days} Days · BS Diary',
+    warrantyPreExpiryNotifBody: 'Your warranty for {item} expires on {date} ({days} days left). Check your slip in BS Diary Vault.',
+    alarmTroubleshootHint: 'Tip: Keep your phone Alarm volume up and allow BS Diary notifications in Android Settings so alarms ring and vibrate loudly.',
+
+    marketSlipRefLabel: 'Slip Ref',
+    marketViewDailySlips: 'Daily Slips',
+    marketViewByBuyerMarket: 'By Market / Buyer',
+    unnamedMarketOrBuyer: 'General Market / Direct Sale',
+    tripsCountLabel: '{count} trips',
+    tripSingleLabel: '1 trip',
+    unitsCountLabel: '{count} boxes/units',
+    latestTripLabel: 'Latest',
+    marketSummaryCsvHeading: 'Summary by Market / Buyer',
+    tripsColumnLabel: 'Trips',
+    totalUnitsColumnLabel: 'Total Boxes/Units',
+    shareAppTitle: 'Share BS Diary',
+    shareAppSubtitle: 'Invite fellow farmers to track daily farm work, mandi pattis, and crop growth offline.',
+    shareAppBtn: 'Share BS Diary',
+    shareAppCopyBtn: 'Copy Invite',
+    shareAppCopied: 'Share message copied to clipboard.',
+    shareAppMessage: 'BS Diary by BhoomiShakti — Track daily farm activities, mandi sales pattis, crop stages, and expenses offline.\nOpen App: https://app.bhoomishakti.in\nWebsite: https://www.bhoomishakti.in/',
+
+    customItemsNoteLabel: 'Custom Items / Extra Details (Optional)',
+    customItemsNotePlaceholder: 'e.g. 2 bags loose chilli, sample crates, mixed lot details…',
+    buyerMarketerSectionHeading: 'Buyer / Marketer Income & Expenses (Optional)',
+    buyerMarketerSectionHint: 'Optional for traders, agents, or marketers to track their own margin on this slip.',
+    buyerIncomeLabel: 'Buyer/Marketer Income (₹)',
+    buyerExpenseLabel: 'Buyer/Marketer Expenses (₹)',
+    buyerMarketerNetLabel: 'Buyer/Marketer Net',
+    settledAmountLabel: 'Amount Settled / Paid (₹)',
+    settledAmountShort: 'Settled',
+    fillPendingBalanceBtn: 'Fill balance',
   },
   kn: {
     tagline: 'ಪ್ರತಿ ಹೊಲದ ಕಥೆ, ಒಂದೇ ಡೈರಿಯಲ್ಲಿ',
@@ -645,6 +960,7 @@ export const copy: Record<Language, Copy> = {
     farmName: 'ಹೊಲದ ಹೆಸರು', farmNamePlaceholder: 'ಉದಾ. ಹಸಿರು ಕಣಿವೆ ಫಾರ್ಮ್',
     farmerName: 'ರೈತರ ಹೆಸರು', farmerNamePlaceholder: 'ಉದಾ. ರಮೇಶ್ ಕುಮಾರ್',
     village: 'ಗ್ರಾಮ', villagePlaceholder: 'ಉದಾ. ಹೊಸಹಳ್ಳಿ',
+    taluk: 'ತಾಲ್ಲೂಕು', talukPlaceholder: 'ಉದಾ. ನಂಜನಗೂಡು',
     district: 'ಜಿಲ್ಲೆ', districtPlaceholder: 'ಉದಾ. ಮೈಸೂರು',
     stateField: 'ರಾಜ್ಯ', statePlaceholder: 'ಉದಾ. ಕರ್ನಾಟಕ',
     totalArea: 'ಒಟ್ಟು ಭೂಮಿಯ ವಿಸ್ತೀರ್ಣ', unit: 'ಅಳತೆ ಘಟಕ',
@@ -807,11 +1123,11 @@ export const copy: Record<Language, Copy> = {
     chooseAlarmTone: 'ಅಲಾರಾಂ ಶಬ್ದ ಆಯ್ಕೆ ಮಾಡಿ',
     previewAlarmTone: 'ಶಬ್ದ ಆಲಿಸಿ',
     alarmTonePreviewing: 'ಅಲಾರಾಂ ಶಬ್ದ ಪೂರ್ವವೀಕ್ಷಣೆ ಕಳುಹಿಸಲಾಗಿದೆ — ನಿಮ್ಮ ಫೋನ್ ಶಬ್ದವನ್ನು ಪರಿಶೀಲಿಸಿ!',
-    alarmTonePreviewTitle: '🔔 ಬಿಎಸ್ ಡೈರಿ ಅಲಾರಾಂ ಶಬ್ದ',
+    alarmTonePreviewTitle: 'ಬಿಎಸ್ ಡೈರಿ ಅಲಾರಾಂ ಶಬ್ದ',
     alarmTonePreviewBody: 'ಕೃಷಿ ಗಂಟೆ ಅಲಾರಾಂ ಪೂರ್ವವೀಕ್ಷಣೆ. ನಿಮ್ಮ ಫೋನ್ ಅಲಾರಾಂ ಶಬ್ದ ಬದಲಿಸಲು ಅಲಾರಾಂ ಶಬ್ದ ಆಯ್ಕೆ ಮಾಡಿ ಒತ್ತಿ.',
     morningWeatherAlert: 'ಬೆಳಗಿನ ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಎಚ್ಚರಿಕೆ (ಬೆಳಿಗ್ಗೆ 6:30)',
     morningWeatherAlertSubtitle: 'ಹೊಲದ ಕೆಲಸದ ಮೊದಲು ಗಾಳಿ, ಮಳೆ ಸಾಧ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಸಿಂಪಡಣೆ ಸಮಯ ಪರಿಶೀಲಿಸಲು ಬೆಳಿಗ್ಗೆ 6:30 ಗಂಟೆಗೆ ಎಚ್ಚರಿಕೆ.',
-    morningWeatherAlertNotifTitle: '☀️ ಬೆಳಗಿನ ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಎಚ್ಚರಿಕೆ',
+    morningWeatherAlertNotifTitle: 'ಬೆಳಗಿನ ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಎಚ್ಚರಿಕೆ',
     morningWeatherAlertNotifBody: 'ಹೊಲಕ್ಕೆ ಹೋಗುವ ಮೊದಲು ಬಿಎಸ್ ಡೈರಿಯಲ್ಲಿ ಇಂದಿನ ಗಾಳಿ, ಮಳೆ ಸಾಧ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಸಿಂಪಡಣೆ ಸಮಯ ಪರಿಶೀಲಿಸಿ.',
 
     daysCultivatedLabel: 'ಈಗಾಗಲೇ ಬೆಳೆದ ದಿನಗಳು',
@@ -937,6 +1253,160 @@ export const copy: Record<Language, Copy> = {
     reportGeneratedOn: 'ರಚಿಸಿದ ದಿನಾಂಕ',
     reportNoRecords: 'ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.',
     reportWorkspaceLabel: 'ಕಾರ್ಯಕ್ಷೇತ್ರ',
+
+    marketTab: 'ಮಾರುಕಟ್ಟೆ',
+    dailyMarket: 'ದೈನಂದಿನ ಮಾರುಕಟ್ಟೆ',
+    dailyMarketSubtitle: 'ಬೆಳಗಿನ ಮಂಡಿ ಮಾರಾಟ, ತರಕಾರಿ ಬಾಕ್ಸ್, ಖರ್ಚು ಮತ್ತು ನಿವ್ವಳ ಲಾಭ ದಾಖಲಿಸಿ.',
+    newMarketRecord: 'ಹೊಸ ಮಾರುಕಟ್ಟೆ ದಾಖಲೆ',
+    editMarketRecord: 'ಮಾರುಕಟ್ಟೆ ದಾಖಲೆ ಸಂಪಾದಿಸಿ',
+    deleteMarketRecord: 'ಮಾರುಕಟ್ಟೆ ದಾಖಲೆಯನ್ನು ಅಳಿಸಬೇಕೇ?',
+    noMarketRecordsYet: 'ಇನ್ನೂ ಮಾರುಕಟ್ಟೆ ದಾಖಲೆಗಳಿಲ್ಲ',
+    addFirstMarketRecord: 'ಇಂದಿನ ತರಕಾರಿ ಬಾಕ್ಸ್, ಮಂಡಿ ಖರ್ಚು ಮತ್ತು ನಿವ್ವಳ ಲಾಭ ದಾಖಲಿಸಲು "+ ಹೊಸ ಮಾರುಕಟ್ಟೆ ದಾಖಲೆ" ಒತ್ತಿ.',
+    liveClockLabel: 'ಲೈವ್',
+    marketGrossIncome: 'ಒಟ್ಟು ಆದಾಯ',
+    marketTotalExpenses: 'ಮಾರುಕಟ್ಟೆ ಖರ್ಚು',
+    marketNetProfit: 'ನಿವ್ವಳ ಲಾಭ',
+    marketNetLoss: 'ನಿವ್ವಳ ನಷ್ಟ',
+    pendingBaaki: 'ಬಾಕಿ ಮೊತ್ತ',
+    pendingCrates: 'ಬಾಕಿ ಕ್ರೇಟ್‌ಗಳು',
+    cratesPendingBadge: '{count} ಕ್ರೇಟ್ ಬಾಕಿ',
+    boxesCountLabel: '{count} ಬಗೆಗಳು',
+    marketLocationHeading: 'ಮಾರುಕಟ್ಟೆ ಸ್ಥಳ ಮತ್ತು ಸಮಯ',
+    marketNameLabel: 'ಮಾರುಕಟ್ಟೆ / ಎಪಿಎಂಸಿ ಹೆಸರು',
+    marketNamePlaceholder: 'ಉದಾ. ಕೆಆರ್ ಮಾರುಕಟ್ಟೆ / ಎಪಿಎಂಸಿ ಯಾರ್ಡ್',
+    marketDateLabel: 'ಮಾರುಕಟ್ಟೆ ದಿನಾಂಕ',
+    marketTimeLabel: 'ಮಾರುಕಟ್ಟೆ ಸಮಯ (24ಗಂ)',
+    timeNowBtn: 'ಈಗ',
+    invalidTime: 'ಸರಿಯಾದ ಸಮಯವನ್ನು HH:MM (00:00–23:59) ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.',
+    vegetableBoxesHeading: 'ತರಕಾರಿ ಬಾಕ್ಸ್‌ಗಳು',
+    addVegetableBox: 'ತರಕಾರಿ ಬಾಕ್ಸ್ ಸೇರಿಸಿ',
+    quickAddVegetables: 'ತಕ್ಷಣ ಸೇರಿಸಲು ಒತ್ತಿ:',
+    vegetableNameLabel: 'ತರಕಾರಿ ಹೆಸರು',
+    vegetableNamePlaceholder: 'ಉದಾ. ಟೊಮೆಟೊ, ಬೀನ್ಸ್, ಮೆಣಸಿನಕಾಯಿ…',
+    gradeOptionalLabel: 'ಗ್ರೇಡ್ (ಐಚ್ಛಿಕ)',
+    gradePlaceholder: 'ಉದಾ. ಗ್ರೇಡ್ ಎ / ನಾಟಿ',
+    weightPerUnitLabel: 'ತೂಕ/ಘಟಕ ಕೆ.ಜಿ (ಐಚ್ಛಿಕ)',
+    ratePerUnitLabel: 'ಪ್ರತಿ ಘಟಕ ದರ (₹)',
+    lineTotalLabel: 'ಒಟ್ಟು ಮೊತ್ತ',
+    removeItem: 'ತೆಗೆಯಿರಿ',
+    atLeastOneVegetable: 'ಹೆಸರಿರುವ ಕನಿಷ್ಠ ಒಂದು ತರಕಾರಿ ಬಾಕ್ಸ್ ಸೇರಿಸಿ.',
+    marketExpensesHeading: 'ಮಾರುಕಟ್ಟೆ ಖರ್ಚುಗಳು',
+    addCustomExpense: 'ಇತರೆ ಖರ್ಚು ಸೇರಿಸಿ',
+    expenseLabelPlaceholder: 'ಉದಾ. ಪ್ರವೇಶ ಶುಲ್ಕ, ತೂಕ ಶುಲ್ಕ…',
+    expenseCommissionPreset: 'ಮಂಡಿ ಕಮಿಷನ್ / ದಲ್ಲಾಳಿ',
+    expenseTransportPreset: 'ಸಾಗಣೆ / ಟೆಂಪೋ ಬಾಡಿಗೆ',
+    expenseHamaliPreset: 'ಹಮಾಲಿ / ಇಳಿಸುವಿಕೆ',
+    expenseCrateRentPreset: 'ಕ್ರೇಟ್ ಬಾಡಿಗೆ',
+    expensePercentToggle: '% ಆದಾಯದ',
+    expenseFlatToggle: 'ನಿಗದಿತ ₹',
+    expensePercentPlaceholder: 'ಉದಾ. 8',
+    settlementHeading: 'ಪಾವತಿ, ಕ್ರೇಟ್ ಮತ್ತು ಪಟ್ಟಿ ಫೋಟೋ',
+    paymentStatusLabel: 'ಪಾವತಿ ಸ್ಥಿತಿ',
+    pendingAmountLabel: 'ಬಾಕಿ ಮೊತ್ತ (₹)',
+    agentNameLabel: 'ಏಜೆಂಟ್ / ಖರೀದಿದಾರರ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+    agentNamePlaceholder: 'ಉದಾ. ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್',
+    cratesSentLabel: 'ಕಳುಹಿಸಿದ ಕ್ರೇಟ್‌ಗಳು',
+    cratesReturnedLabel: 'ಹಿಂತಿರುಗಿದ ಕ್ರೇಟ್‌ಗಳು',
+    attachPattiPhoto: 'ಪಟ್ಟಿ ಫೋಟೋ ಲಗತ್ತಿಸಿ (ಐಚ್ಛಿಕ)',
+    pattiCameraBtn: 'ಕ್ಯಾಮೆರಾ',
+    pattiGalleryBtn: 'ಗ್ಯಾಲರಿ',
+    removePattiPhoto: 'ಫೋಟೋ ತೆಗೆಯಿರಿ',
+    darkSlipModeOn: 'ಡಾರ್ಕ್ ಸ್ಲಿಪ್',
+    darkSlipModeOff: 'ಲೈಟ್ ಸ್ಲಿಪ್',
+    exportMarketLedgerCsv: 'ಲೆಡ್ಜರ್ ರಫ್ತು (Excel/CSV)',
+    exportPattiPdf: 'PDF ಪಟ್ಟಿ',
+    exportDayCsv: 'Excel (.csv)',
+    marketPattiTitle: 'ದೈನಂದಿನ ಮಾರುಕಟ್ಟೆ ಪಟ್ಟಿ',
+    marketPattiFooter: 'ಭೂಮಿಶಕ್ತಿ ದೈನಂದಿನ ಮಾರುಕಟ್ಟೆ ಲೆಡ್ಜರ್ · bhoomishakti.in',
+    shareMarketPdfDialog: 'ಭೂಮಿಶಕ್ತಿ ಮಾರುಕಟ್ಟೆ ಪಟ್ಟಿ (PDF) ಹಂಚಿಕೊಳ್ಳಿ',
+    shareMarketCsvDialog: 'ಭೂಮಿಶಕ್ತಿ ಮಾರುಕಟ್ಟೆ ಶೀಟ್ (Excel/CSV) ಹಂಚಿಕೊಳ್ಳಿ',
+    marketExportNoRecords: 'ರಫ್ತು ಮಾಡಲು ಯಾವುದೇ ಮಾರುಕಟ್ಟೆ ದಾಖಲೆಗಳಿಲ್ಲ.',
+    mandiAlarmTitle: 'ಮಂಡಿ ಬೆಳಗಿನ ಅಲಾರಾಂ',
+    mandiAlarmSubtitle: 'ಬೆಳಗಿನ ಜಾವ ಮಾರುಕಟ್ಟೆ ಪ್ರಯಾಣ ಮತ್ತು ಲೋಡಿಂಗ್‌ಗೆ ಮುಂಚಿತವಾಗಿ ಜೋರಾದ ದೈನಂದಿನ ಅಲಾರಾಂ.',
+    mandiAlarmTimeLabel: 'ಅಲಾರಾಂ ಸಮಯ',
+    mandiAlarmCustomTimePlaceholder: 'HH:MM (ಉದಾ. 03:15)',
+    mandiAlarmSetTimeBtn: 'ಸಮಯ ಹೊಂದಿಸಿ',
+    mandiAlarmNotifTitle: 'ಮಂಡಿ ಬೆಳಗಿನ ಅಲಾರಾಂ',
+    mandiAlarmNotifBody: 'ಬೆಳಗಿನ ಮಂಡಿಗೆ ಸಿದ್ಧರಾಗುವ ಸಮಯ! ಇಂದಿನ ತರಕಾರಿ ಬಾಕ್ಸ್‌ಗಳನ್ನು ದಾಖಲಿಸಲು ಬಿಎಸ್ ಡೈರಿ ತೆರೆಯಿರಿ.',
+    mandiAlarmScheduledNote: 'ಪ್ರತಿದಿನ {time} ಕ್ಕೆ ನಿಗದಿಯಾಗಿದೆ',
+
+    driveCardTitle: 'ನನ್ನ Google Drive ಬ್ಯಾಕಪ್ (15 GB ಉಚಿತ)',
+    driveCardSubtitle: 'ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಡೈರಿಯನ್ನು ನಿಮ್ಮ ಸ್ವಂತ Google Drive ಗೆ ಖಾಸಗಿಯಾಗಿ ಬ್ಯಾಕಪ್ ಮಾಡಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಪಟ್ಟಿಗಳನ್ನು "BS Diary" ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಉಳಿಸಿ.',
+    driveConnectBtn: 'Google Drive ಸಂಪರ್ಕಿಸಿ',
+    driveReconnectBtn: 'ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ',
+    driveDisconnectBtn: 'ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ',
+    driveConnectedBadge: 'ಸಂಪರ್ಕಿಸಲಾಗಿದೆ',
+    driveConnectedAs: 'Google Drive ಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ',
+    driveLastBackup: 'ಕೊನೆಯ Drive ಬ್ಯಾಕಪ್',
+    driveNeverBackedUp: 'ಇನ್ನೂ Drive ಗೆ ಬ್ಯಾಕಪ್ ಮಾಡಿಲ್ಲ',
+    driveBackupNowBtn: 'ಈಗ ನನ್ನ Drive ಗೆ ಬ್ಯಾಕಪ್ ಮಾಡಿ',
+    driveBackingUp: 'Google Drive ಗೆ ಬ್ಯಾಕಪ್ ಆಗುತ್ತಿದೆ…',
+    driveBackupSuccess: '{count} ಕಾರ್ಯಕ್ಷೇತ್ರ(ಗಳನ್ನು) ನಿಮ್ಮ Google Drive ಗೆ ಸುರಕ್ಷಿತವಾಗಿ ಬ್ಯಾಕಪ್ ಮಾಡಲಾಗಿದೆ.',
+    driveRestoreBtn: 'ನನ್ನ Drive ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ',
+    driveCheckingBackup: 'Google Drive ಬ್ಯಾಕಪ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…',
+    driveRestoreNewerWarning: 'ಗಮನಿಸಿ: ಈ ಸಾಧನದಲ್ಲಿ Drive ಬ್ಯಾಕಪ್‌ಗಿಂತ ಹೊಸ ಬದಲಾವಣೆಗಳಿವೆ. ಮರುಸ್ಥಾಪಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.',
+    saveToMyDrive: 'ನನ್ನ Drive ಗೆ ಉಳಿಸಿ',
+    savingToDrive: 'Drive ಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ…',
+    savedToDriveSuccess: 'ನಿಮ್ಮ Google Drive ನ "BS Diary" ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.',
+    saveReportToDriveDesc: 'ಈ ಕೃಷಿ ವರದಿಯನ್ನು ನಿಮ್ಮ Google Drive ನ "BS Diary" ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ಉಳಿಸಿ.',
+    driveErrorNotConfigured: 'ಈ ಆ್ಯಪ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ Google Drive OAuth ಕ್ಲೈಂಟ್ ಐಡಿಗಳನ್ನು ಇನ್ನೂ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.',
+    driveErrorNotConnected: 'Drive ಬ್ಯಾಕಪ್ ಮತ್ತು ಉಳಿಸುವಿಕೆ ಬಳಸಲು ಮೊದಲು ನಿಮ್ಮ Google Drive ಸಂಪರ್ಕಿಸಿ.',
+    driveErrorTokenExpired: 'ನಿಮ್ಮ Google Drive ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಲು Google Drive ಸಂಪರ್ಕಿಸಿ ಒತ್ತಿ.',
+    driveErrorQuotaExceeded: 'ನಿಮ್ಮ 15 GB Google Drive ಸಂಗ್ರಹಣೆ ತುಂಬಿದೆ. ನಿಮ್ಮ ದಾಖಲೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿದಿವೆ.',
+    driveErrorNetwork: 'ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ನೀವು ಆನ್‌ಲೈನ್‌ಗೆ ಬರುವವರೆಗೆ ನಿಮ್ಮ ದಾಖಲೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತವೆ.',
+    driveErrorNoBackup: 'ಈ ಕಾರ್ಯಕ್ಷೇತ್ರಕ್ಕೆ ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಸಿಗಲಿಲ್ಲ.',
+    driveErrorInvalidBackup: 'Google Drive ನಲ್ಲಿರುವ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅನ್ನು ಓದಲಾಗಲಿಲ್ಲ.',
+    driveErrorCancelled: 'Google Drive ಸೈನ್-ಇನ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
+    driveErrorGeneric: 'Google Drive ಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+
+    vaultCatWarrantySlip: 'ವಾರಂಟಿ ಸ್ಲಿಪ್',
+    warrantyItemNameLabel: 'ಉಪಕರಣ / ವಸ್ತುವಿನ ಹೆಸರು',
+    warrantyItemNamePlaceholder: 'ಉದಾ. ಬೋರ್‌ವೆಲ್ ಮೋಟಾರ್, ಬ್ಯಾಟರಿ ಸ್ಪ್ರೇಯರ್, ಟ್ರ್ಯಾಕ್ಟರ್…',
+    warrantyExpiryDateLabel: 'ವಾರಂಟಿ ಮುಕ್ತಾಯ ದಿನಾಂಕ (YYYY-MM-DD)',
+    warrantyQuickDurationLabel: 'ತ್ವರಿತ ವಾರಂಟಿ ಅವಧಿ:',
+    warrantyAlertBeforeLabel: 'ಮುಕ್ತಾಯ ಅಲಾರಾಂ ಜ್ಞಾಪನೆ',
+    warrantyAlertSameDay: 'ಅದೇ ದಿನ',
+    warrantyAlert3Days: '3 ದಿನ ಮೊದಲು',
+    warrantyAlert7Days: '7 ದಿನ ಮೊದಲು',
+    warrantyAlert15Days: '15 ದಿನ ಮೊದಲು',
+    warrantyInvalidExpiryMsg: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ವಾರಂಟಿ ಮುಕ್ತಾಯ ದಿನಾಂಕವನ್ನು YYYY-MM-DD ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.',
+    warrantyExpiresInDays: '{days} ದಿನಗಳಲ್ಲಿ ಮುಕ್ತಾಯ',
+    warrantyExpiringToday: 'ಇಂದೇ ಮುಕ್ತಾಯ',
+    warrantyExpired: 'ಅವಧಿ ಮುಗಿದಿದೆ',
+    warrantyExpiryNotifTitle: 'ವಾರಂಟಿ ಇಂದೇ ಮುಕ್ತಾಯ · ಬಿಎಸ್ ಡೈರಿ',
+    warrantyExpiryNotifBody: '{item} ನ ವಾರಂಟಿ ಇಂದೇ ({date}) ಮುಕ್ತಾಯವಾಗುತ್ತದೆ. ಸ್ಲಿಪ್ ನೋಡಲು ಬಿಎಸ್ ಡೈರಿ ವಾಲ್ಟ್ ತೆರೆಯಿರಿ.',
+    warrantyPreExpiryNotifTitle: '{days} ದಿನಗಳಲ್ಲಿ ವಾರಂಟಿ ಮುಕ್ತಾಯ · ಬಿಎಸ್ ಡೈರಿ',
+    warrantyPreExpiryNotifBody: '{item} ನ ವಾರಂಟಿ {date} ರಂದು ಮುಕ್ತಾಯವಾಗುತ್ತದೆ ({days} ದಿನ ಬಾಕಿ). ಬಿಎಸ್ ಡೈರಿ ವಾಲ್ಟ್ ಪರಿಶೀಲಿಸಿ.',
+    alarmTroubleshootHint: 'ಸಲಹೆ: ಅಲಾರಾಂ ಜೋರಾಗಿ ಬಾರಿಸಲು ಮತ್ತು ವೈಬ್ರೇಟ್ ಆಗಲು ಫೋನ್ ಅಲಾರಾಂ ವಾಲ್ಯೂಮ್ ಹೆಚ್ಚಿಸಿ ಮತ್ತು Android ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ BS Diary ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ.',
+
+    marketSlipRefLabel: 'ಚೀಟಿ ಸಂಖ್ಯೆ',
+    marketViewDailySlips: 'ದೈನಂದಿನ ಚೀಟಿಗಳು',
+    marketViewByBuyerMarket: 'ಮಾರುಕಟ್ಟೆ / ಖರೀದಿದಾರರು',
+    unnamedMarketOrBuyer: 'ಸಾಮಾನ್ಯ ಮಾರುಕಟ್ಟೆ / ನೇರ ಮಾರಾಟ',
+    tripsCountLabel: '{count} ಟ್ರಿಪ್‌ಗಳು',
+    tripSingleLabel: '1 ಟ್ರಿಪ್',
+    unitsCountLabel: '{count} ಬಾಕ್ಸ್/ಘಟಕ',
+    latestTripLabel: 'ಕೊನೆಯ ಭೇಟಿ',
+    marketSummaryCsvHeading: 'ಮಾರುಕಟ್ಟೆ / ಖರೀದಿದಾರರ ಸಾರಾಂಶ',
+    tripsColumnLabel: 'ಟ್ರಿಪ್‌ಗಳು',
+    totalUnitsColumnLabel: 'ಒಟ್ಟು ಬಾಕ್ಸ್/ಘಟಕ',
+    shareAppTitle: 'ಬಿಎಸ್ ಡೈರಿ ಹಂಚಿಕೊಳ್ಳಿ',
+    shareAppSubtitle: 'ದೈನಂದಿನ ಕೃಷಿ ಕೆಲಸ, ಮಂಡಿ ಪಟ್ಟಿ ಮತ್ತು ಬೆಳೆ ಬೆಳವಣಿಗೆಯನ್ನು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ದಾಖಲಿಸಲು ಸಹ ರೈತರನ್ನು ಆಹ್ವಾನಿಸಿ.',
+    shareAppBtn: 'ಬಿಎಸ್ ಡೈರಿ ಹಂಚಿಕೊಳ್ಳಿ',
+    shareAppCopyBtn: 'ಸಂದೇಶ ನಕಲಿಸಿ',
+    shareAppCopied: 'ಹಂಚಿಕೆ ಸಂದೇಶವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ.',
+    shareAppMessage: 'ಭೂಮಿಶಕ್ತಿ ಬಿಎಸ್ ಡೈರಿ (BS Diary) — ದೈನಂದಿನ ಕೃಷಿ ಕೆಲಸ, ಮಂಡಿ ಮಾರಾಟ ಪಟ್ಟಿ, ಬೆಳೆ ಹಂತಗಳು ಮತ್ತು ಖರ್ಚು-ವೆಚ್ಚಗಳನ್ನು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ದಾಖಲಿಸಿ.\nಆ್ಯಪ್ ತೆರೆಯಿರಿ: https://app.bhoomishakti.in\nವೆಬ್‌ಸೈಟ್: https://www.bhoomishakti.in/',
+
+    customItemsNoteLabel: 'ಇತರೆ ವಸ್ತುಗಳು / ಹೆಚ್ಚುವರಿ ವಿವರ (ಐಚ್ಛಿಕ)',
+    customItemsNotePlaceholder: 'ಉದಾ. 2 ಚೀಲ ಬಿಡಿ ಮೆಣಸಿನಕಾಯಿ, ಮಾದರಿ ಬಾಕ್ಸ್, ಮಿಶ್ರ ಲಾಟ್ ವಿವರ…',
+    buyerMarketerSectionHeading: 'ಖರೀದಿದಾರ / ವ್ಯಾಪಾರಿ ಆದಾಯ ಮತ್ತು ಖರ್ಚು (ಐಚ್ಛಿಕ)',
+    buyerMarketerSectionHint: 'ವ್ಯಾಪಾರಿಗಳು, ಏಜೆಂಟರು ಅಥವಾ ಮಾರ್ಕೆಟರ್‌ಗಳು ತಮ್ಮ ಸ್ವಂತ ಲಾಭ-ಖರ್ಚು ದಾಖಲಿಸಲು (ಐಚ್ಛಿಕ).',
+    buyerIncomeLabel: 'ಖರೀದಿದಾರ/ವ್ಯಾಪಾರಿ ಆದಾಯ (₹)',
+    buyerExpenseLabel: 'ಖರೀದಿದಾರ/ವ್ಯಾಪಾರಿ ಖರ್ಚು (₹)',
+    buyerMarketerNetLabel: 'ಖರೀದಿದಾರ/ವ್ಯಾಪಾರಿ ನಿವ್ವಳ',
+    settledAmountLabel: 'ಪಾವತಿಸಿದ ಮೊತ್ತ (₹)',
+    settledAmountShort: 'ಪಾವತಿಸಲಾಗಿದೆ',
+    fillPendingBalanceBtn: 'ಬಾಕಿ ತುಂಬಿಸಿ',
   },
   hi: {
     tagline: 'हर खेत की कहानी, एक ही डायरी में',
@@ -966,6 +1436,7 @@ export const copy: Record<Language, Copy> = {
     farmName: 'खेत का नाम', farmNamePlaceholder: 'जैसे ग्रीन वैली फ़ार्म',
     farmerName: 'किसान का नाम', farmerNamePlaceholder: 'जैसे रमेश कुमार',
     village: 'गाँव', villagePlaceholder: 'जैसे होसहल्ली',
+    taluk: 'तालुका / तहसील', talukPlaceholder: 'जैसे नंजनगुड',
     district: 'ज़िला', districtPlaceholder: 'जैसे मैसूर',
     stateField: 'राज्य', statePlaceholder: 'जैसे कर्नाटक',
     totalArea: 'कुल भूमि क्षेत्रफल', unit: 'इकाई',
@@ -1128,11 +1599,11 @@ export const copy: Record<Language, Copy> = {
     chooseAlarmTone: 'अलार्म टोन चुनें',
     previewAlarmTone: 'टोन सुनें',
     alarmTonePreviewing: 'अलार्म टोन प्रीव्यू चालू किया गया — अपने फ़ोन की आवाज़ और वॉल्यूम जांचें!',
-    alarmTonePreviewTitle: '🔔 बीएस डायरी अलार्म टोन',
+    alarmTonePreviewTitle: 'बीएस डायरी अलार्म टोन',
     alarmTonePreviewBody: 'फ़ार्म चाइम अलार्म प्रीव्यू। अपने फ़ोन की अलार्म टोन बदलने के लिए अलार्म टोन चुनें पर टैप करें।',
     morningWeatherAlert: 'सुबह मौसम और स्प्रे अलर्ट (सुबह 6:30 बजे)',
     morningWeatherAlertSubtitle: 'खेत में जाने से पहले हवा, बारिश की संभावना और सुरक्षित स्प्रे समय जांचने के लिए रोज़ सुबह 6:30 बजे अलर्ट।',
-    morningWeatherAlertNotifTitle: '☀️ सुबह का मौसम और स्प्रे अलर्ट',
+    morningWeatherAlertNotifTitle: 'सुबह का मौसम और स्प्रे अलर्ट',
     morningWeatherAlertNotifBody: 'खेत पर जाने से पहले बीएस डायरी में आज की हवा, बारिश और सुरक्षित स्प्रे समय जांचें।',
 
     daysCultivatedLabel: 'बुआई के बाद बीते दिन',
@@ -1258,5 +1729,159 @@ export const copy: Record<Language, Copy> = {
     reportGeneratedOn: 'निर्माण तिथि',
     reportNoRecords: 'अभी कोई रिकॉर्ड दर्ज नहीं है।',
     reportWorkspaceLabel: 'कार्यक्षेत्र',
+
+    marketTab: 'मंडी',
+    dailyMarket: 'दैनिक मंडी',
+    dailyMarketSubtitle: 'सुबह की मंडी बिक्री, सब्ज़ी बॉक्स, खर्च और शुद्ध लाभ दर्ज करें।',
+    newMarketRecord: 'नया मंडी रिकॉर्ड',
+    editMarketRecord: 'मंडी रिकॉर्ड संपादित करें',
+    deleteMarketRecord: 'मंडी रिकॉर्ड हटाएँ?',
+    noMarketRecordsYet: 'अभी कोई मंडी रिकॉर्ड नहीं',
+    addFirstMarketRecord: 'आज के सब्ज़ी बॉक्स, मंडी खर्च और शुद्ध लाभ दर्ज करने के लिए "+ नया मंडी रिकॉर्ड" दबाएं।',
+    liveClockLabel: 'लाइव',
+    marketGrossIncome: 'कुल आय',
+    marketTotalExpenses: 'मंडी खर्च',
+    marketNetProfit: 'शुद्ध लाभ',
+    marketNetLoss: 'शुद्ध हानि',
+    pendingBaaki: 'बकाया राशि',
+    pendingCrates: 'बकाया क्रेट',
+    cratesPendingBadge: '{count} क्रेट बकाया',
+    boxesCountLabel: '{count} आइटम',
+    marketLocationHeading: 'मंडी स्थान और समय',
+    marketNameLabel: 'मंडी / APMC का नाम',
+    marketNamePlaceholder: 'जैसे केआर मार्केट / APMC यार्ड',
+    marketDateLabel: 'मंडी की तारीख़',
+    marketTimeLabel: 'मंडी समय (24घं)',
+    timeNowBtn: 'अभी',
+    invalidTime: 'सही समय HH:MM (00:00–23:59) रूप में लिखें।',
+    vegetableBoxesHeading: 'सब्ज़ी बॉक्स',
+    addVegetableBox: 'सब्ज़ी बॉक्स जोड़ें',
+    quickAddVegetables: 'जल्दी जोड़ने के लिए टैप करें:',
+    vegetableNameLabel: 'सब्ज़ी का नाम',
+    vegetableNamePlaceholder: 'जैसे टमाटर, बीन्स, मिर्च…',
+    gradeOptionalLabel: 'ग्रेड (वैकल्पिक)',
+    gradePlaceholder: 'जैसे ग्रेड A / देसी',
+    weightPerUnitLabel: 'वज़न/इकाई किलो (वैक.)',
+    ratePerUnitLabel: 'दर / इकाई (₹)',
+    lineTotalLabel: 'कुल राशि',
+    removeItem: 'हटाएँ',
+    atLeastOneVegetable: 'नाम के साथ कम से कम एक सब्ज़ी बॉक्स जोड़ें।',
+    marketExpensesHeading: 'मंडी खर्च',
+    addCustomExpense: 'अन्य खर्च जोड़ें',
+    expenseLabelPlaceholder: 'जैसे प्रवेश शुल्क, कांटा पर्ची…',
+    expenseCommissionPreset: 'मंडी कमीशन / दलाली',
+    expenseTransportPreset: 'भाड़ा / टेम्पो',
+    expenseHamaliPreset: 'हमाली / उतराई',
+    expenseCrateRentPreset: 'क्रेट किराया',
+    expensePercentToggle: '% कुल आय का',
+    expenseFlatToggle: 'निश्चित ₹',
+    expensePercentPlaceholder: 'जैसे 8',
+    settlementHeading: 'भुगतान, क्रेट और पट्टी फ़ोटो',
+    paymentStatusLabel: 'भुगतान स्थिति',
+    pendingAmountLabel: 'बकाया राशि (₹)',
+    agentNameLabel: 'आढ़तिया / ख़रीदार का नाम (वैकल्पिक)',
+    agentNamePlaceholder: 'जैसे श्री लक्ष्मी ट्रेडर्स',
+    cratesSentLabel: 'भेजे गए क्रेट',
+    cratesReturnedLabel: 'वापस मिले क्रेट',
+    attachPattiPhoto: 'पट्टी फ़ोटो जोड़ें (वैकल्पिक)',
+    pattiCameraBtn: 'कैमरा',
+    pattiGalleryBtn: 'गैलरी',
+    removePattiPhoto: 'फ़ोटो हटाएँ',
+    darkSlipModeOn: 'डार्क स्लिप',
+    darkSlipModeOff: 'लाइट स्लिप',
+    exportMarketLedgerCsv: 'लेजर निर्यात (Excel/CSV)',
+    exportPattiPdf: 'PDF पट्टी',
+    exportDayCsv: 'Excel (.csv)',
+    marketPattiTitle: 'दैनिक मंडी पट्टी',
+    marketPattiFooter: 'भूमि शक्ति दैनिक मंडी लेजर · bhoomishakti.in',
+    shareMarketPdfDialog: 'भूमि शक्ति मंडी पट्टी (PDF) साझा करें',
+    shareMarketCsvDialog: 'भूमि शक्ति मंडी शीट (Excel/CSV) साझा करें',
+    marketExportNoRecords: 'निर्यात करने के लिए अभी कोई मंडी रिकॉर्ड नहीं है।',
+    mandiAlarmTitle: 'मंडी सुबह का अलार्म',
+    mandiAlarmSubtitle: 'सुबह जल्दी मंडी लोडिंग और यात्रा से पहले तेज़ दैनिक अलार्म।',
+    mandiAlarmTimeLabel: 'अलार्म का समय',
+    mandiAlarmCustomTimePlaceholder: 'HH:MM (जैसे 03:15)',
+    mandiAlarmSetTimeBtn: 'समय सेट करें',
+    mandiAlarmNotifTitle: 'मंडी सुबह का अलार्म',
+    mandiAlarmNotifBody: 'सुबह की मंडी की तैयारी का समय! आज के सब्ज़ी बॉक्स दर्ज करने के लिए BS डायरी खोलें।',
+    mandiAlarmScheduledNote: 'रोज़ {time} पर निर्धारित',
+
+    driveCardTitle: 'मेरा Google Drive बैकअप (15 GB मुफ़्त)',
+    driveCardSubtitle: 'अपनी पूरी डायरी का निजी बैकअप अपने Google Drive पर रखें और मंडी पट्टियाँ "BS Diary" फ़ोल्डर में सहेजें।',
+    driveConnectBtn: 'Google Drive जोड़ें',
+    driveReconnectBtn: 'फिर से जोड़ें',
+    driveDisconnectBtn: 'डिस्कनेक्ट करें',
+    driveConnectedBadge: 'जुड़ा हुआ',
+    driveConnectedAs: 'Google Drive से जुड़ा है',
+    driveLastBackup: 'आख़िरी Drive बैकअप',
+    driveNeverBackedUp: 'अभी तक Drive पर बैकअप नहीं हुआ',
+    driveBackupNowBtn: 'अभी मेरे Drive पर बैकअप करें',
+    driveBackingUp: 'Google Drive पर बैकअप हो रहा है…',
+    driveBackupSuccess: '{count} कार्यक्षेत्र का बैकअप आपके Google Drive पर सुरक्षित हो गया।',
+    driveRestoreBtn: 'मेरे Drive से पुनर्स्थापित करें',
+    driveCheckingBackup: 'Google Drive बैकअप जाँचा जा रहा है…',
+    driveRestoreNewerWarning: 'ध्यान दें: इस डिवाइस पर Drive बैकअप से नए बदलाव मौजूद हैं। पुनर्स्थापित करने से पहले जांच लें।',
+    saveToMyDrive: 'मेरे Drive में सहेजें',
+    savingToDrive: 'Drive में सहेजा जा रहा है…',
+    savedToDriveSuccess: 'आपके Google Drive के "BS Diary" फ़ोल्डर में सहेजा गया।',
+    saveReportToDriveDesc: 'इस कृषि रिपोर्ट को सीधे अपने Google Drive के "BS Diary" फ़ोल्डर में सहेजें।',
+    driveErrorNotConfigured: 'इस ऐप बिल्ड में Google Drive OAuth क्लाइंट आईडी अभी सेट नहीं हैं।',
+    driveErrorNotConnected: 'Drive बैकअप और सहेजने के लिए पहले अपना Google Drive जोड़ें।',
+    driveErrorTokenExpired: 'आपका Google Drive सत्र समाप्त हो गया है। फिर से साइन इन करने के लिए Google Drive जोड़ें दबाएं।',
+    driveErrorQuotaExceeded: 'आपका 15 GB Google Drive स्टोरेज भर गया है। आपके रिकॉर्ड इस फ़ोन में पूरी तरह सुरक्षित हैं।',
+    driveErrorNetwork: 'इंटरनेट कनेक्शन नहीं है। ऑनलाइन आने तक आपके रिकॉर्ड इस फ़ोन में सुरक्षित रहेंगे।',
+    driveErrorNoBackup: 'इस कार्यक्षेत्र के लिए आपके Google Drive में कोई बैकअप फ़ाइल नहीं मिली।',
+    driveErrorInvalidBackup: 'Google Drive की बैकअप फ़ाइल पढ़ी नहीं जा सकी।',
+    driveErrorCancelled: 'Google Drive साइन-इन रद्द कर दिया गया।',
+    driveErrorGeneric: 'Google Drive कार्य पूरा नहीं हो सका। कृपया फिर प्रयास करें।',
+
+    vaultCatWarrantySlip: 'वारंटी पर्ची',
+    warrantyItemNameLabel: 'उपकरण / वस्तु का नाम',
+    warrantyItemNamePlaceholder: 'जैसे बोरवेल मोटर, बैटरी स्प्रेयर, ट्रैक्टर…',
+    warrantyExpiryDateLabel: 'वारंटी समाप्ति तिथि (YYYY-MM-DD)',
+    warrantyQuickDurationLabel: 'त्वरित वारंटी अवधि:',
+    warrantyAlertBeforeLabel: 'समाप्ति अलार्म अनुस्मारक',
+    warrantyAlertSameDay: 'उसी दिन',
+    warrantyAlert3Days: '3 दिन पहले',
+    warrantyAlert7Days: '7 दिन पहले',
+    warrantyAlert15Days: '15 दिन पहले',
+    warrantyInvalidExpiryMsg: 'कृपया सही वारंटी समाप्ति तिथि YYYY-MM-DD रूप में दर्ज करें।',
+    warrantyExpiresInDays: '{days} दिन में समाप्त',
+    warrantyExpiringToday: 'आज समाप्त हो रही है',
+    warrantyExpired: 'समाप्त हो चुकी है',
+    warrantyExpiryNotifTitle: 'वारंटी आज समाप्त · BS डायरी',
+    warrantyExpiryNotifBody: '{item} की वारंटी आज ({date}) समाप्त हो रही है। पर्ची देखने के लिए BS डायरी वॉल्ट खोलें।',
+    warrantyPreExpiryNotifTitle: 'वारंटी {days} दिन में समाप्त · BS डायरी',
+    warrantyPreExpiryNotifBody: '{item} की वारंटी {date} को समाप्त हो रही है ({days} दिन शेष)। BS डायरी वॉल्ट में पर्ची देखें।',
+    alarmTroubleshootHint: 'सुझाव: अलार्म की तेज़ आवाज़ और वाइब्रेशन के लिए फ़ोन का अलार्म वॉल्यूम बढ़ाएं और Android सेटिंग्स में BS Diary सूचनाएं चालू रखें।',
+
+    marketSlipRefLabel: 'पर्ची सं.',
+    marketViewDailySlips: 'दैनिक पर्चियाँ',
+    marketViewByBuyerMarket: 'मंडी / ख़रीदार अनुसार',
+    unnamedMarketOrBuyer: 'सामान्य मंडी / सीधी बिक्री',
+    tripsCountLabel: '{count} फेरे',
+    tripSingleLabel: '1 फेरा',
+    unitsCountLabel: '{count} बॉक्स/इकाई',
+    latestTripLabel: 'आख़िरी फेरा',
+    marketSummaryCsvHeading: 'मंडी / ख़रीदार अनुसार सारांश',
+    tripsColumnLabel: 'फेरे',
+    totalUnitsColumnLabel: 'कुल बॉक्स/इकाई',
+    shareAppTitle: 'BS डायरी साझा करें',
+    shareAppSubtitle: 'दैनिक कृषि कार्य, मंडी पट्टी और फसल विकास को ऑफ़लाइन दर्ज करने के लिए अन्य किसान भाइयों को आमंत्रित करें।',
+    shareAppBtn: 'BS डायरी साझा करें',
+    shareAppCopyBtn: 'संदेश कॉपी करें',
+    shareAppCopied: 'साझा करने का संदेश क्लिपबोर्ड पर कॉपी हो गया।',
+    shareAppMessage: 'भूमि शक्ति BS डायरी (BS Diary) — रोज़ के कृषि कार्य, मंडी बिक्री पट्टी, फसल अवस्था और खर्च को ऑफ़लाइन दर्ज करें।\nऐप खोलें: https://app.bhoomishakti.in\nवेबसाइट: https://www.bhoomishakti.in/',
+
+    customItemsNoteLabel: 'अतिरिक्त वस्तुएँ / कस्टम विवरण (वैकल्पिक)',
+    customItemsNotePlaceholder: 'जैसे 2 बोरी खुली मिर्च, सैंपल क्रेट, मिक्स लॉट विवरण…',
+    buyerMarketerSectionHeading: 'ख़रीदार / मार्केटर आय और खर्च (वैकल्पिक)',
+    buyerMarketerSectionHint: 'व्यापारियों, आढ़तियों या मार्केटर के लिए इस पर्ची का अपना लाभ-खर्च दर्ज करने हेतु (वैकल्पिक)।',
+    buyerIncomeLabel: 'ख़रीदार/मार्केटर आय (₹)',
+    buyerExpenseLabel: 'ख़रीदार/मार्केटर खर्च (₹)',
+    buyerMarketerNetLabel: 'ख़रीदार/मार्केटर शुद्ध',
+    settledAmountLabel: 'चुकाई गई राशि (₹)',
+    settledAmountShort: 'चुकाया गया',
+    fillPendingBalanceBtn: 'बकाया भरें',
   },
 };

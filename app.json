@@ -2,6 +2,7 @@
   "expo": {
     "name": "BS Diary",
     "slug": "BhoomiShaktiDiary-App",
+    "scheme": "bsdiary",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -44,6 +45,7 @@
         {
           "icon": "./assets/icon.png",
           "color": "#1B5E20",
+          "defaultChannel": "farm-alarms-v3",
           "sounds": ["./assets/sounds/farm_alarm.wav"]
         }
       ],
