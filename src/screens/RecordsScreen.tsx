@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { DimensionValue, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as SQLite from 'expo-sqlite';
 import { PrimaryButton, SecondaryButton } from '../components/Buttons';
 import { EmptyState } from '../components/EmptyState';
 import { GridList } from '../components/GridList';
@@ -36,9 +37,9 @@ const EMPTY_HARVEST: HarvestFormState = {
 
 export function RecordsScreen({
   t, language, lg, isMobile, gridColumns, cardWidth,
-  section, onSectionChange, workspaceName, farmProfile,
+  section, onSectionChange, db, workspaceId, workspaceName, farmProfile,
   activitiesCount, marketRecords, finance, harvests, crops, plots, drive,
-  onDeleteMarketConfirm, onDeleteFinanceConfirm, onDeleteHarvestConfirm, onError, onOpenExport,
+  onDeleteMarketConfirm, onDeleteFinanceConfirm, onDeleteHarvestConfirm, onError, onOpenExport, onOpenQuickBill,
 }: {
   t: Copy;
   language: Language;
@@ -48,6 +49,8 @@ export function RecordsScreen({
   cardWidth: DimensionValue;
   section: RecordsSection;
   onSectionChange: (next: RecordsSection) => void;
+  db?: SQLite.SQLiteDatabase | null;
+  workspaceId?: string;
   workspaceName: string;
   farmProfile?: FarmProfile | null;
   activitiesCount: number;
@@ -76,6 +79,7 @@ export function RecordsScreen({
   onDeleteHarvestConfirm: (harvest: Harvest) => void;
   onError: (message: string) => void;
   onOpenExport: () => void;
+  onOpenQuickBill: () => void;
 }) {
   const locale = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
 
@@ -199,11 +203,14 @@ export function RecordsScreen({
           isMobile={isMobile}
           gridColumns={gridColumns}
           cardWidth={cardWidth}
+          db={db}
+          workspaceId={workspaceId}
           workspaceName={workspaceName}
           farmProfile={farmProfile}
           marketRecords={marketRecords}
           drive={drive}
           onDeleteMarketConfirm={onDeleteMarketConfirm}
+          onOpenQuickBill={onOpenQuickBill}
           onError={onError}
         />
       )}

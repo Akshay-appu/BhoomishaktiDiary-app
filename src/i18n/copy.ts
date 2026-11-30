@@ -130,6 +130,14 @@ export type Copy = {
   stageHarvest: string;
   voiceInputStart: string;
   voiceInputStop: string;
+  voiceListening: string;
+  voicePermissionDenied: string;
+  voiceExpoGoUnsupported: string;
+  voiceUnsupportedBrowser: string;
+  voiceUnavailableDevice: string;
+  voiceNoSpeech: string;
+  voiceNetworkError: string;
+  voiceErrorGeneric: string;
 
   // Farmer Account, Cloud Sync & Notifications
   farmerAccount: string;
@@ -148,6 +156,9 @@ export type Copy = {
   emailNotVerified: string;
   emailVerified: string;
   resendVerificationEmail: string;
+  refreshVerificationStatusBtn: string;
+  emailVerifiedRefreshedMsg: string;
+  emailStillNotVerifiedMsg: string;
   notificationsTitle: string;
   notificationsSubtitle: string;
   dailyReminder: string;
@@ -401,6 +412,14 @@ export type Copy = {
   driveErrorInvalidBackup: string;
   driveErrorCancelled: string;
   driveErrorGeneric: string;
+  driveErrorPopupBlocked: string;
+  driveErrorRedirectMismatch: string;
+  driveErrorAccessDenied: string;
+  driveErrorMissingWebClientId: string;
+  driveErrorMissingAndroidClientId: string;
+  driveErrorMissingIosClientId: string;
+  driveErrorRequestNotReady: string;
+  driveErrorAuthPopupLocked: string;
 
   // Warranty Slips, Expiry Alarms & Notification Troubleshooting
   vaultCatWarrantySlip: string;
@@ -453,6 +472,284 @@ export type Copy = {
   settledAmountLabel: string;
   settledAmountShort: string;
   fillPendingBalanceBtn: string;
+
+  // Quick Customer Billing POS, Owner Payment Setup & Bill QR (Sprint 9)
+  quickBillBtn: string;
+  quickBillTitle: string;
+  quickBillSubtitle: string;
+  customerNameOptionalLabel: string;
+  customerNamePlaceholder: string;
+  billItemsHeading: string;
+  addBillItemBtn: string;
+  billItemNamePlaceholder: string;
+  billItemPricePlaceholder: string;
+  billTotalPriceLabel: string;
+  showPaymentAndBillQrBtn: string;
+  billAtLeastOneItemError: string;
+  billInvalidPriceError: string;
+  billQrModalTitle: string;
+  billQrTabPayUpi: string;
+  billQrTabPdfBill: string;
+  billQrDynamicUpiOption: string;
+  billQrScannerOption: string;
+  billQrScanToPayHint: string;
+  billQrUpiNotConfigured: string;
+  billQrPdfHint: string;
+  billQrKeepOpenHint: string;
+  billPaymentDoneCloseBtn: string;
+  billCancelBtn: string;
+  billPaidSuccessToast: string;
+  billNumberLabel: string;
+  recentBillsHeading: string;
+  billStatusPaid: string;
+  billStatusPending: string;
+  billStatusCancelled: string;
+  paymentSetupTitle: string;
+  paymentSetupSubtitle: string;
+  paymentScannersHeading: string;
+  paymentScannerSlotLabel: string;
+  paymentScannerUploadBtn: string;
+  paymentScannerReplaceBtn: string;
+  paymentScannerRemoveBtn: string;
+  ownerUpiIdLabel: string;
+  ownerUpiIdPlaceholder: string;
+  savePaymentSetupBtn: string;
+  paymentSetupSavedMsg: string;
+  webReceiptTitle: string;
+  webReceiptShopLabel: string;
+  webReceiptCustomerLabel: string;
+  webReceiptDateLabel: string;
+  webReceiptItemCol: string;
+  webReceiptQtyCol: string;
+  webReceiptPriceCol: string;
+  webReceiptGrandTotal: string;
+  webReceiptDownloadPdfBtn: string;
+  webReceiptOpenAppBtn: string;
+  webReceiptPoweredBy: string;
+  webReceiptInvalidMsg: string;
+
+  // Win-Win Sales Suite: Discounts, Partial/Udhaar, Container Deposits & Fresh Today Share (Sprint 10)
+  billDiscountHeading: string;
+  billDiscountNone: string;
+  billDiscount10Off: string;
+  billDiscount20Off: string;
+  billDiscountFlatOff: string;
+  billDiscountFlatPlaceholder: string;
+  billSubtotalLabel: string;
+  billClearanceSavingsLabel: string;
+  billProduceTotalLabel: string;
+  billDepositToggleHeading: string;
+  billDepositSeparateHint: string;
+  billContainerGunnyBag: string;
+  billContainerGunnyBags: string;
+  billContainerCrate: string;
+  billContainerCrates: string;
+  billContainerQtyLabel: string;
+  billContainerDepositUnitLabel: string;
+  billContainerReturnByLabel: string;
+  billReturnTodayEvening: string;
+  billReturnTomorrow: string;
+  billReturnThreeDays: string;
+  billReturnCustomPlaceholder: string;
+  billDepositHeldLabel: string;
+  billDepositTokenTitle: string;
+  billDepositTokenRefundLine: string;
+  billDepositReturnByShort: string;
+  billOverdueBadge: string;
+  billReturnBagsBtn: string;
+  billReturnQtyPrompt: string;
+  billConfirmReturnBtn: string;
+  billRefundHandBackToast: string;
+  billBagsOutSummary: string;
+  billBagsAllReturned: string;
+  billPaymentModeHeading: string;
+  billModeFullPaid: string;
+  billModePartialPay: string;
+  billModeFullUdhaar: string;
+  billPaidNowLabel: string;
+  billBalanceDueLabel: string;
+  billTotalPayableNowLabel: string;
+  billCollectingNowLabel: string;
+  billPaymentSummaryTitle: string;
+  billPaidShort: string;
+  billDueShort: string;
+  billTabAll: string;
+  billTabUdhaarDue: string;
+  billTabPendingBags: string;
+  billCollectDueBtn: string;
+  billCollectAmountLabel: string;
+  billConfirmCollectBtn: string;
+  billDueCollectedToast: string;
+  billDueClearedToast: string;
+  billUdhaarSavedToast: string;
+  billNoPendingDues: string;
+  billNoPendingBags: string;
+  freshStockBtn: string;
+  freshStockTitle: string;
+  freshStockSubtitle: string;
+  freshStockAddRowBtn: string;
+  freshStockItemPlaceholder: string;
+  freshStockRatePlaceholder: string;
+  freshStockUnitKg: string;
+  freshStockUnitBox: string;
+  freshStockUnitCrate: string;
+  freshStockUnitBundle: string;
+  freshStockNoteLabel: string;
+  freshStockNotePlaceholder: string;
+  freshStockShareBtn: string;
+  freshStockCopyBtn: string;
+  freshStockCopiedToast: string;
+  freshStockEmptyError: string;
+  freshStockMsgHeader: string;
+  freshStockMsgLocation: string;
+  freshStockMsgFooter: string;
+
+  // Shop / Stall Name, Owner Name & Phone Header on Bills & Receipts
+  shopStallNameLabel: string;
+  shopStallNamePlaceholder: string;
+  shopOwnerNameLabel: string;
+  shopOwnerNamePlaceholder: string;
+  shopPhoneOptionalLabel: string;
+  shopPhonePlaceholder: string;
+  billShopHeaderLabel: string;
+  billOwnerLabel: string;
+  billPhoneLabel: string;
+
+  // Customer Bill PDF / WhatsApp Share & Fresh Stock PDF Export
+  billSharePdfWhatsappBtn: string;
+  billGeneratingPdf: string;
+  billSharePdfDialogTitle: string;
+  billCustomerWhatsappLabel: string;
+  billCustomerWhatsappPlaceholder: string;
+  billSendWhatsappDirectBtn: string;
+  billWhatsappShareSuccess: string;
+  billWhatsappOpenFailed: string;
+  billWhatsappLinkLabel: string;
+  freshStockSharePdfBtn: string;
+  freshStockGeneratingPdf: string;
+  freshStockPdfDialogTitle: string;
+  freshStockPdfReadyToast: string;
+  freshStockItemCol: string;
+  freshStockRateCol: string;
+  freshStockRateOnRequest: string;
+  rateBookBtn: string;
+  rateBookTitle: string;
+  rateBookSubtitle: string;
+  rateBookItemNameLabel: string;
+  rateBookItemNamePlaceholder: string;
+  rateBookUnitLabel: string;
+  rateBookUnitKg: string;
+  rateBookUnitBox: string;
+  rateBookUnitCrate: string;
+  rateBookUnitBundle: string;
+  rateBookUnitPcs: string;
+  rateBookRetailRateLabel: string;
+  rateBookWholesaleRateLabel: string;
+  rateBookAddBtn: string;
+  rateBookUpdateBtn: string;
+  rateBookCancelEditBtn: string;
+  rateBookEditingLabel: string;
+  rateBookSavedItemsHeading: string;
+  rateBookEmpty: string;
+  rateBookNameRequired: string;
+  rateBookRateRequired: string;
+  rateBookSavedToast: string;
+  rateBookDeletedToast: string;
+  rateBookDeleteConfirm: string;
+  rateBookChipsHeading: string;
+  rateBookManageBtn: string;
+  rateBookQtyLabel: string;
+  rateBookNoDb: string;
+  pricingTierLabel: string;
+  pricingTierRetail: string;
+  pricingTierWholesale: string;
+  billPaymentMethodLabel: string;
+  billPaymentMethodCash: string;
+  billPaymentMethodUpi: string;
+  gallaBtn: string;
+  gallaTitle: string;
+  gallaSubtitle: string;
+  gallaToday: string;
+  gallaYesterday: string;
+  gallaPrevDay: string;
+  gallaNextDay: string;
+  gallaExpectedCash: string;
+  gallaExpectedCashFormula: string;
+  gallaCashCollected: string;
+  gallaUpiCollected: string;
+  gallaTotalSales: string;
+  gallaDiscounts: string;
+  gallaNetSales: string;
+  gallaNewUdhaar: string;
+  gallaDepositsHeld: string;
+  gallaDepositsRefunded: string;
+  gallaContainersLine: string;
+  gallaBillsCount: string;
+  gallaBillsCountLine: string;
+  gallaRetailBills: string;
+  gallaWholesaleBills: string;
+  gallaTierBreakdown: string;
+  gallaPaymentsSection: string;
+  gallaSalesSection: string;
+  gallaDepositsSection: string;
+  gallaNoBills: string;
+  gallaExportBtn: string;
+  gallaGeneratingPdf: string;
+  gallaPdfDialogTitle: string;
+  gallaPdfReadyToast: string;
+  gallaDateLabel: string;
+  gallaNoDb: string;
+  khataBtn: string;
+  khataTitle: string;
+  khataSubtitle: string;
+  khataTotalMarketUdhaar: string;
+  khataCustomersWithDue: string;
+  khataSearchPlaceholder: string;
+  khataFilterAll: string;
+  khataFilterPendingDue: string;
+  khataFilterPendingBags: string;
+  khataNoCustomers: string;
+  khataNoMatchingCustomers: string;
+  khataNoDb: string;
+  khataSettledBadge: string;
+  khataDueBadge: string;
+  khataBagsBadge: string;
+  khataBackToList: string;
+  khataRunningBalanceDue: string;
+  khataPendingBagsTitle: string;
+  khataDepositHeldShort: string;
+  khataTotalBilledLabel: string;
+  khataTotalPaidLabel: string;
+  khataRecordPaymentBtn: string;
+  khataRecordPaymentTitle: string;
+  khataEnterAmountLabel: string;
+  khataFullDueBtn: string;
+  khataApplyPaymentBtn: string;
+  khataInvalidAmountError: string;
+  khataPaymentAppliedToast: string;
+  khataAccountClearedToast: string;
+  khataSendWhatsappBtn: string;
+  khataWhatsappPhonePlaceholder: string;
+  khataExportPdfBtn: string;
+  khataGeneratingPdf: string;
+  khataPdfDialogTitle: string;
+  khataPdfReadyToast: string;
+  khataStatementTitle: string;
+  khataBillHistoryHeading: string;
+  khataColBill: string;
+  khataColDate: string;
+  khataColItems: string;
+  khataColTotal: string;
+  khataColPaid: string;
+  khataColBalance: string;
+  khataTotalDueLabel: string;
+  khataUpiPayLabel: string;
+  khataWaGreeting: string;
+  khataWaBodyLine: string;
+  khataWaPendingBalanceLine: string;
+  khataWaPendingBagsLine: string;
+  khataWaPayUpiLine: string;
+  khataWaClosingLine: string;
 };
 
 export const copy: Record<Language, Copy> = {
@@ -618,6 +915,14 @@ export const copy: Record<Language, Copy> = {
     stageHarvest: 'Harvest',
     voiceInputStart: 'Start voice input',
     voiceInputStop: 'Stop voice input',
+    voiceListening: 'Listening… tap mic to stop',
+    voicePermissionDenied: 'Microphone permission denied. Please allow microphone access in settings to use voice typing.',
+    voiceExpoGoUnsupported: 'Voice typing on mobile requires an installed or development build (not supported in Expo Go).',
+    voiceUnsupportedBrowser: 'Voice typing is not supported in this browser. Please use Chrome or Edge, or type manually.',
+    voiceUnavailableDevice: 'Speech recognition service is not available on this device. Please enable Google Speech Services.',
+    voiceNoSpeech: 'No speech detected. Tap the mic and speak clearly.',
+    voiceNetworkError: 'Voice typing requires an internet connection or an offline language pack.',
+    voiceErrorGeneric: 'Voice input stopped unexpectedly. Please try again.',
     farmerAccount: 'Farmer Account & Cloud Sync',
     createFarmerAccount: 'Create Farmer Account',
     villageOrFarm: 'Village / Farm Name',
@@ -634,6 +939,9 @@ export const copy: Record<Language, Copy> = {
     emailNotVerified: 'Email not yet verified',
     emailVerified: 'Verified',
     resendVerificationEmail: 'Resend verification email',
+    refreshVerificationStatusBtn: 'Refresh Status',
+    emailVerifiedRefreshedMsg: 'Email verified! Your account status is updated.',
+    emailStillNotVerifiedMsg: 'Email not verified yet. Open the verification link in your inbox or spam folder, then tap Refresh Status.',
     notificationsTitle: 'Farm Reminders & Notifications',
     notificationsSubtitle: 'Automated morning alerts for crop stages and daily evening diary reminders.',
     dailyReminder: 'Daily 7:00 PM Farm Diary Reminder',
@@ -881,7 +1189,15 @@ export const copy: Record<Language, Copy> = {
     driveErrorNoBackup: 'No backup file was found in your Google Drive for this workspace yet.',
     driveErrorInvalidBackup: 'The backup file in Google Drive could not be read.',
     driveErrorCancelled: 'Google Drive sign-in was cancelled.',
-    driveErrorGeneric: 'Google Drive action could not complete. Please try again.',
+    driveErrorGeneric: 'Google Drive sign-in or sync failed',
+    driveErrorPopupBlocked: 'Browser blocked the Google sign-in popup. Allow popups for this site and try again.',
+    driveErrorRedirectMismatch: 'OAuth redirect_uri_mismatch: add this exact URL to Authorized redirect URIs in Google Cloud Console',
+    driveErrorAccessDenied: 'Google Drive access was denied. Approve the Drive permission prompt, or add your email under Test Users in Google Cloud OAuth Consent Screen.',
+    driveErrorMissingWebClientId: 'Missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in your app environment configuration.',
+    driveErrorMissingAndroidClientId: 'Missing EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID in your app build configuration.',
+    driveErrorMissingIosClientId: 'Missing EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID in your app build configuration.',
+    driveErrorRequestNotReady: 'Google sign-in is still initializing. Wait a moment and tap Connect again.',
+    driveErrorAuthPopupLocked: 'Another Google sign-in window is already open. Complete or close it first.',
 
     vaultCatWarrantySlip: 'Warranty Slip',
     warrantyItemNameLabel: 'Equipment / Item Name',
@@ -931,6 +1247,280 @@ export const copy: Record<Language, Copy> = {
     settledAmountLabel: 'Amount Settled / Paid (₹)',
     settledAmountShort: 'Settled',
     fillPendingBalanceBtn: 'Fill balance',
+
+    quickBillBtn: 'Quick Bill POS',
+    quickBillTitle: 'Quick Customer Bill',
+    quickBillSubtitle: 'Add items by typing or voice, then show Payment & PDF Bill QR.',
+    customerNameOptionalLabel: 'Customer Name (Optional)',
+    customerNamePlaceholder: 'e.g. Suresh / Walk-in Customer',
+    billItemsHeading: 'Items',
+    addBillItemBtn: 'Add Item',
+    billItemNamePlaceholder: 'Item name (e.g. Tomato)',
+    billItemPricePlaceholder: 'Price ₹',
+    billTotalPriceLabel: 'Total Price',
+    showPaymentAndBillQrBtn: 'Show Payment & Bill QR',
+    billAtLeastOneItemError: 'Please add at least one item with a name or price.',
+    billInvalidPriceError: 'Enter a valid price greater than 0 to generate payment QR.',
+    billQrModalTitle: 'Customer Checkout QR',
+    billQrTabPayUpi: 'Pay {amount} (UPI QR)',
+    billQrTabPdfBill: 'Customer PDF Bill QR',
+    billQrDynamicUpiOption: 'Dynamic UPI',
+    billQrScannerOption: 'Scanner {num}',
+    billQrScanToPayHint: 'Customer can scan with PhonePe, GPay, Paytm or any UPI app to pay exact total.',
+    billQrUpiNotConfigured: 'Add your UPI ID or upload payment scanner images under More → Owner Payment Setup.',
+    billQrPdfHint: 'Customer can scan with Google Lens or Phone Camera to view & download their PDF bill instantly.',
+    billQrKeepOpenHint: 'Screen stays locked until you tap Payment Done or Cancel Bill.',
+    billPaymentDoneCloseBtn: 'Payment Done / Close',
+    billCancelBtn: 'Cancel Bill',
+    billPaidSuccessToast: 'Bill marked paid. Ready for next customer.',
+    billNumberLabel: 'Bill No.',
+    recentBillsHeading: 'Recent Customer Bills',
+    billStatusPaid: 'Paid',
+    billStatusPending: 'Pending',
+    billStatusCancelled: 'Cancelled',
+    paymentSetupTitle: 'Owner Payment & Scanner Setup',
+    paymentSetupSubtitle: 'Upload up to 3 payment QR scanner images and set your UPI ID for Quick Customer Billing.',
+    paymentScannersHeading: 'Payment QR Scanners (Up to 3)',
+    paymentScannerSlotLabel: 'Scanner {num}',
+    paymentScannerUploadBtn: 'Upload',
+    paymentScannerReplaceBtn: 'Replace',
+    paymentScannerRemoveBtn: 'Remove',
+    ownerUpiIdLabel: 'Owner UPI ID',
+    ownerUpiIdPlaceholder: 'e.g. farmname@upi',
+    savePaymentSetupBtn: 'Save Payment Setup',
+    paymentSetupSavedMsg: 'Payment settings saved on this device.',
+    webReceiptTitle: 'BS Diary Customer Bill',
+    webReceiptShopLabel: 'Shop / Farm',
+    webReceiptCustomerLabel: 'Customer',
+    webReceiptDateLabel: 'Date',
+    webReceiptItemCol: 'Item',
+    webReceiptQtyCol: 'Qty',
+    webReceiptPriceCol: 'Price',
+    webReceiptGrandTotal: 'Grand Total',
+    webReceiptDownloadPdfBtn: 'Download PDF Bill',
+    webReceiptOpenAppBtn: 'Open BS Diary App',
+    webReceiptPoweredBy: 'Generated with BS Diary · BhoomiShakti',
+    webReceiptInvalidMsg: 'This bill link is incomplete or expired.',
+
+    billDiscountHeading: 'Evening Clearance / Quick Discount',
+    billDiscountNone: 'No Discount',
+    billDiscount10Off: '10% Off',
+    billDiscount20Off: '20% Off',
+    billDiscountFlatOff: 'Flat ₹ Off',
+    billDiscountFlatPlaceholder: 'Enter ₹ discount',
+    billSubtotalLabel: 'Items Subtotal',
+    billClearanceSavingsLabel: 'Clearance Discount',
+    billProduceTotalLabel: 'Produce Net Total',
+    billDepositToggleHeading: 'Gunny Bag / Crate Deposit (Optional)',
+    billDepositSeparateHint: 'Tracked separately from produce profit; refunded on container return.',
+    billContainerGunnyBag: 'Gunny Bag',
+    billContainerGunnyBags: 'Gunny Bags',
+    billContainerCrate: 'Crate',
+    billContainerCrates: 'Crates',
+    billContainerQtyLabel: 'Qty',
+    billContainerDepositUnitLabel: 'Deposit / Unit (₹)',
+    billContainerReturnByLabel: 'Return By Deadline',
+    billReturnTodayEvening: 'Today Evening',
+    billReturnTomorrow: 'Tomorrow',
+    billReturnThreeDays: '3 Days',
+    billReturnCustomPlaceholder: 'YYYY-MM-DD HH:mm',
+    billDepositHeldLabel: 'Refundable Deposit',
+    billDepositTokenTitle: 'Refundable Deposit Token',
+    billDepositTokenRefundLine: 'Full {amount} refunded on return',
+    billDepositReturnByShort: 'Return By',
+    billOverdueBadge: 'Overdue',
+    billReturnBagsBtn: 'Return Bags',
+    billReturnQtyPrompt: 'Returning Now (Qty)',
+    billConfirmReturnBtn: 'Confirm Return & Refund',
+    billRefundHandBackToast: 'Returned {qty} · Refund {amount} to customer.',
+    billBagsOutSummary: '{remaining}/{total} out · Deposit held {amount}',
+    billBagsAllReturned: 'All returned & refunded',
+    billPaymentModeHeading: 'Payment Mode',
+    billModeFullPaid: 'Full Paid',
+    billModePartialPay: 'Partial Pay',
+    billModeFullUdhaar: 'Full Udhaar',
+    billPaidNowLabel: 'Paid Now (₹)',
+    billBalanceDueLabel: 'Balance Due (₹)',
+    billTotalPayableNowLabel: 'Total Payable Now',
+    billCollectingNowLabel: 'Collecting Now',
+    billPaymentSummaryTitle: 'Payment Summary',
+    billPaidShort: 'Paid',
+    billDueShort: 'Balance Due',
+    billTabAll: 'All',
+    billTabUdhaarDue: 'Udhaar / Due',
+    billTabPendingBags: 'Pending Bags',
+    billCollectDueBtn: 'Collect Due',
+    billCollectAmountLabel: 'Amount Collected Now (₹)',
+    billConfirmCollectBtn: 'Save Payment',
+    billDueCollectedToast: 'Collected {amount} · Remaining due {due}.',
+    billDueClearedToast: 'Collected {amount} · Bill fully settled.',
+    billUdhaarSavedToast: 'Bill saved with due {due}. Ready for next customer.',
+    billNoPendingDues: 'No pending Udhaar dues right now.',
+    billNoPendingBags: 'No unreturned gunny bags or crates pending.',
+    freshStockBtn: "Share Today's Fresh Stock",
+    freshStockTitle: "Fresh Today Pre-Order Stock",
+    freshStockSubtitle: 'List freshly harvested produce with rates and share on WhatsApp for quick pre-orders.',
+    freshStockAddRowBtn: 'Add Stock Item',
+    freshStockItemPlaceholder: 'Produce (e.g. Fresh Tomato)',
+    freshStockRatePlaceholder: 'Rate ₹',
+    freshStockUnitKg: 'kg',
+    freshStockUnitBox: 'box',
+    freshStockUnitCrate: 'crate',
+    freshStockUnitBundle: 'bundle',
+    freshStockNoteLabel: 'Pickup / Delivery Note (Optional)',
+    freshStockNotePlaceholder: 'e.g. Available from 6:30 AM at farm gate',
+    freshStockShareBtn: 'Share on WhatsApp / Share',
+    freshStockCopyBtn: 'Copy Text',
+    freshStockCopiedToast: 'Fresh stock message copied to clipboard.',
+    freshStockEmptyError: 'Add at least one fresh item before sharing.',
+    freshStockMsgHeader: 'FRESH TODAY - DIRECT FARM HARVEST',
+    freshStockMsgLocation: 'Location',
+    freshStockMsgFooter: 'Reply or call to reserve your order before stock sells out.',
+
+    shopStallNameLabel: 'Shop / Stall Name',
+    shopStallNamePlaceholder: 'e.g. Sri Basaveshwara Fresh Vegetables',
+    shopOwnerNameLabel: 'Owner Name',
+    shopOwnerNamePlaceholder: 'e.g. Ramesh Patil',
+    shopPhoneOptionalLabel: 'Shop Phone (Optional)',
+    shopPhonePlaceholder: 'e.g. 9876543210',
+    billShopHeaderLabel: 'Shop / Stall',
+    billOwnerLabel: 'Owner',
+    billPhoneLabel: 'Phone',
+
+    billSharePdfWhatsappBtn: 'Share Bill (WhatsApp / PDF)',
+    billGeneratingPdf: 'Preparing Bill PDF…',
+    billSharePdfDialogTitle: 'Share Customer Bill PDF',
+    billCustomerWhatsappLabel: 'Customer WhatsApp Number (Optional)',
+    billCustomerWhatsappPlaceholder: '10-digit WhatsApp number (optional)',
+    billSendWhatsappDirectBtn: 'WhatsApp',
+    billWhatsappShareSuccess: 'Bill PDF ready to share.',
+    billWhatsappOpenFailed: 'Could not open WhatsApp on this device.',
+    billWhatsappLinkLabel: 'View / Download PDF Bill',
+    freshStockSharePdfBtn: 'Share Stock PDF (WhatsApp)',
+    freshStockGeneratingPdf: 'Preparing Stock PDF…',
+    freshStockPdfDialogTitle: 'Share Fresh Today Stock PDF',
+    freshStockPdfReadyToast: 'Fresh stock PDF ready to share.',
+    freshStockItemCol: 'Fresh Produce',
+    freshStockRateCol: 'Rate / Unit',
+    freshStockRateOnRequest: 'Ask for rate',
+    rateBookBtn: 'Rate Book',
+    rateBookTitle: 'Saved Rate Book',
+    rateBookSubtitle: 'Save your daily items once with Retail and Wholesale rates. Tap them in Quick Bill to auto-fill prices.',
+    rateBookItemNameLabel: 'Item Name',
+    rateBookItemNamePlaceholder: 'e.g. Tomato',
+    rateBookUnitLabel: 'Unit',
+    rateBookUnitKg: '/kg',
+    rateBookUnitBox: '/box',
+    rateBookUnitCrate: '/crate',
+    rateBookUnitBundle: '/bundle',
+    rateBookUnitPcs: '/pcs',
+    rateBookRetailRateLabel: 'Retail Rate (₹)',
+    rateBookWholesaleRateLabel: 'Wholesale Rate (₹)',
+    rateBookAddBtn: 'Save to Rate Book',
+    rateBookUpdateBtn: 'Update Item',
+    rateBookCancelEditBtn: 'Cancel Edit',
+    rateBookEditingLabel: 'Editing saved item',
+    rateBookSavedItemsHeading: 'Saved Items',
+    rateBookEmpty: 'No saved items yet. Add your first item above.',
+    rateBookNameRequired: 'Please enter an item name.',
+    rateBookRateRequired: 'Enter at least a Retail or Wholesale rate.',
+    rateBookSavedToast: 'Saved to Rate Book.',
+    rateBookDeletedToast: 'Item removed from Rate Book.',
+    rateBookDeleteConfirm: 'Delete this item?',
+    rateBookChipsHeading: 'From Rate Book',
+    rateBookManageBtn: 'Manage',
+    rateBookQtyLabel: 'Qty',
+    rateBookNoDb: 'Rate Book needs local storage. Please reopen the app.',
+    pricingTierLabel: 'Pricing',
+    pricingTierRetail: 'Retail',
+    pricingTierWholesale: 'Wholesale',
+    billPaymentMethodLabel: 'Received via',
+    billPaymentMethodCash: 'Cash',
+    billPaymentMethodUpi: 'UPI',
+    gallaBtn: "Today's Galla / Closing",
+    gallaTitle: 'Galla Closing Summary',
+    gallaSubtitle: 'End-of-day cash drawer check from your Quick Bills.',
+    gallaToday: 'Today',
+    gallaYesterday: 'Yesterday',
+    gallaPrevDay: 'Previous day',
+    gallaNextDay: 'Next day',
+    gallaExpectedCash: 'Expected Cash in Drawer',
+    gallaExpectedCashFormula: 'Cash Collected + Cash Deposits Held - Deposits Refunded',
+    gallaCashCollected: 'Cash Collected',
+    gallaUpiCollected: 'UPI Collected',
+    gallaTotalSales: 'Total Produce Sales',
+    gallaDiscounts: 'Clearance Discounts Given',
+    gallaNetSales: 'Net Sales after discount',
+    gallaNewUdhaar: 'New Udhaar Given',
+    gallaDepositsHeld: 'Bag / Crate Deposits Held',
+    gallaDepositsRefunded: 'Deposits Refunded',
+    gallaContainersLine: '{out} out · {returned} returned',
+    gallaBillsCount: 'Bills',
+    gallaBillsCountLine: '{count} bills',
+    gallaRetailBills: 'Retail Bills',
+    gallaWholesaleBills: 'Wholesale Bills',
+    gallaTierBreakdown: 'Retail vs Wholesale',
+    gallaPaymentsSection: 'Collections',
+    gallaSalesSection: 'Sales & Udhaar',
+    gallaDepositsSection: 'Gunny Bag / Crate Deposits',
+    gallaNoBills: 'No bills recorded on this date.',
+    gallaExportBtn: 'Export / Share Closing PDF',
+    gallaGeneratingPdf: 'Preparing Closing PDF…',
+    gallaPdfDialogTitle: 'Share Galla Closing PDF',
+    gallaPdfReadyToast: 'Closing PDF ready to share.',
+    gallaDateLabel: 'Date',
+    gallaNoDb: 'Galla summary needs local storage. Please reopen the app.',
+    khataBtn: 'Customer Khata',
+    khataTitle: 'Customer Khata',
+    khataSubtitle: 'Grouped Udhaar ledger, lump-sum settlements, and 1-tap WhatsApp reminders.',
+    khataTotalMarketUdhaar: 'Total Market Udhaar Due',
+    khataCustomersWithDue: 'Customers with Pending Dues',
+    khataSearchPlaceholder: 'Search customer name or phone…',
+    khataFilterAll: 'All Customers',
+    khataFilterPendingDue: 'Pending Due',
+    khataFilterPendingBags: 'Pending Bags',
+    khataNoCustomers: 'No customer khata records yet. Save a Quick Bill with customer name or phone to start.',
+    khataNoMatchingCustomers: 'No customers match your search or filter.',
+    khataNoDb: 'Customer Khata needs local storage. Please reopen the app.',
+    khataSettledBadge: 'Settled',
+    khataDueBadge: 'Due',
+    khataBagsBadge: '{count} bags out',
+    khataBackToList: 'All Customers',
+    khataRunningBalanceDue: 'Running Balance Due',
+    khataPendingBagsTitle: 'Pending Bags / Crates',
+    khataDepositHeldShort: 'Deposit held',
+    khataTotalBilledLabel: 'Total Billed',
+    khataTotalPaidLabel: 'Total Paid',
+    khataRecordPaymentBtn: 'Record Lump-Sum Payment',
+    khataRecordPaymentTitle: 'Lump-Sum Payment (Oldest Bills First)',
+    khataEnterAmountLabel: 'Amount Received (₹)',
+    khataFullDueBtn: 'Full Due',
+    khataApplyPaymentBtn: 'Apply Payment',
+    khataInvalidAmountError: 'Enter a valid payment amount greater than 0.',
+    khataPaymentAppliedToast: 'Applied {amount} across {count} bill(s). Remaining due: {due}.',
+    khataAccountClearedToast: 'Applied {amount}. Customer account fully cleared!',
+    khataSendWhatsappBtn: 'Send WhatsApp Reminder',
+    khataWhatsappPhonePlaceholder: 'Customer WhatsApp number (optional)',
+    khataExportPdfBtn: 'Export Statement PDF',
+    khataGeneratingPdf: 'Preparing Statement PDF…',
+    khataPdfDialogTitle: 'Share Customer Khata Statement PDF',
+    khataPdfReadyToast: 'Customer statement PDF ready to share.',
+    khataStatementTitle: 'Customer Khata Statement',
+    khataBillHistoryHeading: 'Bill History',
+    khataColBill: 'Bill #',
+    khataColDate: 'Date',
+    khataColItems: 'Items',
+    khataColTotal: 'Total',
+    khataColPaid: 'Paid',
+    khataColBalance: 'Balance',
+    khataTotalDueLabel: 'Total Balance Due',
+    khataUpiPayLabel: 'Pay via UPI ID',
+    khataWaGreeting: 'Namaste {customer},',
+    khataWaBodyLine: 'Friendly payment reminder from {shop}.',
+    khataWaPendingBalanceLine: 'Pending Udhaar Balance: {amount}',
+    khataWaPendingBagsLine: 'Pending Gunny Bags / Crates: {count} (Deposit held: {deposit})',
+    khataWaPayUpiLine: 'Pay directly via UPI: {upi}',
+    khataWaClosingLine: 'Thank you for your business.',
   },
   kn: {
     tagline: 'ಪ್ರತಿ ಹೊಲದ ಕಥೆ, ಒಂದೇ ಡೈರಿಯಲ್ಲಿ',
@@ -1094,6 +1684,14 @@ export const copy: Record<Language, Copy> = {
     stageHarvest: 'ಕೊಯ್ಲು',
     voiceInputStart: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಪ್ರಾರಂಭಿಸಿ',
     voiceInputStop: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ನಿಲ್ಲಿಸಿ',
+    voiceListening: 'ಆಲಿಸಲಾಗುತ್ತಿದೆ… ನಿಲ್ಲಿಸಲು ಮೈಕ್ ಒತ್ತಿ',
+    voicePermissionDenied: 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಧ್ವನಿ ಟೈಪಿಂಗ್ ಬಳಸಲು ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನೀಡಿ.',
+    voiceExpoGoUnsupported: 'ಮೊಬೈಲ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ಆ್ಯಪ್ ಅಥವಾ ಡೆವಲಪ್‌ಮೆಂಟ್ ಬಿಲ್ಡ್ ಅಗತ್ಯವಿದೆ (Expo Go ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ).',
+    voiceUnsupportedBrowser: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು Chrome ಅಥವಾ Edge ಬಳಸಿ ಅಥವಾ ಕೈಯಾರೆ ಟೈಪ್ ಮಾಡಿ.',
+    voiceUnavailableDevice: 'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು Google Speech Services ಸಕ್ರಿಯಗೊಳಿಸಿ.',
+    voiceNoSpeech: 'ಯಾವುದೇ ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ.',
+    voiceNetworkError: 'ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಅಥವಾ ಆಫ್‌ಲೈನ್ ಭಾಷಾ ಪ್ಯಾಕ್ ಅಗತ್ಯವಿದೆ.',
+    voiceErrorGeneric: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಅನಿರೀಕ್ಷಿತವಾಗಿ ನಿಂತಿತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     farmerAccount: 'ರೈತರ ಖಾತೆ ಮತ್ತು ಕ್ಲೌಡ್ ಸಿಂಕ್',
     createFarmerAccount: 'ರೈತರ ಖಾತೆ ರಚಿಸಿ',
     villageOrFarm: 'ಗ್ರಾಮ / ಹೊಲದ ಹೆಸರು',
@@ -1110,6 +1708,9 @@ export const copy: Record<Language, Copy> = {
     emailNotVerified: 'ಇಮೇಲ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ',
     emailVerified: 'ದೃಢೀಕರಿಸಲಾಗಿದೆ',
     resendVerificationEmail: 'ದೃಢೀಕರಣ ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ',
+    refreshVerificationStatusBtn: 'ಸ್ಥಿತಿ ರಿಫ್ರೆಶ್',
+    emailVerifiedRefreshedMsg: 'ಇಮೇಲ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ! ನಿಮ್ಮ ಖಾತೆ ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ.',
+    emailStillNotVerifiedMsg: 'ಇಮೇಲ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ. ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್ ಅಥವಾ ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ ಲಿಂಕ್ ತೆರೆದು ನಂತರ ಸ್ಥಿತಿ ರಿಫ್ರೆಶ್ ಒತ್ತಿ.',
     notificationsTitle: 'ಕೃಷಿ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
     notificationsSubtitle: 'ಬೆಳೆ ಬೆಳವಣಿಗೆ ಹಂತದ ಬೆಳಗಿನ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಪ್ರತಿದಿನ ಸಂಜೆಯ ಡೈರಿ ಜ್ಞಾಪನೆಗಳು.',
     dailyReminder: 'ಪ್ರತಿದಿನ ಸಂಜೆ 7:00 ಗಂಟೆಯ ಡೈರಿ ಜ್ಞಾಪನೆ',
@@ -1357,7 +1958,15 @@ export const copy: Record<Language, Copy> = {
     driveErrorNoBackup: 'ಈ ಕಾರ್ಯಕ್ಷೇತ್ರಕ್ಕೆ ನಿಮ್ಮ Google Drive ನಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಸಿಗಲಿಲ್ಲ.',
     driveErrorInvalidBackup: 'Google Drive ನಲ್ಲಿರುವ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅನ್ನು ಓದಲಾಗಲಿಲ್ಲ.',
     driveErrorCancelled: 'Google Drive ಸೈನ್-ಇನ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
-    driveErrorGeneric: 'Google Drive ಕ್ರಿಯೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    driveErrorGeneric: 'Google Drive ಸೈನ್-ಇನ್ ಅಥವಾ ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ',
+    driveErrorPopupBlocked: 'ಬ್ರೌಸರ್ Google ಸೈನ್-ಇನ್ ಪಾಪ್‌ಅಪ್ ಅನ್ನು ತಡೆದಿದೆ. ಈ ಸೈಟ್‌ಗೆ ಪಾಪ್‌ಅಪ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    driveErrorRedirectMismatch: 'OAuth redirect_uri_mismatch: Google Cloud Console ನ Authorized redirect URIs ನಲ್ಲಿ ಈ ನಿಖರ URL ಸೇರಿಸಿ',
+    driveErrorAccessDenied: 'Google Drive ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. Drive ಅನುಮತಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ, ಅಥವಾ Google Cloud OAuth Consent Screen ನ Test Users ನಲ್ಲಿ ನಿಮ್ಮ ಇಮೇಲ್ ಸೇರಿಸಿ.',
+    driveErrorMissingWebClientId: 'ನಿಮ್ಮ ಆ್ಯಪ್ ಪರಿಸರ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ಇಲ್ಲ.',
+    driveErrorMissingAndroidClientId: 'ನಿಮ್ಮ ಆ್ಯಪ್ ಬಿಲ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ಇಲ್ಲ.',
+    driveErrorMissingIosClientId: 'ನಿಮ್ಮ ಆ್ಯಪ್ ಬಿಲ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ಇಲ್ಲ.',
+    driveErrorRequestNotReady: 'Google ಸೈನ್-ಇನ್ ಇನ್ನೂ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾದು ಮತ್ತೆ ಒತ್ತಿ.',
+    driveErrorAuthPopupLocked: 'ಮತ್ತೊಂದು Google ಸೈನ್-ಇನ್ ವಿಂಡೋ ಈಗಾಗಲೇ ತೆರೆದಿದೆ. ಮೊದಲು ಅದನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ಅಥವಾ ಮುಚ್ಚಿ.',
 
     vaultCatWarrantySlip: 'ವಾರಂಟಿ ಸ್ಲಿಪ್',
     warrantyItemNameLabel: 'ಉಪಕರಣ / ವಸ್ತುವಿನ ಹೆಸರು',
@@ -1407,6 +2016,280 @@ export const copy: Record<Language, Copy> = {
     settledAmountLabel: 'ಪಾವತಿಸಿದ ಮೊತ್ತ (₹)',
     settledAmountShort: 'ಪಾವತಿಸಲಾಗಿದೆ',
     fillPendingBalanceBtn: 'ಬಾಕಿ ತುಂಬಿಸಿ',
+
+    quickBillBtn: 'ತ್ವರಿತ ಬಿಲ್ POS',
+    quickBillTitle: 'ತ್ವರಿತ ಗ್ರಾಹಕ ಬಿಲ್',
+    quickBillSubtitle: 'ಟೈಪ್ ಅಥವಾ ಧ್ವನಿ ಮೂಲಕ ವಸ್ತುಗಳನ್ನು ಸೇರಿಸಿ, ನಂತರ ಪಾವತಿ ಮತ್ತು PDF ಬಿಲ್ QR ತೋರಿಸಿ.',
+    customerNameOptionalLabel: 'ಗ್ರಾಹಕರ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+    customerNamePlaceholder: 'ಉದಾ. ಸುರೇಶ್ / ನೇರ ಗ್ರಾಹಕ',
+    billItemsHeading: 'ವಸ್ತುಗಳು',
+    addBillItemBtn: 'ವಸ್ತು ಸೇರಿಸಿ',
+    billItemNamePlaceholder: 'ವಸ್ತುವಿನ ಹೆಸರು (ಉದಾ. ಟೊಮ್ಯಾಟೊ)',
+    billItemPricePlaceholder: 'ಬೆಲೆ ₹',
+    billTotalPriceLabel: 'ಒಟ್ಟು ಮೊತ್ತ',
+    showPaymentAndBillQrBtn: 'ಪಾವತಿ ಮತ್ತು ಬಿಲ್ QR ತೋರಿಸಿ',
+    billAtLeastOneItemError: 'ದಯವಿಟ್ಟು ಹೆಸರು ಅಥವಾ ಬೆಲೆ ಇರುವ ಕನಿಷ್ಠ ಒಂದು ವಸ್ತುವನ್ನು ಸೇರಿಸಿ.',
+    billInvalidPriceError: 'ಪಾವತಿ QR ರಚಿಸಲು 0 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಸರಿಯಾದ ಬೆಲೆಯನ್ನು ನಮೂದಿಸಿ.',
+    billQrModalTitle: 'ಗ್ರಾಹಕ ಪಾವತಿ ಮತ್ತು ಬಿಲ್ QR',
+    billQrTabPayUpi: 'ಪಾವತಿಸಿ {amount} (UPI QR)',
+    billQrTabPdfBill: 'ಗ್ರಾಹಕ PDF ಬಿಲ್ QR',
+    billQrDynamicUpiOption: 'ಡೈನಾಮಿಕ್ UPI',
+    billQrScannerOption: 'ಸ್ಕ್ಯಾನರ್ {num}',
+    billQrScanToPayHint: 'ನಿಖರ ಮೊತ್ತ ಪಾವತಿಸಲು ಗ್ರಾಹಕರು PhonePe, GPay, Paytm ಅಥವಾ ಯಾವುದೇ UPI ಆ್ಯಪ್‌ನಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಬಹುದು.',
+    billQrUpiNotConfigured: 'ಇನ್ನಷ್ಟು → ಮಾಲೀಕರ ಪಾವತಿ ಸೆಟಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ UPI ID ಅಥವಾ ಪಾವತಿ ಸ್ಕ್ಯಾನರ್ ಚಿತ್ರಗಳನ್ನು ಸೇರಿಸಿ.',
+    billQrPdfHint: 'ಗ್ರಾಹಕರು Google Lens ಅಥವಾ ಫೋನ್ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ತಕ್ಷಣ PDF ಬಿಲ್ ನೋಡಬಹುದು ಮತ್ತು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.',
+    billQrKeepOpenHint: 'ನೀವು ಪಾವತಿ ಪೂರ್ಣ / ಮುಚ್ಚಿ ಅಥವಾ ಬಿಲ್ ರದ್ದು ಒತ್ತುವವರೆಗೆ ಈ ಪರದೆ ತೆರೆದಿರುತ್ತದೆ.',
+    billPaymentDoneCloseBtn: 'ಪಾವತಿ ಪೂರ್ಣ / ಮುಚ್ಚಿ',
+    billCancelBtn: 'ಬಿಲ್ ರದ್ದುಮಾಡಿ',
+    billPaidSuccessToast: 'ಬಿಲ್ ಪಾವತಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮುಂದಿನ ಗ್ರಾಹಕರಿಗೆ ಸಿದ್ಧ.',
+    billNumberLabel: 'ಬಿಲ್ ಸಂ.',
+    recentBillsHeading: 'ಇತ್ತೀಚಿನ ಗ್ರಾಹಕ ಬಿಲ್‌ಗಳು',
+    billStatusPaid: 'ಪಾವತಿಸಲಾಗಿದೆ',
+    billStatusPending: 'ಬಾಕಿ',
+    billStatusCancelled: 'ರದ್ದಾಗಿದೆ',
+    paymentSetupTitle: 'ಮಾಲೀಕರ ಪಾವತಿ ಮತ್ತು ಸ್ಕ್ಯಾನರ್ ಸೆಟಪ್',
+    paymentSetupSubtitle: 'ತ್ವರಿತ ಗ್ರಾಹಕ ಬಿಲ್ಲಿಂಗ್‌ಗಾಗಿ ಗರಿಷ್ಠ 3 ಪಾವತಿ QR ಸ್ಕ್ಯಾನರ್ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು UPI ID ನಮೂದಿಸಿ.',
+    paymentScannersHeading: 'ಪಾವತಿ QR ಸ್ಕ್ಯಾನರ್‌ಗಳು (ಗರಿಷ್ಠ 3)',
+    paymentScannerSlotLabel: 'ಸ್ಕ್ಯಾನರ್ {num}',
+    paymentScannerUploadBtn: 'ಅಪ್‌ಲೋಡ್',
+    paymentScannerReplaceBtn: 'ಬದಲಿಸಿ',
+    paymentScannerRemoveBtn: 'ತೆಗೆಯಿರಿ',
+    ownerUpiIdLabel: 'ಮಾಲೀಕರ UPI ID',
+    ownerUpiIdPlaceholder: 'ಉದಾ. farmname@upi',
+    savePaymentSetupBtn: 'ಪಾವತಿ ಸೆಟಪ್ ಉಳಿಸಿ',
+    paymentSetupSavedMsg: 'ಪಾವತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.',
+    webReceiptTitle: 'ಬಿಎಸ್ ಡೈರಿ ಗ್ರಾಹಕ ಬಿಲ್',
+    webReceiptShopLabel: 'ಅಂಗಡಿ / ಹೊಲ',
+    webReceiptCustomerLabel: 'ಗ್ರಾಹಕ',
+    webReceiptDateLabel: 'ದಿನಾಂಕ',
+    webReceiptItemCol: 'ವಸ್ತು',
+    webReceiptQtyCol: 'ಪ್ರಮಾಣ',
+    webReceiptPriceCol: 'ಬೆಲೆ',
+    webReceiptGrandTotal: 'ಒಟ್ಟು ಮೊತ್ತ',
+    webReceiptDownloadPdfBtn: 'PDF ಬಿಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    webReceiptOpenAppBtn: 'ಬಿಎಸ್ ಡೈರಿ ಆ್ಯಪ್ ತೆರೆಯಿರಿ',
+    webReceiptPoweredBy: 'BS Diary · ಭೂಮಿಶಕ್ತಿ ಮೂಲಕ ರಚಿಸಲಾಗಿದೆ',
+    webReceiptInvalidMsg: 'ಈ ಬಿಲ್ ಲಿಂಕ್ ಅಪೂರ್ಣವಾಗಿದೆ ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ.',
+
+    billDiscountHeading: 'ಸಂಜೆ ಕ್ಲಿಯರೆನ್ಸ್ / ತ್ವರಿತ ರಿಯಾಯಿತಿ',
+    billDiscountNone: 'ರಿಯಾಯಿತಿ ಇಲ್ಲ',
+    billDiscount10Off: '10% ರಿಯಾಯಿತಿ',
+    billDiscount20Off: '20% ರಿಯಾಯಿತಿ',
+    billDiscountFlatOff: 'ನೇರ ₹ ಕಡಿತ',
+    billDiscountFlatPlaceholder: '₹ ರಿಯಾಯಿತಿ ನಮೂದಿಸಿ',
+    billSubtotalLabel: 'ವಸ್ತುಗಳ ಉಪಮೊತ್ತ',
+    billClearanceSavingsLabel: 'ಕ್ಲಿಯರೆನ್ಸ್ ರಿಯಾಯಿತಿ',
+    billProduceTotalLabel: 'ತರಕಾರಿ ನಿವ್ವಳ ಮೊತ್ತ',
+    billDepositToggleHeading: 'ಗೋಣಿ ಚೀಲ / ಕ್ರೇಟ್ ಠೇವಣಿ (ಐಚ್ಛಿಕ)',
+    billDepositSeparateHint: 'ತರಕಾರಿ ಲಾಭದಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ದಾಖಲಾಗುತ್ತದೆ; ವಾಪಸ್ ನೀಡಿದಾಗ ಮರುಪಾವತಿ.',
+    billContainerGunnyBag: 'ಗೋಣಿ ಚೀಲ',
+    billContainerGunnyBags: 'ಗೋಣಿ ಚೀಲಗಳು',
+    billContainerCrate: 'ಕ್ರೇಟ್',
+    billContainerCrates: 'ಕ್ರೇಟ್‌ಗಳು',
+    billContainerQtyLabel: 'ಸಂಖ್ಯೆ',
+    billContainerDepositUnitLabel: 'ಒಂದಕ್ಕೆ ಠೇವಣಿ (₹)',
+    billContainerReturnByLabel: 'ವಾಪಸ್ ನೀಡುವ ಗಡುವು',
+    billReturnTodayEvening: 'ಇಂದು ಸಂಜೆ',
+    billReturnTomorrow: 'ನಾಳೆ',
+    billReturnThreeDays: '3 ದಿನ',
+    billReturnCustomPlaceholder: 'YYYY-MM-DD HH:mm',
+    billDepositHeldLabel: 'ಮರುಪಾವತಿ ಠೇವಣಿ',
+    billDepositTokenTitle: 'ಮರುಪಾವತಿ ಠೇವಣಿ ಟೋಕನ್',
+    billDepositTokenRefundLine: 'ವಾಪಸ್ ನೀಡಿದಾಗ ಪೂರ್ಣ {amount} ಮರುಪಾವತಿ',
+    billDepositReturnByShort: 'ವಾಪಸ್ ಗಡುವು',
+    billOverdueBadge: 'ಗಡುವು ಮೀರಿದೆ',
+    billReturnBagsBtn: 'ಚೀಲ ವಾಪಸ್',
+    billReturnQtyPrompt: 'ಈಗ ವಾಪಸ್ ಬಂದ ಸಂಖ್ಯೆ',
+    billConfirmReturnBtn: 'ವಾಪಸ್ ದೃಢೀಕರಿಸಿ & ಮರುಪಾವತಿ',
+    billRefundHandBackToast: '{qty} ವಾಪಸ್ ಪಡೆಯಲಾಗಿದೆ · ಗ್ರಾಹಕರಿಗೆ {amount} ಮರುಪಾವತಿಸಿ.',
+    billBagsOutSummary: '{remaining}/{total} ಬಾಕಿ · ಠೇವಣಿ {amount}',
+    billBagsAllReturned: 'ಎಲ್ಲಾ ವಾಪಸ್ & ಮರುಪಾವತಿ ಪೂರ್ಣ',
+    billPaymentModeHeading: 'ಪಾವತಿ ವಿಧಾನ',
+    billModeFullPaid: 'ಪೂರ್ಣ ಪಾವತಿ',
+    billModePartialPay: 'ಭಾಗಶಃ ಪಾವತಿ',
+    billModeFullUdhaar: 'ಪೂರ್ಣ ಬಾಕಿ (ಉಧಾರ್)',
+    billPaidNowLabel: 'ಈಗ ಪಾವತಿಸಿದ್ದು (₹)',
+    billBalanceDueLabel: 'ಬಾಕಿ ಮೊತ್ತ (₹)',
+    billTotalPayableNowLabel: 'ಈಗ ಪಾವತಿಸಬೇಕಾದ ಒಟ್ಟು',
+    billCollectingNowLabel: 'ಈಗ ಸಂಗ್ರಹಿಸುತ್ತಿರುವ ಮೊತ್ತ',
+    billPaymentSummaryTitle: 'ಪಾವತಿ ಸಾರಾಂಶ',
+    billPaidShort: 'ಪಾವತಿಸಲಾಗಿದೆ',
+    billDueShort: 'ಬಾಕಿ ಮೊತ್ತ',
+    billTabAll: 'ಎಲ್ಲಾ',
+    billTabUdhaarDue: 'ಉಧಾರ್ / ಬಾಕಿ',
+    billTabPendingBags: 'ಬಾಕಿ ಚೀಲಗಳು',
+    billCollectDueBtn: 'ಬಾಕಿ ವಸೂಲಿ',
+    billCollectAmountLabel: 'ಈಗ ಪಡೆದ ಮೊತ್ತ (₹)',
+    billConfirmCollectBtn: 'ಪಾವತಿ ಉಳಿಸಿ',
+    billDueCollectedToast: '{amount} ಪಡೆಯಲಾಗಿದೆ · ಉಳಿದ ಬಾಕಿ {due}.',
+    billDueClearedToast: '{amount} ಪಡೆಯಲಾಗಿದೆ · ಬಿಲ್ ಪೂರ್ಣ ಪಾವತಿಯಾಗಿದೆ.',
+    billUdhaarSavedToast: '{due} ಬಾಕಿಯೊಂದಿಗೆ ಬಿಲ್ ಉಳಿಸಲಾಗಿದೆ. ಮುಂದಿನ ಗ್ರಾಹಕರಿಗೆ ಸಿದ್ಧ.',
+    billNoPendingDues: 'ಪ್ರಸ್ತುತ ಯಾವುದೇ ಉಧಾರ್ ಬಾಕಿ ಇಲ್ಲ.',
+    billNoPendingBags: 'ವಾಪಸ್ ಬರಬೇಕಾದ ಗೋಣಿ ಚೀಲ ಅಥವಾ ಕ್ರೇಟ್‌ಗಳಿಲ್ಲ.',
+    freshStockBtn: 'ಇಂದಿನ ತಾಜಾ ದಾಸ್ತಾನು ಹಂಚಿ',
+    freshStockTitle: 'ಇಂದಿನ ತಾಜಾ ಪ್ರೀ-ಆರ್ಡರ್ ದಾಸ್ತಾನು',
+    freshStockSubtitle: 'ಇಂದು ಕೊಯ್ದ ತಾಜಾ ಉತ್ಪನ್ನಗಳ ದರ ಸೇರಿಸಿ, ತ್ವರಿತ ಬುಕಿಂಗ್‌ಗಾಗಿ WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ.',
+    freshStockAddRowBtn: 'ಉತ್ಪನ್ನ ಸೇರಿಸಿ',
+    freshStockItemPlaceholder: 'ಉತ್ಪನ್ನ (ಉದಾ. ತಾಜಾ ಟೊಮ್ಯಾಟೊ)',
+    freshStockRatePlaceholder: 'ದರ ₹',
+    freshStockUnitKg: 'ಕೆಜಿ',
+    freshStockUnitBox: 'ಬಾಕ್ಸ್',
+    freshStockUnitCrate: 'ಕ್ರೇಟ್',
+    freshStockUnitBundle: 'ಕಟ್ಟು',
+    freshStockNoteLabel: 'ಪಿಕಪ್ / ವಿತರಣೆ ಸೂಚನೆ (ಐಚ್ಛಿಕ)',
+    freshStockNotePlaceholder: 'ಉದಾ. ಬೆಳಿಗ್ಗೆ 6:30 ರಿಂದ ಹೊಲದಲ್ಲಿ ಲಭ್ಯ',
+    freshStockShareBtn: 'WhatsApp / ಹಂಚಿಕೊಳ್ಳಿ',
+    freshStockCopyBtn: 'ನಕಲಿಸಿ',
+    freshStockCopiedToast: 'ತಾಜಾ ದಾಸ್ತಾನು ಸಂದೇಶವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ.',
+    freshStockEmptyError: 'ಹಂಚಿಕೊಳ್ಳುವ ಮೊದಲು ಕನಿಷ್ಠ ಒಂದು ತಾಜಾ ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ.',
+    freshStockMsgHeader: 'ಇಂದಿನ ತಾಜಾ ಕೊಯ್ಲು - ನೇರ ಹೊಲದಿಂದ',
+    freshStockMsgLocation: 'ಸ್ಥಳ',
+    freshStockMsgFooter: 'ದಾಸ್ತಾನು ಮುಗಿಯುವ ಮೊದಲು ಆರ್ಡರ್ ಕಾಯ್ದಿರಿಸಲು ಉತ್ತರಿಸಿ ಅಥವಾ ಕರೆ ಮಾಡಿ.',
+
+    shopStallNameLabel: 'ಅಂಗಡಿ / ಸ್ಟಾಲ್ ಹೆಸರು',
+    shopStallNamePlaceholder: 'ಉದಾ. ಶ್ರೀ ಬಸವೇಶ್ವರ ತಾಜಾ ತರಕಾರಿ ಅಂಗಡಿ',
+    shopOwnerNameLabel: 'ಮಾಲೀಕರ ಹೆಸರು',
+    shopOwnerNamePlaceholder: 'ಉದಾ. ರಮೇಶ್ ಪಾಟೀಲ್',
+    shopPhoneOptionalLabel: 'ಅಂಗಡಿ ಫೋನ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    shopPhonePlaceholder: 'ಉದಾ. 9876543210',
+    billShopHeaderLabel: 'ಅಂಗಡಿ / ಸ್ಟಾಲ್',
+    billOwnerLabel: 'ಮಾಲೀಕರು',
+    billPhoneLabel: 'ಫೋನ್',
+
+    billSharePdfWhatsappBtn: 'ಬಿಲ್ ಹಂಚಿ (WhatsApp / PDF)',
+    billGeneratingPdf: 'ಬಿಲ್ PDF ತಯಾರಿಸಲಾಗುತ್ತಿದೆ…',
+    billSharePdfDialogTitle: 'ಗ್ರಾಹಕ ಬಿಲ್ PDF ಹಂಚಿಕೊಳ್ಳಿ',
+    billCustomerWhatsappLabel: 'ಗ್ರಾಹಕರ WhatsApp ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    billCustomerWhatsappPlaceholder: '10 ಅಂಕಿಯ WhatsApp ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    billSendWhatsappDirectBtn: 'WhatsApp',
+    billWhatsappShareSuccess: 'ಬಿಲ್ PDF ಹಂಚಲು ಸಿದ್ಧವಾಗಿದೆ.',
+    billWhatsappOpenFailed: 'ಈ ಸಾಧನದಲ್ಲಿ WhatsApp ತೆರೆಯಲಾಗಲಿಲ್ಲ.',
+    billWhatsappLinkLabel: 'PDF ಬಿಲ್ ನೋಡಿ / ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    freshStockSharePdfBtn: 'ದಾಸ್ತಾನು PDF ಹಂಚಿ (WhatsApp)',
+    freshStockGeneratingPdf: 'ದಾಸ್ತಾನು PDF ತಯಾರಿಸಲಾಗುತ್ತಿದೆ…',
+    freshStockPdfDialogTitle: 'ಇಂದಿನ ತಾಜಾ ದಾಸ್ತಾನು PDF ಹಂಚಿಕೊಳ್ಳಿ',
+    freshStockPdfReadyToast: 'ತಾಜಾ ದಾಸ್ತಾನು PDF ಹಂಚಲು ಸಿದ್ಧವಾಗಿದೆ.',
+    freshStockItemCol: 'ತಾಜಾ ಉತ್ಪನ್ನ',
+    freshStockRateCol: 'ದರ / ಘಟಕ',
+    freshStockRateOnRequest: 'ದರಕ್ಕಾಗಿ ಕೇಳಿ',
+    rateBookBtn: 'ದರ ಪುಸ್ತಕ',
+    rateBookTitle: 'ಉಳಿಸಿದ ದರ ಪುಸ್ತಕ',
+    rateBookSubtitle: 'ನಿಮ್ಮ ದಿನನಿತ್ಯದ ವಸ್ತುಗಳನ್ನು ಚಿಲ್ಲರೆ ಮತ್ತು ಸಗಟು ದರಗಳೊಂದಿಗೆ ಒಮ್ಮೆ ಉಳಿಸಿ. ತ್ವರಿತ ಬಿಲ್‌ನಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ದರ ತಾನಾಗಿ ತುಂಬುತ್ತದೆ.',
+    rateBookItemNameLabel: 'ವಸ್ತುವಿನ ಹೆಸರು',
+    rateBookItemNamePlaceholder: 'ಉದಾ: ಟೊಮೇಟೊ',
+    rateBookUnitLabel: 'ಘಟಕ',
+    rateBookUnitKg: '/ಕೆಜಿ',
+    rateBookUnitBox: '/ಬಾಕ್ಸ್',
+    rateBookUnitCrate: '/ಕ್ರೇಟ್',
+    rateBookUnitBundle: '/ಕಟ್ಟು',
+    rateBookUnitPcs: '/ಪೀಸ್',
+    rateBookRetailRateLabel: 'ಚಿಲ್ಲರೆ ದರ (₹)',
+    rateBookWholesaleRateLabel: 'ಸಗಟು ದರ (₹)',
+    rateBookAddBtn: 'ದರ ಪುಸ್ತಕಕ್ಕೆ ಉಳಿಸಿ',
+    rateBookUpdateBtn: 'ವಸ್ತು ನವೀಕರಿಸಿ',
+    rateBookCancelEditBtn: 'ತಿದ್ದುಪಡಿ ರದ್ದು',
+    rateBookEditingLabel: 'ಉಳಿಸಿದ ವಸ್ತು ತಿದ್ದಲಾಗುತ್ತಿದೆ',
+    rateBookSavedItemsHeading: 'ಉಳಿಸಿದ ವಸ್ತುಗಳು',
+    rateBookEmpty: 'ಇನ್ನೂ ಯಾವುದೇ ವಸ್ತು ಉಳಿಸಿಲ್ಲ. ಮೇಲೆ ಮೊದಲ ವಸ್ತು ಸೇರಿಸಿ.',
+    rateBookNameRequired: 'ದಯವಿಟ್ಟು ವಸ್ತುವಿನ ಹೆಸರು ನಮೂದಿಸಿ.',
+    rateBookRateRequired: 'ಕನಿಷ್ಠ ಚಿಲ್ಲರೆ ಅಥವಾ ಸಗಟು ದರ ನಮೂದಿಸಿ.',
+    rateBookSavedToast: 'ದರ ಪುಸ್ತಕಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ.',
+    rateBookDeletedToast: 'ದರ ಪುಸ್ತಕದಿಂದ ವಸ್ತು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.',
+    rateBookDeleteConfirm: 'ಈ ವಸ್ತು ಅಳಿಸಬೇಕೆ?',
+    rateBookChipsHeading: 'ದರ ಪುಸ್ತಕದಿಂದ',
+    rateBookManageBtn: 'ನಿರ್ವಹಿಸಿ',
+    rateBookQtyLabel: 'ಪ್ರಮಾಣ',
+    rateBookNoDb: 'ದರ ಪುಸ್ತಕಕ್ಕೆ ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ ಬೇಕು. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಮರುತೆರೆಯಿರಿ.',
+    pricingTierLabel: 'ದರ ವಿಧ',
+    pricingTierRetail: 'ಚಿಲ್ಲರೆ',
+    pricingTierWholesale: 'ಸಗಟು',
+    billPaymentMethodLabel: 'ಪಾವತಿ ವಿಧಾನ',
+    billPaymentMethodCash: 'ನಗದು',
+    billPaymentMethodUpi: 'UPI',
+    gallaBtn: 'ಇಂದಿನ ಗಲ್ಲಾ / ಮುಕ್ತಾಯ',
+    gallaTitle: 'ಗಲ್ಲಾ ಮುಕ್ತಾಯ ಸಾರಾಂಶ',
+    gallaSubtitle: 'ನಿಮ್ಮ ತ್ವರಿತ ಬಿಲ್‌ಗಳಿಂದ ದಿನದ ಕೊನೆಯ ನಗದು ಪೆಟ್ಟಿಗೆ ಲೆಕ್ಕ.',
+    gallaToday: 'ಇಂದು',
+    gallaYesterday: 'ನಿನ್ನೆ',
+    gallaPrevDay: 'ಹಿಂದಿನ ದಿನ',
+    gallaNextDay: 'ಮುಂದಿನ ದಿನ',
+    gallaExpectedCash: 'ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇರಬೇಕಾದ ನಗದು',
+    gallaExpectedCashFormula: 'ಸಂಗ್ರಹಿಸಿದ ನಗದು + ನಗದು ಠೇವಣಿ - ಹಿಂತಿರುಗಿಸಿದ ಠೇವಣಿ',
+    gallaCashCollected: 'ಸಂಗ್ರಹಿಸಿದ ನಗದು',
+    gallaUpiCollected: 'UPI ಮೂಲಕ ಸಂಗ್ರಹ',
+    gallaTotalSales: 'ಒಟ್ಟು ಉತ್ಪನ್ನ ಮಾರಾಟ',
+    gallaDiscounts: 'ನೀಡಿದ ಕ್ಲಿಯರೆನ್ಸ್ ರಿಯಾಯಿತಿ',
+    gallaNetSales: 'ರಿಯಾಯಿತಿ ನಂತರ ನಿವ್ವಳ ಮಾರಾಟ',
+    gallaNewUdhaar: 'ಹೊಸ ಉದ್ರಿ ನೀಡಿದ್ದು',
+    gallaDepositsHeld: 'ಚೀಲ / ಕ್ರೇಟ್ ಠೇವಣಿ ಹಿಡಿದಿದ್ದು',
+    gallaDepositsRefunded: 'ಹಿಂತಿರುಗಿಸಿದ ಠೇವಣಿ',
+    gallaContainersLine: '{out} ಹೊರಗೆ · {returned} ಹಿಂತಿರುಗಿದೆ',
+    gallaBillsCount: 'ಬಿಲ್‌ಗಳು',
+    gallaBillsCountLine: '{count} ಬಿಲ್‌ಗಳು',
+    gallaRetailBills: 'ಚಿಲ್ಲರೆ ಬಿಲ್‌ಗಳು',
+    gallaWholesaleBills: 'ಸಗಟು ಬಿಲ್‌ಗಳು',
+    gallaTierBreakdown: 'ಚಿಲ್ಲರೆ vs ಸಗಟು',
+    gallaPaymentsSection: 'ಸಂಗ್ರಹಗಳು',
+    gallaSalesSection: 'ಮಾರಾಟ ಮತ್ತು ಉದ್ರಿ',
+    gallaDepositsSection: 'ಗೋಣಿ ಚೀಲ / ಕ್ರೇಟ್ ಠೇವಣಿ',
+    gallaNoBills: 'ಈ ದಿನಾಂಕದಲ್ಲಿ ಯಾವುದೇ ಬಿಲ್ ಇಲ್ಲ.',
+    gallaExportBtn: 'ಮುಕ್ತಾಯ PDF ರಫ್ತು / ಹಂಚಿಕೊಳ್ಳಿ',
+    gallaGeneratingPdf: 'ಮುಕ್ತಾಯ PDF ಸಿದ್ಧವಾಗುತ್ತಿದೆ…',
+    gallaPdfDialogTitle: 'ಗಲ್ಲಾ ಮುಕ್ತಾಯ PDF ಹಂಚಿಕೊಳ್ಳಿ',
+    gallaPdfReadyToast: 'ಮುಕ್ತಾಯ PDF ಹಂಚಿಕೊಳ್ಳಲು ಸಿದ್ಧ.',
+    gallaDateLabel: 'ದಿನಾಂಕ',
+    gallaNoDb: 'ಗಲ್ಲಾ ಸಾರಾಂಶಕ್ಕೆ ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ ಬೇಕು. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಮರುತೆರೆಯಿರಿ.',
+    khataBtn: 'ಗ್ರಾಹಕರ ಖಾತಾ',
+    khataTitle: 'ಗ್ರಾಹಕರ ಖಾತಾ',
+    khataSubtitle: 'ಒಟ್ಟು ಉದ್ರಿ ಲೆಡ್ಜರ್, ಒಟ್ಟಾರೆ ಪಾವತಿ ಮತ್ತು 1-ಟ್ಯಾಪ್ WhatsApp ನೆನಪಿಸುವಿಕೆ.',
+    khataTotalMarketUdhaar: 'ಒಟ್ಟು ಮಾರುಕಟ್ಟೆ ಉದ್ರಿ ಬಾಕಿ',
+    khataCustomersWithDue: 'ಬಾಕಿ ಇರುವ ಗ್ರಾಹಕರು',
+    khataSearchPlaceholder: 'ಗ್ರಾಹಕರ ಹೆಸರು ಅಥವಾ ಫೋನ್ ಹುಡುಕಿ…',
+    khataFilterAll: 'ಎಲ್ಲಾ ಗ್ರಾಹಕರು',
+    khataFilterPendingDue: 'ಬಾಕಿ ಇರುವವರು',
+    khataFilterPendingBags: 'ಬಾಕಿ ಚೀಲಗಳು',
+    khataNoCustomers: 'ಇನ್ನೂ ಯಾವುದೇ ಗ್ರಾಹಕರ ಖಾತಾ ಇಲ್ಲ. ಗ್ರಾಹಕರ ಹೆಸರು ಅಥವಾ ಫೋನ್‌ನೊಂದಿಗೆ ತ್ವರಿತ ಬಿಲ್ ಉಳಿಸಿ.',
+    khataNoMatchingCustomers: 'ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಯಾವುದೇ ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ.',
+    khataNoDb: 'ಗ್ರಾಹಕರ ಖಾತಾಕ್ಕೆ ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ ಬೇಕು. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಮರುತೆರೆಯಿರಿ.',
+    khataSettledBadge: 'ಚುಕ್ತಾ',
+    khataDueBadge: 'ಬಾಕಿ',
+    khataBagsBadge: '{count} ಚೀಲ ಹೊರಗೆ',
+    khataBackToList: 'ಎಲ್ಲಾ ಗ್ರಾಹಕರು',
+    khataRunningBalanceDue: 'ಒಟ್ಟು ಬಾಕಿ ಮೊತ್ತ',
+    khataPendingBagsTitle: 'ಬಾಕಿ ಚೀಲ / ಕ್ರೇಟ್',
+    khataDepositHeldShort: 'ಠೇವಣಿ ಹಿಡಿದಿದ್ದು',
+    khataTotalBilledLabel: 'ಒಟ್ಟು ಬಿಲ್',
+    khataTotalPaidLabel: 'ಒಟ್ಟು ಪಾವತಿ',
+    khataRecordPaymentBtn: 'ಒಟ್ಟಾರೆ ಪಾವತಿ ದಾಖಲಿಸಿ',
+    khataRecordPaymentTitle: 'ಒಟ್ಟಾರೆ ಪಾವತಿ (ಹಳೆಯ ಬಿಲ್‌ಗಳಿಂದ ಮೊದಲು)',
+    khataEnterAmountLabel: 'ಪಡೆದ ಮೊತ್ತ (₹)',
+    khataFullDueBtn: 'ಪೂರ್ಣ ಬಾಕಿ',
+    khataApplyPaymentBtn: 'ಪಾವತಿ ಅನ್ವಯಿಸಿ',
+    khataInvalidAmountError: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ಸರಿಯಾದ ಮೊತ್ತ ನಮೂದಿಸಿ.',
+    khataPaymentAppliedToast: '{count} ಬಿಲ್‌ಗಳಿಗೆ {amount} ಅನ್ವಯಿಸಲಾಗಿದೆ. ಉಳಿದ ಬಾಕಿ: {due}.',
+    khataAccountClearedToast: '{amount} ಅನ್ವಯಿಸಲಾಗಿದೆ. ಗ್ರಾಹಕರ ಖಾತಾ ಸಂಪೂರ್ಣ ಚುಕ್ತಾ ಆಗಿದೆ!',
+    khataSendWhatsappBtn: 'WhatsApp ನೆನಪಿಸುವಿಕೆ ಕಳುಹಿಸಿ',
+    khataWhatsappPhonePlaceholder: 'ಗ್ರಾಹಕರ WhatsApp ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    khataExportPdfBtn: 'ಖಾತಾ ವಿವರ PDF ರಫ್ತು',
+    khataGeneratingPdf: 'ಖಾತಾ ವಿವರ PDF ತಯಾರಾಗುತ್ತಿದೆ…',
+    khataPdfDialogTitle: 'ಗ್ರಾಹಕರ ಖಾತಾ ವಿವರ PDF ಹಂಚಿಕೊಳ್ಳಿ',
+    khataPdfReadyToast: 'ಗ್ರಾಹಕರ ಖಾತಾ PDF ಹಂಚಲು ಸಿದ್ಧವಾಗಿದೆ.',
+    khataStatementTitle: 'ಗ್ರಾಹಕರ ಖಾತಾ ವಿವರ',
+    khataBillHistoryHeading: 'ಬಿಲ್ ಇತಿಹಾಸ',
+    khataColBill: 'ಬಿಲ್ ಸಂಖ್ಯೆ',
+    khataColDate: 'ದಿನಾಂಕ',
+    khataColItems: 'ವಸ್ತುಗಳು',
+    khataColTotal: 'ಒಟ್ಟು',
+    khataColPaid: 'ಪಾವತಿ',
+    khataColBalance: 'ಬಾಕಿ',
+    khataTotalDueLabel: 'ಒಟ್ಟು ಬಾಕಿ ಮೊತ್ತ',
+    khataUpiPayLabel: 'UPI ಐಡಿ ಮೂಲಕ ಪಾವತಿಸಿ',
+    khataWaGreeting: 'ನಮಸ್ಕಾರ {customer},',
+    khataWaBodyLine: '{shop} ಕಡೆಯಿಂದ ಬಾಕಿ ಪಾವತಿಯ ನೆನಪಿಸುವಿಕೆ.',
+    khataWaPendingBalanceLine: 'ಬಾಕಿ ಉದ್ರಿ ಮೊತ್ತ: {amount}',
+    khataWaPendingBagsLine: 'ಬಾಕಿ ಗೋಣಿ ಚೀಲ / ಕ್ರೇಟ್: {count} (ಠೇವಣಿ: {deposit})',
+    khataWaPayUpiLine: 'ನೇರವಾಗಿ UPI ಮೂಲಕ ಪಾವತಿಸಿ: {upi}',
+    khataWaClosingLine: 'ನಿಮ್ಮ ಸಹಕಾರಕ್ಕೆ ಧನ್ಯವಾದಗಳು.',
   },
   hi: {
     tagline: 'हर खेत की कहानी, एक ही डायरी में',
@@ -1570,6 +2453,14 @@ export const copy: Record<Language, Copy> = {
     stageHarvest: 'कटाई',
     voiceInputStart: 'आवाज से इनपुट शुरू करें',
     voiceInputStop: 'आवाज इनपुट रोकें',
+    voiceListening: 'सुन रहे हैं… रोकने के लिए माइक दबाएं',
+    voicePermissionDenied: 'माइक्रोफ़ोन की अनुमति अस्वीकृत है। वॉइस टाइपिंग के लिए सेटिंग्स में माइक्रोफ़ोन की अनुमति दें।',
+    voiceExpoGoUnsupported: 'मोबाइल पर वॉइस टाइपिंग के लिए इंस्टॉल किया गया ऐप या डेवलपमेंट बिल्ड आवश्यक है (Expo Go में समर्थित नहीं है)।',
+    voiceUnsupportedBrowser: 'इस ब्राउज़र में वॉइस टाइपिंग समर्थित नहीं है। कृपया Chrome या Edge का उपयोग करें या मैन्युअल रूप से टाइप करें।',
+    voiceUnavailableDevice: 'इस डिवाइस पर स्पीच रिकग्निशन सेवा उपलब्ध नहीं है। कृपया Google Speech Services सक्षम करें।',
+    voiceNoSpeech: 'कोई आवाज़ नहीं सुनाई दी। माइक दबाएं और स्पष्ट रूप से बोलें।',
+    voiceNetworkError: 'वॉइस टाइपिंग के लिए इंटरनेट कनेक्शन या ऑफ़लाइन भाषा पैक आवश्यक है।',
+    voiceErrorGeneric: 'वॉइस इनपुट अप्रत्याशित रूप से रुक गया। कृपया पुनः प्रयास करें।',
     farmerAccount: 'किसान खाता और क्लाउड सिंक',
     createFarmerAccount: 'किसान खाता बनाएं',
     villageOrFarm: 'गाँव / खेत का नाम',
@@ -1586,6 +2477,9 @@ export const copy: Record<Language, Copy> = {
     emailNotVerified: 'ईमेल अभी सत्यापित नहीं है',
     emailVerified: 'सत्यापित',
     resendVerificationEmail: 'सत्यापन ईमेल फिर से भेजें',
+    refreshVerificationStatusBtn: 'स्थिति रिफ़्रेश करें',
+    emailVerifiedRefreshedMsg: 'ईमेल सत्यापित हो गया! आपके खाते की स्थिति अपडेट हो गई है।',
+    emailStillNotVerifiedMsg: 'ईमेल अभी सत्यापित नहीं हुआ है। अपने इनबॉक्स या स्पैम फ़ोल्डर में सत्यापन लिंक खोलें, फिर स्थिति रिफ़्रेश करें दबाएँ।',
     notificationsTitle: 'कृषि अनुस्मारक और सूचनाएं',
     notificationsSubtitle: 'फसल अवस्था की सुबह की सूचनाएं और दैनिक शाम की डायरी याद दिलाने वाले अलर्ट।',
     dailyReminder: 'दैनिक शाम 7:00 बजे डायरी अनुस्मारक',
@@ -1833,7 +2727,15 @@ export const copy: Record<Language, Copy> = {
     driveErrorNoBackup: 'इस कार्यक्षेत्र के लिए आपके Google Drive में कोई बैकअप फ़ाइल नहीं मिली।',
     driveErrorInvalidBackup: 'Google Drive की बैकअप फ़ाइल पढ़ी नहीं जा सकी।',
     driveErrorCancelled: 'Google Drive साइन-इन रद्द कर दिया गया।',
-    driveErrorGeneric: 'Google Drive कार्य पूरा नहीं हो सका। कृपया फिर प्रयास करें।',
+    driveErrorGeneric: 'Google Drive साइन-इन या सिंक विफल रहा',
+    driveErrorPopupBlocked: 'ब्राउज़र ने Google साइन-इन पॉपअप को रोक दिया। इस साइट के लिए पॉपअप की अनुमति दें और फिर प्रयास करें।',
+    driveErrorRedirectMismatch: 'OAuth redirect_uri_mismatch: Google Cloud Console के Authorized redirect URIs में यह सटीक URL जोड़ें',
+    driveErrorAccessDenied: 'Google Drive अनुमति अस्वीकार कर दी गई। Drive अनुमति स्वीकार करें, या Google Cloud OAuth Consent Screen के Test Users में अपना ईमेल जोड़ें।',
+    driveErrorMissingWebClientId: 'आपके ऐप एनवायरनमेंट कॉन्फ़िगरेशन में EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID मौजूद नहीं है।',
+    driveErrorMissingAndroidClientId: 'आपके ऐप बिल्ड कॉन्फ़िगरेशन में EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID मौजूद नहीं है।',
+    driveErrorMissingIosClientId: 'आपके ऐप बिल्ड कॉन्फ़िगरेशन में EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID मौजूद नहीं है।',
+    driveErrorRequestNotReady: 'Google साइन-इन अभी शुरू हो रहा है। कृपया एक क्षण रुकें और फिर प्रयास करें।',
+    driveErrorAuthPopupLocked: 'एक अन्य Google साइन-इन विंडो पहले से खुली है। पहले उसे पूरा करें या बंद करें।',
 
     vaultCatWarrantySlip: 'वारंटी पर्ची',
     warrantyItemNameLabel: 'उपकरण / वस्तु का नाम',
@@ -1883,5 +2785,279 @@ export const copy: Record<Language, Copy> = {
     settledAmountLabel: 'चुकाई गई राशि (₹)',
     settledAmountShort: 'चुकाया गया',
     fillPendingBalanceBtn: 'बकाया भरें',
+
+    quickBillBtn: 'क्विक बिल POS',
+    quickBillTitle: 'त्वरित ग्राहक बिल',
+    quickBillSubtitle: 'टाइप या आवाज़ से वस्तुएँ जोड़ें, फिर भुगतान और PDF बिल QR दिखाएँ।',
+    customerNameOptionalLabel: 'ग्राहक का नाम (वैकल्पिक)',
+    customerNamePlaceholder: 'जैसे सुरेश / सीधे ग्राहक',
+    billItemsHeading: 'वस्तुएँ',
+    addBillItemBtn: 'वस्तु जोड़ें',
+    billItemNamePlaceholder: 'वस्तु का नाम (जैसे टमाटर)',
+    billItemPricePlaceholder: 'कीमत ₹',
+    billTotalPriceLabel: 'कुल राशि',
+    showPaymentAndBillQrBtn: 'भुगतान और बिल QR दिखाएँ',
+    billAtLeastOneItemError: 'कृपया नाम या कीमत के साथ कम से कम एक वस्तु जोड़ें।',
+    billInvalidPriceError: 'भुगतान QR बनाने के लिए 0 से अधिक सही कीमत दर्ज करें।',
+    billQrModalTitle: 'ग्राहक भुगतान एवं बिल QR',
+    billQrTabPayUpi: 'भुगतान {amount} (UPI QR)',
+    billQrTabPdfBill: 'ग्राहक PDF बिल QR',
+    billQrDynamicUpiOption: 'डायनामिक UPI',
+    billQrScannerOption: 'स्कैनर {num}',
+    billQrScanToPayHint: 'ग्राहक सटीक राशि के भुगतान के लिए PhonePe, GPay, Paytm या किसी भी UPI ऐप से स्कैन कर सकते हैं।',
+    billQrUpiNotConfigured: 'और → मालिक भुगतान सेटअप में अपनी UPI ID जोड़ें या भुगतान स्कैनर अपलोड करें।',
+    billQrPdfHint: 'ग्राहक Google Lens या फ़ोन कैमरे से स्कैन करके तुरंत PDF बिल देख और डाउनलोड कर सकते हैं।',
+    billQrKeepOpenHint: 'जब तक आप भुगतान पूर्ण / बंद करें या बिल रद्द करें नहीं दबाते, यह स्क्रीन खुली रहेगी।',
+    billPaymentDoneCloseBtn: 'भुगतान पूर्ण / बंद करें',
+    billCancelBtn: 'बिल रद्द करें',
+    billPaidSuccessToast: 'बिल भुगतान के रूप में दर्ज हुआ। अगले ग्राहक के लिए तैयार।',
+    billNumberLabel: 'बिल सं.',
+    recentBillsHeading: 'हाल के ग्राहक बिल',
+    billStatusPaid: 'भुगतान पूर्ण',
+    billStatusPending: 'बकाया',
+    billStatusCancelled: 'रद्द',
+    paymentSetupTitle: 'मालिक भुगतान और स्कैनर सेटअप',
+    paymentSetupSubtitle: 'क्विक ग्राहक बिलिंग के लिए अधिकतम 3 भुगतान QR स्कैनर अपलोड करें और अपनी UPI ID दर्ज करें।',
+    paymentScannersHeading: 'भुगतान QR स्कैनर (अधिकतम 3)',
+    paymentScannerSlotLabel: 'स्कैनर {num}',
+    paymentScannerUploadBtn: 'अपलोड',
+    paymentScannerReplaceBtn: 'बदलें',
+    paymentScannerRemoveBtn: 'हटाएँ',
+    ownerUpiIdLabel: 'मालिक की UPI ID',
+    ownerUpiIdPlaceholder: 'जैसे farmname@upi',
+    savePaymentSetupBtn: 'भुगतान सेटअप सेव करें',
+    paymentSetupSavedMsg: 'भुगतान सेटिंग्स इस डिवाइस पर सेव हो गईं।',
+    webReceiptTitle: 'BS डायरी ग्राहक बिल',
+    webReceiptShopLabel: 'दुकान / खेत',
+    webReceiptCustomerLabel: 'ग्राहक',
+    webReceiptDateLabel: 'तारीख़',
+    webReceiptItemCol: 'वस्तु',
+    webReceiptQtyCol: 'मात्रा',
+    webReceiptPriceCol: 'कीमत',
+    webReceiptGrandTotal: 'कुल योग',
+    webReceiptDownloadPdfBtn: 'PDF बिल डाउनलोड करें',
+    webReceiptOpenAppBtn: 'BS डायरी ऐप खोलें',
+    webReceiptPoweredBy: 'BS Diary · भूमि शक्ति द्वारा निर्मित',
+    webReceiptInvalidMsg: 'यह बिल लिंक अधूरा या अमान्य है।',
+
+    billDiscountHeading: 'शाम क्लियरेंस / त्वरित छूट',
+    billDiscountNone: 'कोई छूट नहीं',
+    billDiscount10Off: '10% छूट',
+    billDiscount20Off: '20% छूट',
+    billDiscountFlatOff: 'सीधी ₹ छूट',
+    billDiscountFlatPlaceholder: '₹ छूट दर्ज करें',
+    billSubtotalLabel: 'वस्तुओं का उप-योग',
+    billClearanceSavingsLabel: 'क्लियरेंस छूट',
+    billProduceTotalLabel: 'उपज शुद्ध राशि',
+    billDepositToggleHeading: 'बोरी / क्रेट जमा राशि (वैकल्पिक)',
+    billDepositSeparateHint: 'उपज के लाभ से अलग दर्ज होता है; वापस लौटाने पर पूरा रिफंड।',
+    billContainerGunnyBag: 'बोरी',
+    billContainerGunnyBags: 'बोरियाँ',
+    billContainerCrate: 'क्रेट',
+    billContainerCrates: 'क्रेट',
+    billContainerQtyLabel: 'संख्या',
+    billContainerDepositUnitLabel: 'प्रति इकाई जमा (₹)',
+    billContainerReturnByLabel: 'वापसी की समय-सीमा',
+    billReturnTodayEvening: 'आज शाम',
+    billReturnTomorrow: 'कल',
+    billReturnThreeDays: '3 दिन',
+    billReturnCustomPlaceholder: 'YYYY-MM-DD HH:mm',
+    billDepositHeldLabel: 'रिफंडेबल जमा राशि',
+    billDepositTokenTitle: 'रिफंडेबल जमा टोकन',
+    billDepositTokenRefundLine: 'वापसी पर पूरा {amount} रिफंड होगा',
+    billDepositReturnByShort: 'वापसी समय',
+    billOverdueBadge: 'समय समाप्त',
+    billReturnBagsBtn: 'बोरी वापस',
+    billReturnQtyPrompt: 'अभी वापस की गई संख्या',
+    billConfirmReturnBtn: 'वापसी और रिफंड पक्का करें',
+    billRefundHandBackToast: '{qty} वापस प्राप्त · ग्राहक को {amount} रिफंड करें।',
+    billBagsOutSummary: '{remaining}/{total} बाकी · जमा {amount}',
+    billBagsAllReturned: 'सभी वापस और रिफंड पूर्ण',
+    billPaymentModeHeading: 'भुगतान का तरीका',
+    billModeFullPaid: 'पूरा भुगतान',
+    billModePartialPay: 'आंशिक भुगतान',
+    billModeFullUdhaar: 'पूरा उधार',
+    billPaidNowLabel: 'अभी चुकाया (₹)',
+    billBalanceDueLabel: 'बकाया राशि (₹)',
+    billTotalPayableNowLabel: 'कुल देय राशि',
+    billCollectingNowLabel: 'अभी वसूल राशि',
+    billPaymentSummaryTitle: 'भुगतान सारांश',
+    billPaidShort: 'चुकाया गया',
+    billDueShort: 'बकाया राशि',
+    billTabAll: 'सभी',
+    billTabUdhaarDue: 'उधार / बकाया',
+    billTabPendingBags: 'बाकी बोरियाँ',
+    billCollectDueBtn: 'बकाया वसूलें',
+    billCollectAmountLabel: 'अभी प्राप्त राशि (₹)',
+    billConfirmCollectBtn: 'भुगतान सेव करें',
+    billDueCollectedToast: '{amount} प्राप्त · शेष बकाया {due}।',
+    billDueClearedToast: '{amount} प्राप्त · बिल पूरा चुकता हो गया।',
+    billUdhaarSavedToast: '{due} बकाया के साथ बिल सेव हुआ। अगले ग्राहक के लिए तैयार।',
+    billNoPendingDues: 'अभी कोई उधार बकाया नहीं है।',
+    billNoPendingBags: 'कोई बकाया बोरी या क्रेट नहीं है।',
+    freshStockBtn: 'आज का ताज़ा स्टॉक साझा करें',
+    freshStockTitle: 'आज का ताज़ा प्री-ऑर्डर स्टॉक',
+    freshStockSubtitle: 'आज की ताज़ा फ़सल और दरें जोड़ें और तुरंत प्री-ऑर्डर के लिए WhatsApp पर साझा करें।',
+    freshStockAddRowBtn: 'आइटम जोड़ें',
+    freshStockItemPlaceholder: 'उपज (जैसे ताज़ा टमाटर)',
+    freshStockRatePlaceholder: 'दर ₹',
+    freshStockUnitKg: 'किग्रा',
+    freshStockUnitBox: 'बॉक्स',
+    freshStockUnitCrate: 'क्रेट',
+    freshStockUnitBundle: 'गड्डी',
+    freshStockNoteLabel: 'पिकअप / डिलीवरी नोट (वैकल्पिक)',
+    freshStockNotePlaceholder: 'जैसे सुबह 6:30 बजे से खेत पर उपलब्ध',
+    freshStockShareBtn: 'WhatsApp / साझा करें',
+    freshStockCopyBtn: 'टेक्स्ट कॉपी करें',
+    freshStockCopiedToast: 'ताज़ा स्टॉक संदेश क्लिपबोर्ड पर कॉपी हो गया।',
+    freshStockEmptyError: 'साझा करने से पहले कम से कम एक ताज़ा आइटम जोड़ें।',
+    freshStockMsgHeader: 'आज की ताज़ा उपज - सीधे खेत से',
+    freshStockMsgLocation: 'स्थान',
+    freshStockMsgFooter: 'स्टॉक खत्म होने से पहले अपना ऑर्डर बुक करने के लिए उत्तर दें या कॉल करें।',
+
+    shopStallNameLabel: 'दुकान / स्टॉल का नाम',
+    shopStallNamePlaceholder: 'जैसे श्री बसवेश्वर ताज़ा सब्ज़ी भंडार',
+    shopOwnerNameLabel: 'मालिक का नाम',
+    shopOwnerNamePlaceholder: 'जैसे रमेश पाटिल',
+    shopPhoneOptionalLabel: 'दुकान का फ़ोन नंबर (वैकल्पिक)',
+    shopPhonePlaceholder: 'जैसे 9876543210',
+    billShopHeaderLabel: 'दुकान / स्टॉल',
+    billOwnerLabel: 'मालिक',
+    billPhoneLabel: 'फ़ोन',
+
+    billSharePdfWhatsappBtn: 'बिल साझा करें (WhatsApp / PDF)',
+    billGeneratingPdf: 'बिल PDF तैयार हो रहा है…',
+    billSharePdfDialogTitle: 'ग्राहक बिल PDF साझा करें',
+    billCustomerWhatsappLabel: 'ग्राहक WhatsApp नंबर (वैकल्पिक)',
+    billCustomerWhatsappPlaceholder: '10 अंकों का WhatsApp नंबर (वैकल्पिक)',
+    billSendWhatsappDirectBtn: 'WhatsApp',
+    billWhatsappShareSuccess: 'बिल PDF साझा करने के लिए तैयार है।',
+    billWhatsappOpenFailed: 'इस डिवाइस पर WhatsApp नहीं खुल सका।',
+    billWhatsappLinkLabel: 'PDF बिल देखें / डाउनलोड करें',
+    freshStockSharePdfBtn: 'स्टॉक PDF साझा करें (WhatsApp)',
+    freshStockGeneratingPdf: 'स्टॉक PDF तैयार हो रहा है…',
+    freshStockPdfDialogTitle: 'आज का ताज़ा स्टॉक PDF साझा करें',
+    freshStockPdfReadyToast: 'ताज़ा स्टॉक PDF साझा करने के लिए तैयार है।',
+    freshStockItemCol: 'ताज़ा उपज',
+    freshStockRateCol: 'दर / इकाई',
+    freshStockRateOnRequest: 'दर पूछें',
+    rateBookBtn: 'रेट बुक',
+    rateBookTitle: 'सेव की गई रेट बुक',
+    rateBookSubtitle: 'अपने रोज़ के आइटम खुदरा और थोक रेट के साथ एक बार सेव करें। क्विक बिल में टैप करते ही रेट अपने आप भर जाएगा।',
+    rateBookItemNameLabel: 'आइटम का नाम',
+    rateBookItemNamePlaceholder: 'जैसे: टमाटर',
+    rateBookUnitLabel: 'इकाई',
+    rateBookUnitKg: '/किलो',
+    rateBookUnitBox: '/बॉक्स',
+    rateBookUnitCrate: '/क्रेट',
+    rateBookUnitBundle: '/गट्ठर',
+    rateBookUnitPcs: '/पीस',
+    rateBookRetailRateLabel: 'खुदरा रेट (₹)',
+    rateBookWholesaleRateLabel: 'थोक रेट (₹)',
+    rateBookAddBtn: 'रेट बुक में सेव करें',
+    rateBookUpdateBtn: 'आइटम अपडेट करें',
+    rateBookCancelEditBtn: 'एडिट रद्द करें',
+    rateBookEditingLabel: 'सेव आइटम एडिट हो रहा है',
+    rateBookSavedItemsHeading: 'सेव किए गए आइटम',
+    rateBookEmpty: 'अभी कोई आइटम सेव नहीं है। ऊपर पहला आइटम जोड़ें।',
+    rateBookNameRequired: 'कृपया आइटम का नाम डालें।',
+    rateBookRateRequired: 'कम से कम खुदरा या थोक रेट डालें।',
+    rateBookSavedToast: 'रेट बुक में सेव हो गया।',
+    rateBookDeletedToast: 'आइटम रेट बुक से हटा दिया गया।',
+    rateBookDeleteConfirm: 'यह आइटम हटाएं?',
+    rateBookChipsHeading: 'रेट बुक से',
+    rateBookManageBtn: 'प्रबंधित करें',
+    rateBookQtyLabel: 'मात्रा',
+    rateBookNoDb: 'रेट बुक के लिए लोकल स्टोरेज चाहिए। कृपया ऐप दोबारा खोलें।',
+    pricingTierLabel: 'रेट प्रकार',
+    pricingTierRetail: 'खुदरा',
+    pricingTierWholesale: 'थोक',
+    billPaymentMethodLabel: 'भुगतान का तरीका',
+    billPaymentMethodCash: 'नकद',
+    billPaymentMethodUpi: 'UPI',
+    gallaBtn: 'आज का गल्ला / क्लोज़िंग',
+    gallaTitle: 'गल्ला क्लोज़िंग सारांश',
+    gallaSubtitle: 'आपके क्विक बिल से दिन के अंत का गल्ला हिसाब।',
+    gallaToday: 'आज',
+    gallaYesterday: 'कल',
+    gallaPrevDay: 'पिछला दिन',
+    gallaNextDay: 'अगला दिन',
+    gallaExpectedCash: 'गल्ले में होना चाहिए नकद',
+    gallaExpectedCashFormula: 'जमा नकद + नकद डिपॉज़िट - लौटाया डिपॉज़िट',
+    gallaCashCollected: 'नकद प्राप्त',
+    gallaUpiCollected: 'UPI प्राप्त',
+    gallaTotalSales: 'कुल उपज बिक्री',
+    gallaDiscounts: 'दी गई क्लियरेंस छूट',
+    gallaNetSales: 'छूट के बाद शुद्ध बिक्री',
+    gallaNewUdhaar: 'नया उधार दिया',
+    gallaDepositsHeld: 'बोरी / क्रेट डिपॉज़िट रखा',
+    gallaDepositsRefunded: 'लौटाया गया डिपॉज़िट',
+    gallaContainersLine: '{out} बाहर · {returned} वापस',
+    gallaBillsCount: 'बिल',
+    gallaBillsCountLine: '{count} बिल',
+    gallaRetailBills: 'खुदरा बिल',
+    gallaWholesaleBills: 'थोक बिल',
+    gallaTierBreakdown: 'खुदरा बनाम थोक',
+    gallaPaymentsSection: 'वसूली',
+    gallaSalesSection: 'बिक्री और उधार',
+    gallaDepositsSection: 'बोरी / क्रेट डिपॉज़िट',
+    gallaNoBills: 'इस तारीख को कोई बिल दर्ज नहीं है।',
+    gallaExportBtn: 'क्लोज़िंग PDF एक्सपोर्ट / शेयर करें',
+    gallaGeneratingPdf: 'क्लोज़िंग PDF तैयार हो रहा है…',
+    gallaPdfDialogTitle: 'गल्ला क्लोज़िंग PDF शेयर करें',
+    gallaPdfReadyToast: 'क्लोज़िंग PDF शेयर के लिए तैयार है।',
+    gallaDateLabel: 'तारीख',
+    gallaNoDb: 'गल्ला सारांश के लिए लोकल स्टोरेज चाहिए। कृपया ऐप दोबारा खोलें।',
+    khataBtn: 'ग्राहक खाता',
+    khataTitle: 'ग्राहक खाता',
+    khataSubtitle: 'समूहबद्ध उधार लेजर, एकमुश्त भुगतान और 1-टैप WhatsApp रिमाइंडर।',
+    khataTotalMarketUdhaar: 'कुल बाजार उधार बकाया',
+    khataCustomersWithDue: 'बकाया वाले ग्राहक',
+    khataSearchPlaceholder: 'ग्राहक का नाम या फोन खोजें…',
+    khataFilterAll: 'सभी ग्राहक',
+    khataFilterPendingDue: 'बकाया',
+    khataFilterPendingBags: 'बकाया बोरी',
+    khataNoCustomers: 'अभी कोई ग्राहक खाता नहीं है। ग्राहक के नाम या फोन के साथ क्विक बिल सेव करें।',
+    khataNoMatchingCustomers: 'आपकी खोज या फ़िल्टर से कोई ग्राहक नहीं मिला।',
+    khataNoDb: 'ग्राहक खाता के लिए लोकल स्टोरेज चाहिए। कृपया ऐप दोबारा खोलें।',
+    khataSettledBadge: 'चुक्ता',
+    khataDueBadge: 'बकाया',
+    khataBagsBadge: '{count} बोरी बाहर',
+    khataBackToList: 'सभी ग्राहक',
+    khataRunningBalanceDue: 'कुल बकाया राशि',
+    khataPendingBagsTitle: 'बकाया बोरी / क्रेट',
+    khataDepositHeldShort: 'जमा डिपॉज़िट',
+    khataTotalBilledLabel: 'कुल बिल',
+    khataTotalPaidLabel: 'कुल भुगतान',
+    khataRecordPaymentBtn: 'एकमुश्त भुगतान दर्ज करें',
+    khataRecordPaymentTitle: 'एकमुश्त भुगतान (पुराने बिल पहले)',
+    khataEnterAmountLabel: 'प्राप्त राशि (₹)',
+    khataFullDueBtn: 'पूरा बकाया',
+    khataApplyPaymentBtn: 'भुगतान दर्ज करें',
+    khataInvalidAmountError: 'कृपया 0 से अधिक सही राशि डालें।',
+    khataPaymentAppliedToast: '{count} बिल पर {amount} दर्ज किया गया। शेष बकाया: {due}।',
+    khataAccountClearedToast: '{amount} दर्ज किया गया। ग्राहक का खाता पूरा चुक्ता हो गया!',
+    khataSendWhatsappBtn: 'WhatsApp रिमाइंडर भेजें',
+    khataWhatsappPhonePlaceholder: 'ग्राहक का WhatsApp नंबर (वैकल्पिक)',
+    khataExportPdfBtn: 'खाता स्टेटमेंट PDF',
+    khataGeneratingPdf: 'स्टेटमेंट PDF तैयार हो रहा है…',
+    khataPdfDialogTitle: 'ग्राहक खाता स्टेटमेंट PDF शेयर करें',
+    khataPdfReadyToast: 'ग्राहक स्टेटमेंट PDF शेयर के लिए तैयार है।',
+    khataStatementTitle: 'ग्राहक खाता स्टेटमेंट',
+    khataBillHistoryHeading: 'बिल इतिहास',
+    khataColBill: 'बिल #',
+    khataColDate: 'तारीख',
+    khataColItems: 'आइटम',
+    khataColTotal: 'कुल',
+    khataColPaid: 'जमा',
+    khataColBalance: 'बकाया',
+    khataTotalDueLabel: 'कुल बकाया राशि',
+    khataUpiPayLabel: 'UPI आईडी से भुगतान करें',
+    khataWaGreeting: 'नमस्ते {customer},',
+    khataWaBodyLine: '{shop} की ओर से बकाया भुगतान का विनम्र अनुस्मारक।',
+    khataWaPendingBalanceLine: 'बकाया उधार राशि: {amount}',
+    khataWaPendingBagsLine: 'बकाया बोरी / क्रेट: {count} (डिपॉज़िट: {deposit})',
+    khataWaPayUpiLine: 'तुरंत भुगतान के लिए UPI: {upi}',
+    khataWaClosingLine: 'आपके सहयोग के लिए धन्यवाद।',
   },
 };

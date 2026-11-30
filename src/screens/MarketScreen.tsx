@@ -8,8 +8,13 @@ import {
   View,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import * as SQLite from 'expo-sqlite';
 import { PrimaryButton, SecondaryButton } from '../components/Buttons';
+import { CustomerKhataModal } from '../components/CustomerKhataModal';
 import { EmptyState } from '../components/EmptyState';
+import { FreshStockShareModal } from '../components/FreshStockShareModal';
+import { GallaSummaryModal } from '../components/GallaSummaryModal';
+import { RateBookModal } from '../components/RateBookModal';
 import { Stat } from '../components/Stat';
 import {
   formatMarketSlipCode,
@@ -28,7 +33,7 @@ import {
   exportMarketRecordPdf,
 } from '../services/marketReports';
 import type { GoogleDriveController } from '../services/googleDriveAuth';
-import { driveErrorCopyKey, uploadFileToBsDiaryDriveFolder } from '../services/googleDriveSync';
+import { formatDriveErrorMessage, uploadFileToBsDiaryDriveFolder } from '../services/googleDriveSync';
 import { shared } from '../styles/shared';
 import { DANGER, GREEN, INK, LIGHT_GREEN, MUTED } from '../theme';
 import {
@@ -47,11 +52,14 @@ export function MarketScreen({
   isMobile,
   gridColumns,
   cardWidth,
+  db,
+  workspaceId = 'default',
   workspaceName,
   farmProfile,
   marketRecords,
   drive,
   onDeleteMarketConfirm,
+  onOpenQuickBill,
   onError,
 }: {
   t: Copy;
@@ -60,6 +68,8 @@ export function MarketScreen({
   isMobile: boolean;
   gridColumns: number;
   cardWidth: DimensionValue;
+  db?: SQLite.SQLiteDatabase | null;
+  workspaceId?: string;
   workspaceName: string;
   farmProfile?: FarmProfile | null;
   marketRecords: {
@@ -71,6 +81,7 @@ export function MarketScreen({
   };
   drive?: GoogleDriveController;
   onDeleteMarketConfirm: (record: MarketRecord) => void;
+  onOpenQuickBill?: () => void;
   onError: (message: string) => void;
 }) {
   const locale = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
@@ -108,6 +119,10 @@ export function MarketScreen({
   }, [marketRecords, marketRecords.items.length]);
 
   const [modalVisible, setModalVisible] = useState(false);
+  const [freshStockVisible, setFreshStockVisible] = useState(false);
+  const [rateBookVisible, setRateBookVisible] = useState(false);
+  const [gallaVisible, setGallaVisible] = useState(false);
+  const [khataVisible, setKhataVisible] = useState(false);
   const [editingRecord, setEditingRecord] = useState<MarketRecord | null>(null);
   const [busyExportKey, setBusyExportKey] = useState<string | null>(null);
   const [driveStatusMsg, setDriveStatusMsg] = useState('');
@@ -193,7 +208,7 @@ export function MarketScreen({
       await uploadFileToBsDiaryDriveFolder(token, payload);
       setDriveStatusMsg(t.savedToDriveSuccess);
     } catch (err) {
-      onError(t[driveErrorCopyKey(err)]);
+      onError(formatDriveErrorMessage(err, t));
     } finally {
       setBusyExportKey(null);
     }
@@ -258,7 +273,48 @@ export function MarketScreen({
       {/* Primary Action Buttons */}
       <View style={styles.topButtonsRow}>
         <View style={{ flex: 1, minWidth: 165 }}>
-          <PrimaryButton label={`＋ ${t.newMarketRecord}`} onPress={openNewRecord} />
+          <PrimaryButton
+            icon={<Ionicons name="add-circle-outline" size={17} color="#FFFFFF" />}
+            label={t.newMarketRecord}
+            onPress={openNewRecord}
+          />
+        </View>
+        {onOpenQuickBill && (
+          <View style={{ flex: 1, minWidth: 165 }}>
+            <SecondaryButton
+              icon={<Ionicons name="qr-code-outline" size={16} color={GREEN} />}
+              label={t.quickBillBtn}
+              onPress={onOpenQuickBill}
+            />
+          </View>
+        )}
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="book-outline" size={16} color={GREEN} />}
+            label={t.khataBtn}
+            onPress={() => setKhataVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="pricetags-outline" size={16} color={GREEN} />}
+            label={t.rateBookBtn}
+            onPress={() => setRateBookVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="cash-outline" size={16} color={GREEN} />}
+            label={t.gallaBtn}
+            onPress={() => setGallaVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="leaf-outline" size={16} color={GREEN} />}
+            label={t.freshStockBtn}
+            onPress={() => setFreshStockVisible(true)}
+          />
         </View>
         <View style={{ flex: 1, minWidth: 165 }}>
           <SecondaryButton
@@ -705,6 +761,54 @@ export function MarketScreen({
         getLastLocation={marketRecords.getLastLocation}
         onSave={handleSaveRecord}
         onClose={() => setModalVisible(false)}
+        onError={onError}
+      />
+
+      <FreshStockShareModal
+        visible={freshStockVisible}
+        isMobile={isMobile}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        t={t}
+        language={language}
+        onClose={() => setFreshStockVisible(false)}
+        onError={onError}
+      />
+
+      <RateBookModal
+        visible={rateBookVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        t={t}
+        language={language}
+        onClose={() => setRateBookVisible(false)}
+        onError={onError}
+      />
+
+      <GallaSummaryModal
+        visible={gallaVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        t={t}
+        language={language}
+        onClose={() => setGallaVisible(false)}
+        onError={onError}
+      />
+
+      <CustomerKhataModal
+        visible={khataVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        t={t}
+        language={language}
+        onClose={() => setKhataVisible(false)}
         onError={onError}
       />
     </View>

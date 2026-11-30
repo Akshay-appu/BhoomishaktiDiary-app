@@ -1,8 +1,11 @@
+import { Platform } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 import { uuidv4 } from '../utils/uuid';
 export * from './cropSchedulesRepo';
 export * from './vaultRepo';
 export * from './marketRecordsRepo';
+export * from './customerBillsRepo';
+export * from './rateBookRepo';
 
 // Sync bookkeeping columns shared by every syncable table:
 //   uuid         - stable cross-device identity; also the Firestore doc id
@@ -37,6 +40,13 @@ export type FarmProfile = {
   state: string;
   totalArea: number | null;
   areaUnit: string;
+  upiId?: string | null;
+  paymentScanner1Uri?: string | null;
+  paymentScanner2Uri?: string | null;
+  paymentScanner3Uri?: string | null;
+  shopName?: string | null;
+  ownerName?: string | null;
+  shopPhone?: string | null;
   updatedAt: string;
   userId: string | null;
   lastSyncedAt: string | null;
@@ -91,21 +101,88 @@ export type Harvest = {
   updatedAt: string;
 } & SyncColumns;
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 13;
 
 // Every syncable table except farm_profile (singleton, no uuid/tombstone needed).
 const SYNCABLE_TABLES = ['plots', 'crops', 'diary_entries', 'finance_entries', 'harvests'] as const;
 const ALL_TABLES_WITH_WORKSPACE = [...SYNCABLE_TABLES, 'farm_profile'] as const;
 
+async function tableExists(db: SQLite.SQLiteDatabase, table: string): Promise<boolean> {
+  const row = await db.getFirstAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+    table
+  );
+  return Boolean(row?.name);
+}
+
 async function columnExists(db: SQLite.SQLiteDatabase, table: string, column: string): Promise<boolean> {
+  if (!(await tableExists(db, table))) {
+    return false;
+  }
   const rows = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
-  return rows.some(row => row.name === column);
+  const target = column.toLowerCase();
+  return rows.some(row => row.name?.toLowerCase() === target);
 }
 
 async function addColumnIfMissing(db: SQLite.SQLiteDatabase, table: string, column: string, ddl: string): Promise<void> {
-  if (!(await columnExists(db, table, column))) {
-    await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${ddl};`);
+  if (await columnExists(db, table, column)) {
+    return;
   }
+  try {
+    await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${ddl};`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/duplicate column name/i.test(msg)) {
+      return;
+    }
+    throw err;
+  }
+}
+
+async function ensureFarmProfileTable(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS farm_profile (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      farmName TEXT NOT NULL DEFAULT '',
+      farmerName TEXT NOT NULL DEFAULT '',
+      village TEXT NOT NULL DEFAULT '',
+      taluk TEXT NOT NULL DEFAULT '',
+      district TEXT NOT NULL DEFAULT '',
+      state TEXT NOT NULL DEFAULT '',
+      totalArea REAL,
+      areaUnit TEXT NOT NULL DEFAULT 'acres',
+      upiId TEXT,
+      paymentScanner1Uri TEXT,
+      paymentScanner2Uri TEXT,
+      paymentScanner3Uri TEXT,
+      shopName TEXT,
+      ownerName TEXT,
+      shopPhone TEXT,
+      updatedAt TEXT NOT NULL,
+      userId TEXT,
+      lastSyncedAt TEXT,
+      workspaceId TEXT NOT NULL DEFAULT 'default'
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_farm_profile_ws_owner
+      ON farm_profile (workspaceId, COALESCE(userId, ''));
+  `);
+}
+
+async function ensureCustomerBillsTable(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS customer_bills (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      billCode TEXT NOT NULL,
+      customerName TEXT,
+      itemsJson TEXT NOT NULL DEFAULT '[]',
+      totalAmount REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'cancelled')),
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_customer_bills_workspace_created
+      ON customer_bills(workspaceId, createdAt DESC);
+  `);
 }
 
 async function migrateToV2(db: SQLite.SQLiteDatabase): Promise<void> {
@@ -264,6 +341,13 @@ async function createFreshV8Schema(database: SQLite.SQLiteDatabase): Promise<voi
       state TEXT NOT NULL DEFAULT '',
       totalArea REAL,
       areaUnit TEXT NOT NULL DEFAULT 'acres',
+      upiId TEXT,
+      paymentScanner1Uri TEXT,
+      paymentScanner2Uri TEXT,
+      paymentScanner3Uri TEXT,
+      shopName TEXT,
+      ownerName TEXT,
+      shopPhone TEXT,
       updatedAt TEXT NOT NULL,
       userId TEXT,
       lastSyncedAt TEXT,
@@ -433,6 +517,48 @@ async function createFreshV8Schema(database: SQLite.SQLiteDatabase): Promise<voi
     );
     CREATE INDEX IF NOT EXISTS idx_market_expenses_record
       ON market_expenses(recordId);
+
+    CREATE TABLE IF NOT EXISTS customer_bills (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      billCode TEXT NOT NULL,
+      customerName TEXT,
+      itemsJson TEXT NOT NULL DEFAULT '[]',
+      totalAmount REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'cancelled')),
+      createdAt TEXT NOT NULL,
+      subtotalAmount REAL DEFAULT 0,
+      discountType TEXT DEFAULT 'none',
+      discountValue REAL DEFAULT 0,
+      discountAmount REAL DEFAULT 0,
+      paymentMode TEXT DEFAULT 'paid',
+      paidAmount REAL DEFAULT 0,
+      balanceDue REAL DEFAULT 0,
+      containerType TEXT DEFAULT 'gunny_bag',
+      containerQty INTEGER DEFAULT 0,
+      containerDepositPerUnit REAL DEFAULT 0,
+      containerDepositTotal REAL DEFAULT 0,
+      containerReturnBy TEXT,
+      containerReturnedQty INTEGER DEFAULT 0,
+      containerRefundedAmount REAL DEFAULT 0,
+      paymentMethod TEXT DEFAULT 'cash',
+      pricingTier TEXT DEFAULT 'retail',
+      customerPhone TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_customer_bills_workspace_created
+      ON customer_bills(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS rate_book_items (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL,
+      name TEXT NOT NULL,
+      unit TEXT DEFAULT 'kg',
+      retailPrice REAL DEFAULT 0,
+      wholesalePrice REAL DEFAULT 0,
+      createdAt TEXT,
+      updatedAt TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_rate_book_items_workspace ON rate_book_items(workspaceId);
   `);
 
   const now = new Date().toISOString();
@@ -490,55 +616,60 @@ async function migrateToV6(database: SQLite.SQLiteDatabase): Promise<void> {
 
   // 2. Migrate farm_profile to remove CHECK (id = 1) so each workspace/account can hold its
   //    own profile row keyed by (workspaceId, COALESCE(userId, '')), and add taluk column.
-  const hasTaluk = await columnExists(database, 'farm_profile', 'taluk');
-  const hasWorkspaceId = await columnExists(database, 'farm_profile', 'workspaceId');
-  const talukSelect = hasTaluk ? "COALESCE(taluk, '')" : "''";
-  const workspaceSelect = hasWorkspaceId ? "COALESCE(workspaceId, 'default')" : "'default'";
+  if (await tableExists(database, 'farm_profile')) {
+    const hasTaluk = await columnExists(database, 'farm_profile', 'taluk');
+    const hasWorkspaceId = await columnExists(database, 'farm_profile', 'workspaceId');
+    const talukSelect = hasTaluk ? "COALESCE(taluk, '')" : "''";
+    const workspaceSelect = hasWorkspaceId ? "COALESCE(workspaceId, 'default')" : "'default'";
 
-  await database.withTransactionAsync(async () => {
-    await database.execAsync(`
-      CREATE TABLE IF NOT EXISTS farm_profile_v6 (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        farmName TEXT NOT NULL DEFAULT '',
-        farmerName TEXT NOT NULL DEFAULT '',
-        village TEXT NOT NULL DEFAULT '',
-        taluk TEXT NOT NULL DEFAULT '',
-        district TEXT NOT NULL DEFAULT '',
-        state TEXT NOT NULL DEFAULT '',
-        totalArea REAL,
-        areaUnit TEXT NOT NULL DEFAULT 'acres',
-        updatedAt TEXT NOT NULL,
-        userId TEXT,
-        lastSyncedAt TEXT,
-        workspaceId TEXT NOT NULL DEFAULT 'default'
-      );
+    await database.withTransactionAsync(async () => {
+      await database.execAsync(`
+        DROP TABLE IF EXISTS farm_profile_v6;
+        CREATE TABLE farm_profile_v6 (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          farmName TEXT NOT NULL DEFAULT '',
+          farmerName TEXT NOT NULL DEFAULT '',
+          village TEXT NOT NULL DEFAULT '',
+          taluk TEXT NOT NULL DEFAULT '',
+          district TEXT NOT NULL DEFAULT '',
+          state TEXT NOT NULL DEFAULT '',
+          totalArea REAL,
+          areaUnit TEXT NOT NULL DEFAULT 'acres',
+          updatedAt TEXT NOT NULL,
+          userId TEXT,
+          lastSyncedAt TEXT,
+          workspaceId TEXT NOT NULL DEFAULT 'default'
+        );
 
-      INSERT INTO farm_profile_v6 (
-        farmName, farmerName, village, taluk, district, state,
-        totalArea, areaUnit, updatedAt, userId, lastSyncedAt, workspaceId
-      )
-      SELECT
-        COALESCE(farmName, ''),
-        COALESCE(farmerName, ''),
-        COALESCE(village, ''),
-        ${talukSelect},
-        COALESCE(district, ''),
-        COALESCE(state, ''),
-        totalArea,
-        COALESCE(areaUnit, 'acres'),
-        COALESCE(updatedAt, ''),
-        userId,
-        lastSyncedAt,
-        ${workspaceSelect}
-      FROM farm_profile;
+        INSERT INTO farm_profile_v6 (
+          farmName, farmerName, village, taluk, district, state,
+          totalArea, areaUnit, updatedAt, userId, lastSyncedAt, workspaceId
+        )
+        SELECT
+          COALESCE(farmName, ''),
+          COALESCE(farmerName, ''),
+          COALESCE(village, ''),
+          ${talukSelect},
+          COALESCE(district, ''),
+          COALESCE(state, ''),
+          totalArea,
+          COALESCE(areaUnit, 'acres'),
+          COALESCE(updatedAt, ''),
+          userId,
+          lastSyncedAt,
+          ${workspaceSelect}
+        FROM farm_profile;
 
-      DROP TABLE farm_profile;
-      ALTER TABLE farm_profile_v6 RENAME TO farm_profile;
+        DROP TABLE IF EXISTS farm_profile;
+        ALTER TABLE farm_profile_v6 RENAME TO farm_profile;
 
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_farm_profile_ws_owner
-        ON farm_profile (workspaceId, COALESCE(userId, ''));
-    `);
-  });
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_farm_profile_ws_owner
+          ON farm_profile (workspaceId, COALESCE(userId, ''));
+      `);
+    });
+  } else {
+    await ensureFarmProfileTable(database);
+  }
 
   // 3. Create Daily Market Records tables + indexes
   await database.execAsync(`
@@ -598,6 +729,19 @@ async function migrateToV6(database: SQLite.SQLiteDatabase): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS idx_market_expenses_record
       ON market_expenses(recordId);
+
+    CREATE TABLE IF NOT EXISTS customer_bills (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      billCode TEXT NOT NULL,
+      customerName TEXT,
+      itemsJson TEXT NOT NULL DEFAULT '[]',
+      totalAmount REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'cancelled')),
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_customer_bills_workspace_created
+      ON customer_bills(workspaceId, createdAt DESC);
   `);
 }
 
@@ -614,19 +758,123 @@ async function migrateToV8(database: SQLite.SQLiteDatabase): Promise<void> {
   await addColumnIfMissing(database, 'market_records', 'settledAmount', 'settledAmount REAL DEFAULT 0');
 }
 
-async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
-  const database = await SQLite.openDatabaseAsync('bhoomishakti-diary.db');
-  await database.execAsync('PRAGMA journal_mode = WAL;');
+async function migrateToV9(database: SQLite.SQLiteDatabase): Promise<void> {
+  await ensureFarmProfileTable(database);
+  await addColumnIfMissing(database, 'farm_profile', 'upiId', 'upiId TEXT');
+  await addColumnIfMissing(database, 'farm_profile', 'paymentScanner1Uri', 'paymentScanner1Uri TEXT');
+  await addColumnIfMissing(database, 'farm_profile', 'paymentScanner2Uri', 'paymentScanner2Uri TEXT');
+  await addColumnIfMissing(database, 'farm_profile', 'paymentScanner3Uri', 'paymentScanner3Uri TEXT');
+  await ensureCustomerBillsTable(database);
+}
+
+async function migrateToV10(database: SQLite.SQLiteDatabase): Promise<void> {
+  await ensureCustomerBillsTable(database);
+  await addColumnIfMissing(database, 'customer_bills', 'subtotalAmount', 'subtotalAmount REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'discountType', "discountType TEXT DEFAULT 'none'");
+  await addColumnIfMissing(database, 'customer_bills', 'discountValue', 'discountValue REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'discountAmount', 'discountAmount REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'paymentMode', "paymentMode TEXT DEFAULT 'paid'");
+  await addColumnIfMissing(database, 'customer_bills', 'paidAmount', 'paidAmount REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'balanceDue', 'balanceDue REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'containerType', "containerType TEXT DEFAULT 'gunny_bag'");
+  await addColumnIfMissing(database, 'customer_bills', 'containerQty', 'containerQty INTEGER DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'containerDepositPerUnit', 'containerDepositPerUnit REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'containerDepositTotal', 'containerDepositTotal REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'containerReturnBy', 'containerReturnBy TEXT');
+  await addColumnIfMissing(database, 'customer_bills', 'containerReturnedQty', 'containerReturnedQty INTEGER DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'containerRefundedAmount', 'containerRefundedAmount REAL DEFAULT 0');
+
+  // Backfill subtotalAmount and paidAmount for existing V9 bills cleanly
+  await database.execAsync(`
+    UPDATE customer_bills
+    SET subtotalAmount = totalAmount
+    WHERE COALESCE(subtotalAmount, 0) = 0 AND totalAmount > 0;
+    UPDATE customer_bills
+    SET paidAmount = totalAmount, balanceDue = 0, paymentMode = 'paid'
+    WHERE status = 'paid' AND COALESCE(paidAmount, 0) = 0 AND totalAmount > 0;
+  `);
+}
+
+async function migrateToV11(database: SQLite.SQLiteDatabase): Promise<void> {
+  await ensureFarmProfileTable(database);
+  await addColumnIfMissing(database, 'farm_profile', 'shopName', 'shopName TEXT');
+  await addColumnIfMissing(database, 'farm_profile', 'ownerName', 'ownerName TEXT');
+  await addColumnIfMissing(database, 'farm_profile', 'shopPhone', 'shopPhone TEXT');
+}
+
+// V12: Saved Rate Book (retail / wholesale price list) + Cash/UPI payment method and
+// pricing tier on customer bills. Purely additive and idempotent (safe to re-run on web).
+async function migrateToV12(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS rate_book_items (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL,
+      name TEXT NOT NULL,
+      unit TEXT DEFAULT 'kg',
+      retailPrice REAL DEFAULT 0,
+      wholesalePrice REAL DEFAULT 0,
+      createdAt TEXT,
+      updatedAt TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_rate_book_items_workspace ON rate_book_items(workspaceId);
+  `);
+  await ensureCustomerBillsTable(database);
+  await addColumnIfMissing(database, 'customer_bills', 'paymentMethod', "paymentMethod TEXT DEFAULT 'cash'");
+  await addColumnIfMissing(database, 'customer_bills', 'pricingTier', "pricingTier TEXT DEFAULT 'retail'");
+}
+
+// V13: Persist optional customer WhatsApp phone number on customer_bills for Customer Khata grouping & reminders.
+async function migrateToV13(database: SQLite.SQLiteDatabase): Promise<void> {
+  await ensureCustomerBillsTable(database);
+  await addColumnIfMissing(database, 'customer_bills', 'customerPhone', 'customerPhone TEXT');
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function openAndMigrateDatabase(dbName: string): Promise<SQLite.SQLiteDatabase> {
+  const database = await SQLite.openDatabaseAsync(dbName);
+
+  // WAL is great on native mobile SQLite, but web OPFS/Memory VFS does not need it
+  // and attempting WAL mode on web VFS can fail on some desktop browsers.
+  if (Platform.OS !== 'web') {
+    try {
+      await database.execAsync('PRAGMA journal_mode = WAL;');
+    } catch (walErr) {
+      console.warn('[DB Init] WAL pragma skipped:', walErr);
+    }
+  }
 
   const row = await database.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
 
   // Fast path: schema already at current version
   if (version >= SCHEMA_VERSION) {
+    // On web, guard against stale/partially migrated browser caches by verifying key V9-V12 pieces idempotently
+    if (Platform.OS === 'web') {
+      const hasShopName = await columnExists(database, 'farm_profile', 'shopName');
+      const hasBills = await tableExists(database, 'customer_bills');
+      if (!hasShopName || !hasBills) {
+        await migrateToV9(database);
+        await migrateToV10(database);
+        await migrateToV11(database);
+      }
+      const hasRateBook = await tableExists(database, 'rate_book_items');
+      const hasPaymentMethod = await columnExists(database, 'customer_bills', 'paymentMethod');
+      const hasPricingTier = await columnExists(database, 'customer_bills', 'pricingTier');
+      if (!hasRateBook || !hasPaymentMethod || !hasPricingTier) {
+        await migrateToV12(database);
+      }
+      const hasCustomerPhone = await columnExists(database, 'customer_bills', 'customerPhone');
+      if (!hasCustomerPhone) {
+        await migrateToV13(database);
+      }
+    }
     return database;
   }
 
-  // Fast path: brand-new fresh install creates all V8 tables in one batched SQL exec
+  // Fast path: brand-new fresh install creates all tables in one batched SQL exec
   if (version === 0) {
     const existingLegacy = await database.getFirstAsync<{ name: string }>(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'diary_entries'"
@@ -677,11 +925,75 @@ async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
   }
   if (version < 8) {
     await migrateToV8(database);
+    version = 8;
+  }
+  if (version < 9) {
+    await migrateToV9(database);
+    version = 9;
+  }
+  if (version < 10) {
+    await migrateToV10(database);
+    version = 10;
+  }
+  if (version < 11) {
+    await migrateToV11(database);
+    version = 11;
+  }
+  if (version < 12) {
+    await migrateToV12(database);
+    version = 12;
+  }
+  if (version < 13) {
+    await migrateToV13(database);
   }
 
   await database.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 
   return database;
+}
+
+const DB_NAME = 'bhoomishakti-diary.db';
+
+async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
+  if (Platform.OS !== 'web') {
+    try {
+      return await openAndMigrateDatabase(DB_NAME);
+    } catch (err) {
+      console.error('[DB Init]', err);
+      throw err;
+    }
+  }
+
+  // Desktop / mobile web resilient initialization with automatic recovery
+  try {
+    return await openAndMigrateDatabase(DB_NAME);
+  } catch (err) {
+    console.error('[DB Init]', err);
+  }
+
+  // Retry once after a short delay in case another closing tab/popup held the OPFS handle
+  try {
+    await sleep(300);
+    return await openAndMigrateDatabase(DB_NAME);
+  } catch (retryErr) {
+    console.error('[DB Init] Web retry failed:', retryErr);
+  }
+
+  // Recover from a stale or corrupted browser OPFS database file
+  try {
+    await SQLite.deleteDatabaseAsync(DB_NAME).catch(() => {});
+    return await openAndMigrateDatabase(DB_NAME);
+  } catch (resetErr) {
+    console.error('[DB Init] Web clean reset failed, falling back to in-memory DB:', resetErr);
+  }
+
+  // Final web fallback: in-memory SQLite database so the app remains usable in restricted/multi-tab sessions
+  try {
+    return await openAndMigrateDatabase(':memory:');
+  } catch (memErr) {
+    console.error('[DB Init] Web in-memory fallback failed:', memErr);
+    throw memErr;
+  }
 }
 
 export function openDatabase(): Promise<SQLite.SQLiteDatabase> {
