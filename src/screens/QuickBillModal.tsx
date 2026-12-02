@@ -9,7 +9,6 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -18,9 +17,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SQLite from 'expo-sqlite';
 import { BillQrModal } from '../components/BillQrModal';
 import { CustomerKhataModal } from '../components/CustomerKhataModal';
-import { FormField, VoiceMicButton } from '../components/FormField';
+import { FormField, VoiceTextInput } from '../components/FormField';
 import { FreshStockShareModal } from '../components/FreshStockShareModal';
 import { GallaSummaryModal } from '../components/GallaSummaryModal';
+import { OwnerLockModal } from '../components/OwnerLockModal';
 import { getRateBookUnitLabel, RateBookModal } from '../components/RateBookModal';
 import {
   createCustomerBill,
@@ -36,18 +36,25 @@ import {
   type CustomerBill,
 } from '../db/customerBillsRepo';
 import {
+  applyBillWalletChanges,
+  getCustomerWallet,
+  normalizeWalletPhone,
+  type CustomerWallet,
+} from '../db/customerWalletsRepo';
+import {
   listRateBookItems,
   rateForTier,
   type RateBookItem,
   type RateBookUnit,
 } from '../db/rateBookRepo';
 import type { FarmProfile } from '../db/schema';
+import { useStopVoiceOnHide } from '../hooks/useVoiceInput';
 import type { Copy, Language } from '../i18n/copy';
 import { quickVegetableNames } from '../i18n/vocab';
+import { shouldPromptOwnerLock } from '../services/ownerLock';
 import { shared } from '../styles/shared';
 import { DANGER, GREEN, INK, LIGHT_GREEN, MUTED } from '../theme';
 import {
-  extractSpokenPrice,
   formatReturnDeadlineDisplay,
   formatReturnDeadlinePreset,
   isReturnDeadlineOverdue,
@@ -64,6 +71,7 @@ type BillRowDraft = {
   priceText: string;
   rateBookItemId?: string | null;
   unitRate?: number | null;
+  unitCostPrice?: number | null;
   unit?: RateBookUnit | null;
 };
 
@@ -77,6 +85,7 @@ function makeEmptyRow(name: string = ''): BillRowDraft {
     priceText: '',
     rateBookItemId: null,
     unitRate: null,
+    unitCostPrice: null,
     unit: null,
   };
 }
@@ -155,12 +164,24 @@ export function QuickBillModal({
   const [paymentMethod, setPaymentMethod] = useState<BillPaymentMethod>('cash');
   const [paidNowText, setPaidNowText] = useState('');
 
+  // Customer Wallet & Loose Change ("Chillar") state
+  const [customerWallet, setCustomerWallet] = useState<CustomerWallet | null>(null);
+  const [applyWallet, setApplyWallet] = useState(false);
+  const [chillarPreset, setChillarPreset] = useState<null | 2 | 5 | 10 | 'custom'>(null);
+  const [chillarCustomText, setChillarCustomText] = useState('');
+  const [activeBillWalletAfter, setActiveBillWalletAfter] = useState<number | undefined>(
+    undefined
+  );
+
   // Pricing Tier (Retail / Wholesale) & Saved Rate Book
   const [pricingTier, setPricingTier] = useState<BillPricingTier>('retail');
   const [rateBookItems, setRateBookItems] = useState<RateBookItem[]>([]);
   const [showRateBookModal, setShowRateBookModal] = useState(false);
   const [showGallaModal, setShowGallaModal] = useState(false);
   const [showKhataModal, setShowKhataModal] = useState(false);
+  const [pendingProtectedModal, setPendingProtectedModal] = useState<'galla' | 'khata' | null>(
+    null
+  );
 
   // Status, Recent Bills & Inline Collection/Return Flows
   const [validationError, setValidationError] = useState('');
@@ -193,6 +214,8 @@ export function QuickBillModal({
     }
   }, [db, workspaceId]);
 
+  useStopVoiceOnHide(visible);
+
   useEffect(() => {
     if (!visible) return;
     void onRefreshProfile?.();
@@ -219,6 +242,30 @@ export function QuickBillModal({
       alive = false;
     };
   }, [visible, db, workspaceId]);
+
+  const normalizedCustomerPhone = useMemo(
+    () => normalizeWalletPhone(customerPhone),
+    [customerPhone]
+  );
+
+  useEffect(() => {
+    if (!visible || !db || !normalizedCustomerPhone) return;
+    let alive = true;
+    void getCustomerWallet(db, normalizedCustomerPhone, workspaceId)
+      .then(wallet => {
+        if (alive) setCustomerWallet(wallet);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [visible, db, normalizedCustomerPhone, workspaceId]);
+
+  const effectiveCustomerWallet =
+    normalizedCustomerPhone && customerWallet?.phone === normalizedCustomerPhone
+      ? customerWallet
+      : null;
+  const availableWalletBalance = effectiveCustomerWallet?.balance ?? 0;
 
   // --- Live financial calculations ---
   const subtotalAmount = useMemo(() => {
@@ -250,7 +297,24 @@ export function QuickBillModal({
     : 0;
   const containerDepositTotal = round2(containerQty * containerDepositPerUnit);
 
-  const totalPayableNow = round2(produceNetTotal + containerDepositTotal);
+  const grossPayableBeforeWallet = round2(produceNetTotal + containerDepositTotal);
+  const walletUsedNow =
+    applyWallet && availableWalletBalance > 0
+      ? round2(Math.min(availableWalletBalance, grossPayableBeforeWallet))
+      : 0;
+  const totalPayableNow = round2(Math.max(0, grossPayableBeforeWallet - walletUsedNow));
+
+  const walletCreditNow = useMemo(() => {
+    if (!normalizedCustomerPhone || chillarPreset === null) return 0;
+    if (chillarPreset === 'custom') {
+      return round2(Math.max(0, parseAmount(chillarCustomText) ?? 0));
+    }
+    return chillarPreset;
+  }, [chillarCustomText, chillarPreset, normalizedCustomerPhone]);
+
+  const projectedWalletBalanceAfter = round2(
+    Math.max(0, availableWalletBalance - walletUsedNow + walletCreditNow)
+  );
 
   const paidAmountNow = useMemo(() => {
     if (paymentMode === 'paid') return totalPayableNow;
@@ -293,6 +357,11 @@ export function QuickBillModal({
     setPaymentMode('paid');
     setPaymentMethod('cash');
     setPaidNowText('');
+    setCustomerWallet(null);
+    setApplyWallet(false);
+    setChillarPreset(null);
+    setChillarCustomText('');
+    setActiveBillWalletAfter(undefined);
     setValidationError('');
   };
 
@@ -341,6 +410,7 @@ export function QuickBillModal({
         return {
           ...row,
           unitRate: nextRate,
+          unitCostPrice: item.costPrice ?? null,
           unit: item.unit,
           priceText: lineTotal > 0 ? String(lineTotal) : '',
         };
@@ -365,6 +435,7 @@ export function QuickBillModal({
             ...row,
             name: updated.name,
             unitRate: nextRate,
+            unitCostPrice: updated.costPrice ?? null,
             unit: updated.unit,
             priceText: lineTotal > 0 ? String(lineTotal) : '',
           };
@@ -384,6 +455,7 @@ export function QuickBillModal({
       priceText: lineTotal > 0 ? String(lineTotal) : '',
       rateBookItemId: item.id,
       unitRate,
+      unitCostPrice: item.costPrice ?? null,
       unit: item.unit,
     };
     setRows(prev => {
@@ -438,10 +510,13 @@ export function QuickBillModal({
         name: r.name.trim() || `${t.billItemsHeading} #${idx + 1}`,
         qty: parsedQty !== null && parsedQty > 0 ? parsedQty : 1,
         price: parseAmount(r.priceText) ?? 0,
+        ...(r.unitCostPrice != null && r.unitCostPrice > 0
+          ? { unitCostPrice: r.unitCostPrice }
+          : {}),
       };
     });
 
-    if (totalPayableNow <= 0) {
+    if (grossPayableBeforeWallet <= 0) {
       setValidationError(t.billInvalidPriceError);
       return;
     }
@@ -480,8 +555,13 @@ export function QuickBillModal({
         containerRefundedAmount: 0,
         paymentMethod,
         pricingTier,
+        walletUsed: walletUsedNow,
+        walletCredited: walletCreditNow,
       });
       setActiveBillCustomerPhone(customerPhone.trim());
+      setActiveBillWalletAfter(
+        walletUsedNow > 0 || walletCreditNow > 0 ? projectedWalletBalanceAfter : undefined
+      );
       setActiveBill(fallbackBill);
       return;
     }
@@ -510,10 +590,15 @@ export function QuickBillModal({
           containerReturnBy: containerQty > 0 ? containerReturnBy.trim() || null : null,
           paymentMethod,
           pricingTier,
+          walletUsed: walletUsedNow,
+          walletCredited: walletCreditNow,
         },
         workspaceId
       );
       setActiveBillCustomerPhone(customerPhone.trim());
+      setActiveBillWalletAfter(
+        walletUsedNow > 0 || walletCreditNow > 0 ? projectedWalletBalanceAfter : undefined
+      );
       setActiveBill(saved);
       void loadRecentBills();
     } catch (err) {
@@ -529,6 +614,20 @@ export function QuickBillModal({
       const hasRemainingDue = bill.balanceDue > 0 && bill.paymentMode !== 'paid';
       if (db && !hasRemainingDue && bill.status !== 'paid') {
         await updateCustomerBillStatus(db, bill.id, 'paid', workspaceId);
+      }
+      if (db && (bill.walletUsed > 0 || bill.walletCredited > 0)) {
+        await applyBillWalletChanges(
+          db,
+          {
+            phone: bill.customerPhone || activeBillCustomerPhone,
+            customerName: bill.customerName,
+            walletUsed: bill.walletUsed,
+            walletCredited: bill.walletCredited,
+            billId: bill.id,
+            billCode: bill.billCode,
+          },
+          workspaceId
+        );
       }
       setActiveBill(null);
       resetFormForNextCustomer();
@@ -612,13 +711,31 @@ export function QuickBillModal({
     }
   };
 
+  const handleOpenProtectedModal = async (target: 'galla' | 'khata') => {
+    const needsUnlock = await shouldPromptOwnerLock();
+    if (!needsUnlock) {
+      if (target === 'galla') setShowGallaModal(true);
+      else setShowKhataModal(true);
+      return;
+    }
+    setPendingProtectedModal(target);
+  };
+
+  const handleOwnerLockUnlocked = () => {
+    const target = pendingProtectedModal;
+    setPendingProtectedModal(null);
+    if (target === 'galla') setShowGallaModal(true);
+    else if (target === 'khata') setShowKhataModal(true);
+  };
+
   const handleCloseModal = () => {
     if (
       activeBill ||
       showFreshStockModal ||
       showRateBookModal ||
       showGallaModal ||
-      showKhataModal
+      showKhataModal ||
+      pendingProtectedModal !== null
     ) {
       return;
     }
@@ -671,7 +788,7 @@ export function QuickBillModal({
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <TouchableOpacity
-                onPress={() => setShowKhataModal(true)}
+                onPress={() => void handleOpenProtectedModal('khata')}
                 style={styles.headerActionPill}
                 accessibilityRole="button"
                 accessibilityLabel={t.khataBtn}
@@ -687,7 +804,7 @@ export function QuickBillModal({
                 <Ionicons name="pricetags-outline" size={15} color={GREEN} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => setShowGallaModal(true)}
+                onPress={() => void handleOpenProtectedModal('galla')}
                 style={styles.headerActionPill}
                 accessibilityRole="button"
                 accessibilityLabel={t.gallaBtn}
@@ -828,12 +945,63 @@ export function QuickBillModal({
               <FormField
                 label={t.billCustomerWhatsappLabel}
                 value={customerPhone}
-                onChangeText={v => setCustomerPhone(v.replace(/[^0-9+ ]/g, ''))}
+                onChangeText={v => {
+                  setCustomerPhone(v.replace(/[^0-9+ ]/g, ''));
+                  setApplyWallet(false);
+                }}
                 placeholder={t.billCustomerWhatsappPlaceholder}
                 keyboardType="phone-pad"
-                enableVoice={false}
+                language={language}
                 maxLength={15}
               />
+
+              {/* Available Customer Wallet Balance + 1-Tap Apply Toggle */}
+              {availableWalletBalance > 0 && (
+                <View style={styles.walletFoundBanner}>
+                  <View style={styles.walletFoundLeft}>
+                    <View style={styles.walletFoundIcon}>
+                      <Ionicons name="wallet-outline" size={16} color="#0F766E" />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.walletFoundLabel}>{t.walletBalanceLabel}</Text>
+                      <Text style={styles.walletFoundAmt}>
+                        {formatINR(availableWalletBalance)}
+                      </Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setApplyWallet(prev => !prev)}
+                    style={[
+                      styles.walletApplyBtn,
+                      applyWallet && styles.walletApplyBtnActive,
+                    ]}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons
+                      name={applyWallet ? 'checkmark-circle' : 'add-circle-outline'}
+                      size={15}
+                      color={applyWallet ? '#FFFFFF' : '#0F766E'}
+                    />
+                    <Text
+                      style={[
+                        styles.walletApplyBtnText,
+                        applyWallet && styles.walletApplyBtnTextActive,
+                      ]}
+                    >
+                      {applyWallet
+                        ? `${t.walletAppliedBtn} (-${formatINR(walletUsedNow)})`
+                        : t.walletApplyBtn.replace(
+                            '{amount}',
+                            formatINR(
+                              grossPayableBeforeWallet > 0
+                                ? Math.min(availableWalletBalance, grossPayableBeforeWallet)
+                                : availableWalletBalance
+                            )
+                          )}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
 
             {/* Dynamic Items List + Evening Clearance Discount */}
@@ -946,6 +1114,20 @@ export function QuickBillModal({
                   const hasRateBookRate = row.unitRate != null && row.unitRate > 0;
                   const unitLbl = row.unit ? getRateBookUnitLabel(row.unit, t) : '';
                   const currentQtyNum = parseAmount(row.qtyText) ?? 1;
+                  const billDiscountFactor =
+                    subtotalAmount > 0 && discountAmount > 0
+                      ? Math.max(0, 1 - discountAmount / subtotalAmount)
+                      : 1;
+                  const rowPriceNum = parseAmount(row.priceText) ?? 0;
+                  const effectiveUnitPrice =
+                    rowPriceNum > 0 && currentQtyNum > 0
+                      ? (rowPriceNum * billDiscountFactor) / currentQtyNum
+                      : 0;
+                  const isBelowCost =
+                    row.unitCostPrice != null &&
+                    row.unitCostPrice > 0 &&
+                    rowPriceNum > 0 &&
+                    effectiveUnitPrice < row.unitCostPrice - 0.005;
                   return (
                     <View key={row.key} style={styles.itemRowWrap}>
                       <View style={styles.itemRowCard}>
@@ -954,51 +1136,34 @@ export function QuickBillModal({
                         </View>
 
                         {/* Item Name + Voice Mic */}
-                        <View style={styles.itemNameBox}>
-                          <TextInput
-                            value={row.name}
-                            onChangeText={v => updateRow(row.key, { name: v })}
-                            placeholder={t.billItemNamePlaceholder}
-                            placeholderTextColor="#94A3B8"
-                            style={styles.rowTextInput}
-                            maxLength={80}
-                          />
-                          <VoiceMicButton
-                            value={row.name}
-                            onChangeText={v => updateRow(row.key, { name: v })}
-                            language={language}
-                            compact
-                            onStatusChange={setRowVoiceStatus}
-                          />
-                        </View>
+                        <VoiceTextInput
+                          value={row.name}
+                          onChangeText={v => updateRow(row.key, { name: v })}
+                          placeholder={t.billItemNamePlaceholder}
+                          placeholderTextColor="#94A3B8"
+                          language={language}
+                          maxLength={80}
+                          compact
+                          onStatusChange={setRowVoiceStatus}
+                          containerStyle={styles.itemNameBox}
+                          inputStyle={styles.rowTextInput}
+                        />
 
                         {/* Price ₹ + Voice Number Extractor Mic */}
-                        <View style={styles.itemPriceBox}>
-                          <Text style={styles.rupeePrefix}>₹</Text>
-                          <TextInput
-                            value={row.priceText}
-                            onChangeText={v =>
-                              updateRow(row.key, { priceText: sanitizeTypedPrice(v) })
-                            }
-                            placeholder="0"
-                            placeholderTextColor="#94A3B8"
-                            keyboardType="decimal-pad"
-                            style={styles.priceTextInput}
-                            maxLength={10}
-                          />
-                          <VoiceMicButton
-                            value=""
-                            onChangeText={spoken => {
-                              const extracted = extractSpokenPrice(spoken);
-                              if (extracted) {
-                                updateRow(row.key, { priceText: extracted });
-                              }
-                            }}
-                            language={language}
-                            compact
-                            onStatusChange={setRowVoiceStatus}
-                          />
-                        </View>
+                        <VoiceTextInput
+                          value={row.priceText}
+                          onChangeText={v => updateRow(row.key, { priceText: v })}
+                          placeholder="0"
+                          placeholderTextColor="#94A3B8"
+                          numericMode="decimal"
+                          language={language}
+                          maxLength={10}
+                          compact
+                          onStatusChange={setRowVoiceStatus}
+                          leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                          containerStyle={styles.itemPriceBox}
+                          inputStyle={styles.priceTextInput}
+                        />
 
                         {/* Remove Row Icon */}
                         <TouchableOpacity
@@ -1026,14 +1191,25 @@ export function QuickBillModal({
                             >
                               <Ionicons name="remove" size={13} color={GREEN} />
                             </TouchableOpacity>
-                            <TextInput
+                            <VoiceTextInput
                               value={row.qtyText}
                               onChangeText={v => handleRowQtyChange(row.key, v)}
                               placeholder="1"
                               placeholderTextColor="#94A3B8"
-                              keyboardType="decimal-pad"
-                              style={styles.qtyInput}
+                              numericMode="decimal"
+                              language={language}
                               maxLength={6}
+                              compact
+                              onStatusChange={setRowVoiceStatus}
+                              containerStyle={{
+                                minWidth: 122,
+                                minHeight: 32,
+                                borderWidth: 0,
+                                backgroundColor: 'transparent',
+                                paddingLeft: 4,
+                                paddingRight: 2,
+                              }}
+                              inputStyle={styles.qtyInput}
                             />
                             <TouchableOpacity
                               onPress={() => {
@@ -1050,6 +1226,13 @@ export function QuickBillModal({
                             × ₹{row.unitRate}
                             {unitLbl}
                           </Text>
+                        </View>
+                      )}
+
+                      {isBelowCost && (
+                        <View style={styles.belowCostWarnRow}>
+                          <Ionicons name="warning-outline" size={13} color="#B45309" />
+                          <Text style={styles.belowCostWarnText}>{t.billBelowCostWarning}</Text>
                         </View>
                       )}
                     </View>
@@ -1163,18 +1346,20 @@ export function QuickBillModal({
               </View>
 
               {discountType === 'flat' && (
-                <View style={styles.flatDiscountInputRow}>
-                  <Text style={styles.rupeePrefix}>₹</Text>
-                  <TextInput
-                    value={flatDiscountText}
-                    onChangeText={v => setFlatDiscountText(sanitizeTypedPrice(v))}
-                    placeholder={t.billDiscountFlatPlaceholder}
-                    placeholderTextColor="#94A3B8"
-                    keyboardType="decimal-pad"
-                    style={styles.inlineNumericInput}
-                    maxLength={8}
-                  />
-                </View>
+                <VoiceTextInput
+                  value={flatDiscountText}
+                  onChangeText={setFlatDiscountText}
+                  placeholder={t.billDiscountFlatPlaceholder}
+                  placeholderTextColor="#94A3B8"
+                  numericMode="decimal"
+                  language={language}
+                  maxLength={8}
+                  compact
+                  onStatusChange={setRowVoiceStatus}
+                  leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                  containerStyle={styles.flatDiscountInputRow}
+                  inputStyle={styles.inlineNumericInput}
+                />
               )}
 
               {discountAmount > 0 && (
@@ -1257,35 +1442,39 @@ export function QuickBillModal({
                   </View>
 
                   {/* Qty & Deposit per Unit */}
-                  <View style={styles.twoColRow}>
+                  <View style={[styles.twoColRow, isMobile && { flexDirection: 'column' }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.miniFieldLabel}>{t.billContainerQtyLabel}</Text>
-                      <TextInput
+                      <VoiceTextInput
                         value={containerQtyText}
-                        onChangeText={v =>
-                          setContainerQtyText(sanitizeTypedPrice(v).replace(/\./g, ''))
-                        }
+                        onChangeText={setContainerQtyText}
                         placeholder="0"
                         placeholderTextColor="#94A3B8"
-                        keyboardType="number-pad"
-                        style={styles.compactBoxInput}
+                        numericMode="integer"
+                        language={language}
                         maxLength={4}
+                        compact
+                        onStatusChange={setRowVoiceStatus}
+                        containerStyle={styles.flatDiscountInputRow}
+                        inputStyle={styles.inlineNumericInput}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.miniFieldLabel}>
                         {t.billContainerDepositUnitLabel}
                       </Text>
-                      <TextInput
+                      <VoiceTextInput
                         value={containerDepositUnitText}
-                        onChangeText={v =>
-                          setContainerDepositUnitText(sanitizeTypedPrice(v))
-                        }
+                        onChangeText={setContainerDepositUnitText}
                         placeholder="30"
                         placeholderTextColor="#94A3B8"
-                        keyboardType="decimal-pad"
-                        style={styles.compactBoxInput}
+                        numericMode="decimal"
+                        language={language}
                         maxLength={6}
+                        compact
+                        onStatusChange={setRowVoiceStatus}
+                        containerStyle={styles.flatDiscountInputRow}
+                        inputStyle={styles.inlineNumericInput}
                       />
                     </View>
                   </View>
@@ -1321,13 +1510,16 @@ export function QuickBillModal({
                         <Text style={styles.deadlineChipText}>{t.billReturnThreeDays}</Text>
                       </TouchableOpacity>
                     </View>
-                    <TextInput
+                    <VoiceTextInput
                       value={containerReturnBy}
                       onChangeText={setContainerReturnBy}
                       placeholder={t.billReturnCustomPlaceholder}
                       placeholderTextColor="#94A3B8"
-                      style={styles.compactBoxInput}
+                      language={language}
                       maxLength={24}
+                      compact
+                      onStatusChange={setRowVoiceStatus}
+                      containerStyle={{ backgroundColor: '#FFFFFF' }}
                     />
                   </View>
 
@@ -1458,28 +1650,20 @@ export function QuickBillModal({
                 <View style={[styles.twoColRow, { marginTop: 10 }]}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.miniFieldLabel}>{t.billPaidNowLabel}</Text>
-                    <View style={styles.paidNowInputWrap}>
-                      <Text style={styles.rupeePrefix}>₹</Text>
-                      <TextInput
-                        value={paidNowText}
-                        onChangeText={v => setPaidNowText(sanitizeTypedPrice(v))}
-                        placeholder="0"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="decimal-pad"
-                        style={styles.inlineNumericInput}
-                        maxLength={10}
-                      />
-                      <VoiceMicButton
-                        value=""
-                        onChangeText={spoken => {
-                          const extracted = extractSpokenPrice(spoken);
-                          if (extracted) setPaidNowText(extracted);
-                        }}
-                        language={language}
-                        compact
-                        onStatusChange={setRowVoiceStatus}
-                      />
-                    </View>
+                    <VoiceTextInput
+                      value={paidNowText}
+                      onChangeText={setPaidNowText}
+                      placeholder="0"
+                      placeholderTextColor="#94A3B8"
+                      numericMode="decimal"
+                      language={language}
+                      maxLength={10}
+                      compact
+                      onStatusChange={setRowVoiceStatus}
+                      leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                      containerStyle={styles.paidNowInputWrap}
+                      inputStyle={styles.inlineNumericInput}
+                    />
                   </View>
                   <View style={styles.duePreviewBox}>
                     <Text style={styles.duePreviewLabel}>{t.billBalanceDueLabel}</Text>
@@ -1497,6 +1681,94 @@ export function QuickBillModal({
                   </Text>
                 </View>
               )}
+
+              {/* 1-Tap Add Loose Change ("Chillar") to Customer Wallet */}
+              <View style={styles.chillarSection}>
+                <View style={styles.miniHeaderRow}>
+                  <Ionicons name="wallet-outline" size={14} color="#0F766E" />
+                  <Text style={[styles.miniHeaderText, { color: '#0F766E' }]}>
+                    {t.walletChillarHeading}
+                  </Text>
+                </View>
+                <View style={styles.chipWrapRow}>
+                  {([2, 5, 10] as const).map(amt => {
+                    const active = chillarPreset === amt;
+                    return (
+                      <TouchableOpacity
+                        key={amt}
+                        onPress={() =>
+                          setChillarPreset(prev => (prev === amt ? null : amt))
+                        }
+                        style={[
+                          styles.chillarChip,
+                          active && styles.chillarChipActive,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.chillarChipText,
+                            active && styles.chillarChipTextActive,
+                          ]}
+                        >
+                          +₹{amt}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  <TouchableOpacity
+                    onPress={() =>
+                      setChillarPreset(prev => (prev === 'custom' ? null : 'custom'))
+                    }
+                    style={[
+                      styles.chillarChip,
+                      chillarPreset === 'custom' && styles.chillarChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chillarChipText,
+                        chillarPreset === 'custom' && styles.chillarChipTextActive,
+                      ]}
+                    >
+                      {t.walletChillarCustomBtn}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {chillarPreset === 'custom' && (
+                  <VoiceTextInput
+                    value={chillarCustomText}
+                    onChangeText={setChillarCustomText}
+                    placeholder={t.walletChillarCustomPlaceholder}
+                    placeholderTextColor="#94A3B8"
+                    numericMode="decimal"
+                    language={language}
+                    maxLength={7}
+                    compact
+                    onStatusChange={setRowVoiceStatus}
+                    leftAdornment={<Text style={[styles.rupeePrefix, { color: '#0F766E' }]}>+₹</Text>}
+                    containerStyle={styles.flatDiscountInputRow}
+                    inputStyle={styles.inlineNumericInput}
+                  />
+                )}
+
+                {chillarPreset !== null && !normalizedCustomerPhone && (
+                  <View style={styles.chillarHintRow}>
+                    <Ionicons name="information-circle-outline" size={14} color="#B45309" />
+                    <Text style={styles.chillarHintText}>{t.walletPhoneRequiredHint}</Text>
+                  </View>
+                )}
+
+                {walletCreditNow > 0 && (
+                  <View style={styles.chillarSummaryPill}>
+                    <Ionicons name="checkmark-circle-outline" size={14} color="#0F766E" />
+                    <Text style={styles.chillarSummaryText}>
+                      {t.walletCreditedLabel}: +{formatINR(walletCreditNow)} ·{' '}
+                      {t.walletUpdatedBalanceLabel}: {formatINR(projectedWalletBalanceAfter)}
+                    </Text>
+                  </View>
+                )}
+              </View>
             </View>
 
             {/* Recent Customer Bills with All / Udhaar / Pending Bags Filter Tabs */}
@@ -1747,13 +2019,14 @@ export function QuickBillModal({
                               {t.billCollectAmountLabel}
                             </Text>
                             <View style={styles.drawerInputRow}>
-                              <TextInput
+                              <VoiceTextInput
                                 value={collectDueAmountText}
-                                onChangeText={v =>
-                                  setCollectDueAmountText(sanitizeTypedPrice(v))
-                                }
-                                keyboardType="decimal-pad"
-                                style={[styles.compactBoxInput, { flex: 1 }]}
+                                onChangeText={setCollectDueAmountText}
+                                numericMode="decimal"
+                                language={language}
+                                compact
+                                onStatusChange={setRowVoiceStatus}
+                                containerStyle={{ flex: 1, minHeight: 38, backgroundColor: '#FFFFFF' }}
                               />
                               <TouchableOpacity
                                 onPress={() => void handleConfirmCollectDue(bill)}
@@ -1779,13 +2052,14 @@ export function QuickBillModal({
                               {t.billReturnQtyPrompt} (max {remainingBags})
                             </Text>
                             <View style={styles.drawerInputRow}>
-                              <TextInput
+                              <VoiceTextInput
                                 value={returnBagsQtyText}
-                                onChangeText={v =>
-                                  setReturnBagsQtyText(sanitizeTypedPrice(v).replace(/\./g, ''))
-                                }
-                                keyboardType="number-pad"
-                                style={[styles.compactBoxInput, { width: 76 }]}
+                                onChangeText={setReturnBagsQtyText}
+                                numericMode="integer"
+                                language={language}
+                                compact
+                                onStatusChange={setRowVoiceStatus}
+                                containerStyle={{ width: 148, minHeight: 38, backgroundColor: '#FFFFFF' }}
                               />
                               <TouchableOpacity
                                 onPress={() => void handleConfirmReturnBags(bill)}
@@ -1822,7 +2096,11 @@ export function QuickBillModal({
               { paddingBottom: Math.max(12, insets.bottom + 8) },
             ]}
           >
-            {(discountAmount > 0 || containerDepositTotal > 0 || balanceDueNow > 0) && (
+            {(discountAmount > 0 ||
+              containerDepositTotal > 0 ||
+              walletUsedNow > 0 ||
+              walletCreditNow > 0 ||
+              balanceDueNow > 0) && (
               <View style={styles.footerBreakdownRow}>
                 <Text style={styles.footerBreakdownText}>
                   {t.billProduceTotalLabel}: {formatINR(produceNetTotal)}
@@ -1830,6 +2108,16 @@ export function QuickBillModal({
                 {containerDepositTotal > 0 && (
                   <Text style={[styles.footerBreakdownText, { color: '#1D4ED8' }]}>
                     +{t.billDepositHeldLabel}: {formatINR(containerDepositTotal)}
+                  </Text>
+                )}
+                {walletUsedNow > 0 && (
+                  <Text style={[styles.footerBreakdownText, { color: '#0F766E' }]}>
+                    -{t.walletUsedLabel}: {formatINR(walletUsedNow)}
+                  </Text>
+                )}
+                {walletCreditNow > 0 && (
+                  <Text style={[styles.footerBreakdownText, { color: '#0F766E' }]}>
+                    +{t.walletChillarShort}: {formatINR(walletCreditNow)}
                   </Text>
                 )}
                 {balanceDueNow > 0 && (
@@ -1842,8 +2130,10 @@ export function QuickBillModal({
             <View style={styles.totalBarRow}>
               <Text style={styles.totalBarLabel}>
                 {paymentMode === 'partial'
-                  ? `${t.billCollectingNowLabel} / ${t.billTotalPayableNowLabel}`
-                  : t.billTotalPayableNowLabel}
+                  ? `${t.billCollectingNowLabel} / ${t.walletNetPayableLabel}`
+                  : walletUsedNow > 0
+                    ? t.walletNetPayableLabel
+                    : t.billTotalPayableNowLabel}
               </Text>
               <Text style={styles.totalBarValue}>
                 {paymentMode === 'partial'
@@ -1876,6 +2166,7 @@ export function QuickBillModal({
         farmProfile={farmProfile}
         workspaceName={workspaceName}
         initialCustomerPhone={activeBillCustomerPhone}
+        walletBalanceAfter={activeBillWalletAfter}
         t={t}
         language={language}
         busy={updatingBillStatus}
@@ -1935,6 +2226,19 @@ export function QuickBillModal({
         onClose={() => setShowKhataModal(false)}
         onUpdated={loadRecentBills}
         onError={onError}
+      />
+
+      <OwnerLockModal
+        visible={pendingProtectedModal !== null}
+        mode="unlock"
+        subtitle={
+          pendingProtectedModal === 'galla'
+            ? t.ownerLockUnlockGallaSubtitle
+            : t.ownerLockUnlockKhataSubtitle
+        }
+        t={t}
+        onSuccess={handleOwnerLockUnlocked}
+        onCancel={() => setPendingProtectedModal(null)}
       />
     </Modal>
   );
@@ -2159,6 +2463,7 @@ const styles = StyleSheet.create({
   },
   itemRowCard: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#F9FCF9',
@@ -2182,7 +2487,8 @@ const styles = StyleSheet.create({
     color: GREEN,
   },
   itemNameBox: {
-    flex: 1.45,
+    flex: 1.5,
+    minWidth: 180,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
@@ -2202,8 +2508,8 @@ const styles = StyleSheet.create({
   },
   itemPriceBox: {
     flex: 1,
-    minWidth: 100,
-    maxWidth: 132,
+    minWidth: 145,
+    maxWidth: 196,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
@@ -2910,5 +3216,144 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     color: MUTED,
+  },
+  belowCostWarnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    marginTop: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+  },
+  belowCostWarnText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#B45309',
+  },
+  walletFoundBanner: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    backgroundColor: '#F0FDFA',
+    borderWidth: 1,
+    borderColor: '#5EEAD4',
+    borderRadius: 12,
+    padding: 10,
+  },
+  walletFoundLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+    minWidth: 120,
+  },
+  walletFoundIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    backgroundColor: '#CCFBF1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  walletFoundLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#0F766E',
+  },
+  walletFoundAmt: {
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#115E59',
+  },
+  walletApplyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#0F766E',
+    backgroundColor: '#FFFFFF',
+  },
+  walletApplyBtnActive: {
+    backgroundColor: '#0F766E',
+  },
+  walletApplyBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F766E',
+  },
+  walletApplyBtnTextActive: {
+    color: '#FFFFFF',
+  },
+  chillarSection: {
+    marginTop: 12,
+    paddingTop: 11,
+    borderTopWidth: 1,
+    borderTopColor: '#EDF3EE',
+    gap: 8,
+  },
+  chillarChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#99F6E4',
+    backgroundColor: '#F0FDFA',
+  },
+  chillarChipActive: {
+    backgroundColor: '#0F766E',
+    borderColor: '#0F766E',
+  },
+  chillarChipText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F766E',
+  },
+  chillarChipTextActive: {
+    color: '#FFFFFF',
+  },
+  chillarHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
+  chillarHintText: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  chillarSummaryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDFA',
+    borderWidth: 1,
+    borderColor: '#5EEAD4',
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  chillarSummaryText: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#0F766E',
   },
 });

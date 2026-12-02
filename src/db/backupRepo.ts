@@ -17,7 +17,52 @@ import {
   normalizePaymentMethod,
   normalizePricingTier,
 } from './customerBillsRepo';
+import {
+  listCustomerWallets,
+  listWalletTransactions,
+  normalizeWalletPhone,
+  type CustomerWallet,
+  type WalletTransaction,
+} from './customerWalletsRepo';
+import {
+  computeSafeHarvestDate,
+  listAllWorkspaceAttendance,
+  listAllWorkspaceBatchEntries,
+  listCropBatches,
+  listFarmWorkers,
+  listSprayLogs,
+  type CropBatch,
+  type CropBatchEntry,
+  type FarmWorker,
+  type SprayLog,
+  type WorkerAttendance,
+} from './farmOpsRepo';
+import {
+  computeExpectedCalvingDate,
+  listColdStorageLots,
+  listLivestockAnimals,
+  normalizeLivestockSpecies,
+  type ColdStorageLot,
+  type LivestockAnimal,
+} from './farmUtilityRepo';
+import {
+  calculateMandiPattiTotals,
+  listHarvestPrebooks,
+  listMandiPattis,
+  normalizeHarvestGrade,
+  normalizeMandiUnit,
+  type HarvestPrebook,
+  type MandiPatti,
+} from './mandiPrebookRepo';
 import { listMarketRecords } from './marketRecordsRepo';
+import {
+  generatePassportCode,
+  listSafeHarvestPassports,
+  normalizePassportGrade,
+  normalizePassportPhiStatus,
+  normalizePassportUnit,
+  type SafeHarvestPassport,
+} from './passportRepo';
 import { getProfile } from './profileRepo';
 import { listRateBookItems, normalizeRateBookUnit, type RateBookItem } from './rateBookRepo';
 import { listVaultDocuments } from './vaultRepo';
@@ -41,6 +86,18 @@ export type BackupData = {
   vaultDocuments: VaultDocument[];
   customerBills: CustomerBill[];
   rateBookItems: RateBookItem[];
+  customerWallets?: CustomerWallet[];
+  walletTransactions?: WalletTransaction[];
+  cropBatches?: CropBatch[];
+  cropBatchEntries?: CropBatchEntry[];
+  farmWorkers?: FarmWorker[];
+  workerAttendance?: WorkerAttendance[];
+  sprayLogs?: SprayLog[];
+  mandiPattis?: MandiPatti[];
+  harvestPrebooks?: HarvestPrebook[];
+  livestockAnimals?: LivestockAnimal[];
+  coldStorageLots?: ColdStorageLot[];
+  safeHarvestPassports?: SafeHarvestPassport[];
 };
 
 export type BackupCounts = {
@@ -55,6 +112,16 @@ export type BackupCounts = {
   vaultDocuments: number;
   customerBills: number;
   rateBookItems: number;
+  customerWallets: number;
+  walletTransactions: number;
+  cropBatches: number;
+  farmWorkers: number;
+  sprayLogs: number;
+  mandiPattis: number;
+  harvestPrebooks: number;
+  livestockAnimals: number;
+  coldStorageLots: number;
+  safeHarvestPassports: number;
 };
 
 export function countBackup(data: BackupData): BackupCounts {
@@ -70,6 +137,16 @@ export function countBackup(data: BackupData): BackupCounts {
     vaultDocuments: (data.vaultDocuments ?? []).length,
     customerBills: (data.customerBills ?? []).length,
     rateBookItems: (data.rateBookItems ?? []).length,
+    customerWallets: (data.customerWallets ?? []).length,
+    walletTransactions: (data.walletTransactions ?? []).length,
+    cropBatches: (data.cropBatches ?? []).length,
+    farmWorkers: (data.farmWorkers ?? []).length,
+    sprayLogs: (data.sprayLogs ?? []).length,
+    mandiPattis: (data.mandiPattis ?? []).length,
+    harvestPrebooks: (data.harvestPrebooks ?? []).length,
+    livestockAnimals: (data.livestockAnimals ?? []).length,
+    coldStorageLots: (data.coldStorageLots ?? []).length,
+    safeHarvestPassports: (data.safeHarvestPassports ?? []).length,
   };
 }
 
@@ -88,6 +165,18 @@ export async function buildBackup(db: SQLite.SQLiteDatabase, ownerId: string | n
     vaultDocuments,
     customerBills,
     rateBookItems,
+    customerWallets,
+    walletTransactions,
+    cropBatches,
+    cropBatchEntries,
+    farmWorkers,
+    workerAttendance,
+    sprayLogs,
+    mandiPattis,
+    harvestPrebooks,
+    livestockAnimals,
+    coldStorageLots,
+    safeHarvestPassports,
   ] = await Promise.all([
     getProfile(db, ownerId, workspaceId),
     db.getAllAsync<Plot>('SELECT * FROM plots WHERE deletedAt IS NULL AND (userId IS ?) AND workspaceId = ?', ownerId, workspaceId),
@@ -100,6 +189,18 @@ export async function buildBackup(db: SQLite.SQLiteDatabase, ownerId: string | n
     listVaultDocuments(db, workspaceId),
     listCustomerBills(db, workspaceId),
     listRateBookItems(db, workspaceId),
+    listCustomerWallets(db, workspaceId),
+    listWalletTransactions(db, workspaceId),
+    listCropBatches(db, workspaceId),
+    listAllWorkspaceBatchEntries(db, workspaceId),
+    listFarmWorkers(db, workspaceId),
+    listAllWorkspaceAttendance(db, workspaceId),
+    listSprayLogs(db, workspaceId),
+    listMandiPattis(db, workspaceId),
+    listHarvestPrebooks(db, workspaceId),
+    listLivestockAnimals(db, workspaceId),
+    listColdStorageLots(db, workspaceId),
+    listSafeHarvestPassports(db, workspaceId),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -116,6 +217,18 @@ export async function buildBackup(db: SQLite.SQLiteDatabase, ownerId: string | n
     vaultDocuments,
     customerBills,
     rateBookItems,
+    customerWallets,
+    walletTransactions,
+    cropBatches,
+    cropBatchEntries,
+    farmWorkers,
+    workerAttendance,
+    sprayLogs,
+    mandiPattis,
+    harvestPrebooks,
+    livestockAnimals,
+    coldStorageLots,
+    safeHarvestPassports,
   };
 }
 
@@ -141,7 +254,19 @@ export function parseBackup(text: string): BackupData {
     (obj.cropSchedules !== undefined && !Array.isArray(obj.cropSchedules)) ||
     (obj.vaultDocuments !== undefined && !Array.isArray(obj.vaultDocuments)) ||
     (obj.customerBills !== undefined && !Array.isArray(obj.customerBills)) ||
-    (obj.rateBookItems !== undefined && !Array.isArray(obj.rateBookItems))
+    (obj.rateBookItems !== undefined && !Array.isArray(obj.rateBookItems)) ||
+    (obj.customerWallets !== undefined && !Array.isArray(obj.customerWallets)) ||
+    (obj.walletTransactions !== undefined && !Array.isArray(obj.walletTransactions)) ||
+    (obj.cropBatches !== undefined && !Array.isArray(obj.cropBatches)) ||
+    (obj.cropBatchEntries !== undefined && !Array.isArray(obj.cropBatchEntries)) ||
+    (obj.farmWorkers !== undefined && !Array.isArray(obj.farmWorkers)) ||
+    (obj.workerAttendance !== undefined && !Array.isArray(obj.workerAttendance)) ||
+    (obj.sprayLogs !== undefined && !Array.isArray(obj.sprayLogs)) ||
+    (obj.mandiPattis !== undefined && !Array.isArray(obj.mandiPattis)) ||
+    (obj.harvestPrebooks !== undefined && !Array.isArray(obj.harvestPrebooks)) ||
+    (obj.livestockAnimals !== undefined && !Array.isArray(obj.livestockAnimals)) ||
+    (obj.coldStorageLots !== undefined && !Array.isArray(obj.coldStorageLots)) ||
+    (obj.safeHarvestPassports !== undefined && !Array.isArray(obj.safeHarvestPassports))
   ) {
     throw new Error('invalid-shape');
   }
@@ -152,6 +277,20 @@ export function parseBackup(text: string): BackupData {
     vaultDocuments: Array.isArray(obj.vaultDocuments) ? (obj.vaultDocuments as VaultDocument[]) : [],
     customerBills: Array.isArray(obj.customerBills) ? (obj.customerBills as CustomerBill[]) : [],
     rateBookItems: Array.isArray(obj.rateBookItems) ? (obj.rateBookItems as RateBookItem[]) : [],
+    customerWallets: Array.isArray(obj.customerWallets) ? (obj.customerWallets as CustomerWallet[]) : [],
+    walletTransactions: Array.isArray(obj.walletTransactions) ? (obj.walletTransactions as WalletTransaction[]) : [],
+    cropBatches: Array.isArray(obj.cropBatches) ? (obj.cropBatches as CropBatch[]) : [],
+    cropBatchEntries: Array.isArray(obj.cropBatchEntries) ? (obj.cropBatchEntries as CropBatchEntry[]) : [],
+    farmWorkers: Array.isArray(obj.farmWorkers) ? (obj.farmWorkers as FarmWorker[]) : [],
+    workerAttendance: Array.isArray(obj.workerAttendance) ? (obj.workerAttendance as WorkerAttendance[]) : [],
+    sprayLogs: Array.isArray(obj.sprayLogs) ? (obj.sprayLogs as SprayLog[]) : [],
+    mandiPattis: Array.isArray(obj.mandiPattis) ? (obj.mandiPattis as MandiPatti[]) : [],
+    harvestPrebooks: Array.isArray(obj.harvestPrebooks) ? (obj.harvestPrebooks as HarvestPrebook[]) : [],
+    livestockAnimals: Array.isArray(obj.livestockAnimals) ? (obj.livestockAnimals as LivestockAnimal[]) : [],
+    coldStorageLots: Array.isArray(obj.coldStorageLots) ? (obj.coldStorageLots as ColdStorageLot[]) : [],
+    safeHarvestPassports: Array.isArray(obj.safeHarvestPassports)
+      ? (obj.safeHarvestPassports as SafeHarvestPassport[])
+      : [],
   };
 }
 
@@ -170,6 +309,24 @@ export async function restoreBackup(db: SQLite.SQLiteDatabase, data: BackupData,
     await db.runAsync('DELETE FROM market_records WHERE (userId IS ?) AND workspaceId = ?', ownerId, workspaceId);
     await db.runAsync('DELETE FROM customer_bills WHERE workspaceId = ?', workspaceId);
     await db.runAsync('DELETE FROM rate_book_items WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM customer_wallets WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM wallet_transactions WHERE workspaceId = ?', workspaceId);
+    await db.runAsync(
+      'DELETE FROM crop_batch_entries WHERE batchId IN (SELECT id FROM crop_batches WHERE workspaceId = ?)',
+      workspaceId
+    );
+    await db.runAsync('DELETE FROM crop_batches WHERE workspaceId = ?', workspaceId);
+    await db.runAsync(
+      'DELETE FROM worker_attendance WHERE workerId IN (SELECT id FROM farm_workers WHERE workspaceId = ?)',
+      workspaceId
+    );
+    await db.runAsync('DELETE FROM farm_workers WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM spray_logs WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM mandi_pattis WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM harvest_prebooks WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM livestock_animals WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM cold_storage_lots WHERE workspaceId = ?', workspaceId);
+    await db.runAsync('DELETE FROM safe_harvest_passports WHERE workspaceId = ?', workspaceId);
     await db.runAsync('DELETE FROM crop_schedules WHERE workspaceId = ?', workspaceId);
     await db.runAsync('DELETE FROM vault_documents WHERE workspaceId = ?', workspaceId);
     await db.runAsync('DELETE FROM harvests WHERE (userId IS ?) AND workspaceId = ?', ownerId, workspaceId);
@@ -408,6 +565,8 @@ export async function restoreBackup(db: SQLite.SQLiteDatabase, data: BackupData,
       const paymentMethod = normalizePaymentMethod(bill.paymentMethod);
       const pricingTier = normalizePricingTier(bill.pricingTier);
       const customerPhone = bill.customerPhone?.trim() || null;
+      const walletUsed = Math.max(0, Number(bill.walletUsed) || 0);
+      const walletCredited = Math.max(0, Number(bill.walletCredited) || 0);
 
       await db.runAsync(
         `INSERT INTO customer_bills (
@@ -416,8 +575,8 @@ export async function restoreBackup(db: SQLite.SQLiteDatabase, data: BackupData,
            paymentMode, paidAmount, balanceDue,
            containerType, containerQty, containerDepositPerUnit, containerDepositTotal,
            containerReturnBy, containerReturnedQty, containerRefundedAmount,
-           paymentMethod, pricingTier, customerPhone
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           paymentMethod, pricingTier, customerPhone, walletUsed, walletCredited
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         workspaceId,
         bill.billCode || `BILL-${Date.now()}`,
         bill.customerName ?? null,
@@ -441,7 +600,9 @@ export async function restoreBackup(db: SQLite.SQLiteDatabase, data: BackupData,
         containerRefundedAmount,
         paymentMethod,
         pricingTier,
-        customerPhone
+        customerPhone,
+        walletUsed,
+        walletCredited
       );
     }
 
@@ -450,18 +611,350 @@ export async function restoreBackup(db: SQLite.SQLiteDatabase, data: BackupData,
       if (!name) continue;
       const retail = Number(item.retailPrice);
       const wholesale = Number(item.wholesalePrice);
+      const cost = item.costPrice != null ? Number(item.costPrice) : NaN;
       await db.runAsync(
         `INSERT OR REPLACE INTO rate_book_items (
-           id, workspaceId, name, unit, retailPrice, wholesalePrice, createdAt, updatedAt
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+           id, workspaceId, name, unit, retailPrice, wholesalePrice, costPrice, createdAt, updatedAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         item.id || uuidv4(),
         workspaceId,
         name,
         normalizeRateBookUnit(item.unit),
         Number.isFinite(retail) && retail > 0 ? retail : 0,
         Number.isFinite(wholesale) && wholesale > 0 ? wholesale : 0,
+        Number.isFinite(cost) && cost > 0 ? cost : null,
         item.createdAt || now,
         item.updatedAt || item.createdAt || now
+      );
+    }
+
+    for (const wallet of data.customerWallets ?? []) {
+      const phone = normalizeWalletPhone(wallet?.phone);
+      if (!phone) continue;
+      const bal = Number(wallet.balance);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO customer_wallets (
+           phone, workspaceId, customerName, balance, updatedAt
+         ) VALUES (?, ?, ?, ?, ?)`,
+        phone,
+        workspaceId,
+        wallet.customerName?.trim() || null,
+        Number.isFinite(bal) && bal > 0 ? Math.round(bal * 100) / 100 : 0,
+        wallet.updatedAt || now
+      );
+    }
+
+    for (const txn of data.walletTransactions ?? []) {
+      const phone = normalizeWalletPhone(txn?.phone);
+      if (!phone) continue;
+      const amt = Number(txn.amount);
+      if (!Number.isFinite(amt) || amt <= 0) continue;
+      await db.runAsync(
+        `INSERT OR REPLACE INTO wallet_transactions (
+           id, workspaceId, phone, type, amount, billId, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        txn.id || uuidv4(),
+        workspaceId,
+        phone,
+        txn.type === 'redeem' ? 'redeem' : 'credit',
+        Math.round(amt * 100) / 100,
+        txn.billId != null ? Number(txn.billId) : null,
+        txn.note?.trim() || null,
+        txn.createdAt || now
+      );
+    }
+
+    const batchIds = new Set<string>();
+    for (const batch of data.cropBatches ?? []) {
+      const cropName = String(batch?.cropName ?? '').trim();
+      if (!cropName) continue;
+      const id = batch.id || uuidv4();
+      batchIds.add(id);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO crop_batches (
+           id, workspaceId, cropName, season, areaValue, areaUnit, expectedYieldKg, status, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id,
+        workspaceId,
+        cropName,
+        batch.season?.trim() || '',
+        Math.max(0, Number(batch.areaValue) || 0),
+        batch.areaUnit === 'gunta' ? 'gunta' : 'acre',
+        Math.max(0, Number(batch.expectedYieldKg) || 0),
+        batch.status === 'harvested' ? 'harvested' : 'active',
+        batch.createdAt || now
+      );
+    }
+
+    for (const entry of data.cropBatchEntries ?? []) {
+      if (!entry?.batchId || !batchIds.has(entry.batchId)) continue;
+      await db.runAsync(
+        `INSERT OR REPLACE INTO crop_batch_entries (
+           id, batchId, type, category, amount, quantityKg, date, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        entry.id || uuidv4(),
+        entry.batchId,
+        entry.type === 'harvest_sale' ? 'harvest_sale' : 'expense',
+        entry.category?.trim() || '',
+        Math.max(0, Number(entry.amount) || 0),
+        entry.quantityKg != null && Number.isFinite(Number(entry.quantityKg)) && Number(entry.quantityKg) > 0
+          ? Number(entry.quantityKg)
+          : null,
+        entry.date || now.slice(0, 10),
+        entry.note?.trim() || null,
+        entry.createdAt || now
+      );
+    }
+
+    const workerIds = new Set<string>();
+    for (const worker of data.farmWorkers ?? []) {
+      const name = String(worker?.name ?? '').trim();
+      if (!name) continue;
+      const id = worker.id || uuidv4();
+      workerIds.add(id);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO farm_workers (
+           id, workspaceId, name, phone, dailyWage, active, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        id,
+        workspaceId,
+        name,
+        worker.phone?.trim() || null,
+        Math.max(0, Number(worker.dailyWage) || 0),
+        worker.active === false ? 0 : 1,
+        worker.createdAt || now
+      );
+    }
+
+    for (const att of data.workerAttendance ?? []) {
+      if (!att?.workerId || !workerIds.has(att.workerId)) continue;
+      const status = att.status === 'half' || att.status === 'absent' ? att.status : 'full';
+      await db.runAsync(
+        `INSERT OR REPLACE INTO worker_attendance (
+           id, workerId, date, status, advancePaid, settled, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        att.id || uuidv4(),
+        att.workerId,
+        att.date || now.slice(0, 10),
+        status,
+        Math.max(0, Number(att.advancePaid) || 0),
+        att.settled ? 1 : 0,
+        att.note?.trim() || null,
+        att.createdAt || now
+      );
+    }
+
+    for (const log of data.sprayLogs ?? []) {
+      const cropName = String(log?.cropName ?? '').trim();
+      const chemicalName = String(log?.chemicalName ?? '').trim();
+      if (!cropName || !chemicalName) continue;
+      const sprayDate = log.sprayDate?.trim() || now.slice(0, 10);
+      const phiDays = Math.max(0, Math.round(Number(log.phiDays) || 0));
+      await db.runAsync(
+        `INSERT OR REPLACE INTO spray_logs (
+           id, workspaceId, cropName, plotName, chemicalName, sprayDate, phiDays,
+           safeHarvestDate, reminderScheduled, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        log.id || uuidv4(),
+        workspaceId,
+        cropName,
+        log.plotName?.trim() || null,
+        chemicalName,
+        sprayDate,
+        phiDays,
+        log.safeHarvestDate?.trim() || computeSafeHarvestDate(sprayDate, phiDays),
+        log.reminderScheduled ? 1 : 0,
+        log.note?.trim() || null,
+        log.createdAt || now
+      );
+    }
+
+    for (const patti of data.mandiPattis ?? []) {
+      const agentName = String(patti?.agentName ?? '').trim();
+      const cropName = String(patti?.cropName ?? '').trim();
+      if (!agentName || !cropName) continue;
+      const quantity = Math.max(0, Number(patti.quantity) || 0);
+      const ratePerUnit = Math.max(0, Number(patti.ratePerUnit) || 0);
+      const commissionPct = Math.max(0, Number(patti.commissionPct) || 0);
+      const hamali = Math.max(0, Number(patti.hamali) || 0);
+      const weighing = Math.max(0, Number(patti.weighing) || 0);
+      const transport = Math.max(0, Number(patti.transport) || 0);
+      const otherDeductions = Math.max(0, Number(patti.otherDeductions) || 0);
+      const amountReceived = Math.max(0, Number(patti.amountReceived) || 0);
+      const calc = calculateMandiPattiTotals({
+        quantity,
+        ratePerUnit,
+        commissionPct,
+        hamali,
+        weighing,
+        transport,
+        otherDeductions,
+        amountReceived,
+      });
+      await db.runAsync(
+        `INSERT OR REPLACE INTO mandi_pattis (
+           id, workspaceId, agentName, agentPhone, mandiName, cropName, date,
+           quantity, unit, ratePerUnit, grossAmount, commissionPct, commissionAmount,
+           hamali, weighing, transport, otherDeductions, netReceivable, amountReceived,
+           status, pattiImageUri, driveFileId, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        patti.id || uuidv4(),
+        workspaceId,
+        agentName,
+        patti.agentPhone?.trim() || null,
+        patti.mandiName?.trim() || null,
+        cropName,
+        patti.date?.trim() || now.slice(0, 10),
+        quantity,
+        normalizeMandiUnit(patti.unit),
+        ratePerUnit,
+        Number.isFinite(Number(patti.grossAmount)) ? Math.max(0, Number(patti.grossAmount)) : calc.grossAmount,
+        commissionPct,
+        Number.isFinite(Number(patti.commissionAmount)) ? Math.max(0, Number(patti.commissionAmount)) : calc.commissionAmount,
+        hamali,
+        weighing,
+        transport,
+        otherDeductions,
+        Number.isFinite(Number(patti.netReceivable)) ? Math.max(0, Number(patti.netReceivable)) : calc.netReceivable,
+        amountReceived,
+        patti.status === 'settled' || patti.status === 'partial' || patti.status === 'pending'
+          ? patti.status
+          : calc.status,
+        patti.pattiImageUri?.trim() || null,
+        patti.driveFileId?.trim() || null,
+        patti.note?.trim() || null,
+        patti.createdAt || now
+      );
+    }
+
+    for (const prebook of data.harvestPrebooks ?? []) {
+      const cropName = String(prebook?.cropName ?? '').trim();
+      if (!cropName) continue;
+      await db.runAsync(
+        `INSERT OR REPLACE INTO harvest_prebooks (
+           id, workspaceId, cropName, grade, quantity, unit, farmGateRate,
+           harvestDate, pickupWindow, farmLocation, contactPhone, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        prebook.id || uuidv4(),
+        workspaceId,
+        cropName,
+        normalizeHarvestGrade(prebook.grade),
+        Math.max(0, Number(prebook.quantity) || 0),
+        normalizeMandiUnit(prebook.unit),
+        Math.max(0, Number(prebook.farmGateRate) || 0),
+        prebook.harvestDate?.trim() || now.slice(0, 10),
+        prebook.pickupWindow?.trim() || '6:00 AM - 9:00 AM',
+        prebook.farmLocation?.trim() || null,
+        prebook.contactPhone?.trim() || null,
+        prebook.note?.trim() || null,
+        prebook.createdAt || now
+      );
+    }
+
+    for (const animal of data.livestockAnimals ?? []) {
+      const nameOrTag = String(animal?.nameOrTag ?? '').trim();
+      if (!nameOrTag) continue;
+      const species = normalizeLivestockSpecies(animal.species);
+      const aiDate = animal.aiDate?.trim() || null;
+      const expectedCalvingDate =
+        animal.expectedCalvingDate?.trim() ||
+        (aiDate ? computeExpectedCalvingDate(aiDate, species) : null);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO livestock_animals (
+           id, workspaceId, nameOrTag, species, breed, aiDate, expectedCalvingDate,
+           lastVaccinationName, lastVaccinationDate, nextVaccinationDate, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        animal.id || uuidv4(),
+        workspaceId,
+        nameOrTag,
+        species,
+        animal.breed?.trim() || null,
+        aiDate,
+        expectedCalvingDate,
+        animal.lastVaccinationName?.trim() || null,
+        animal.lastVaccinationDate?.trim() || null,
+        animal.nextVaccinationDate?.trim() || null,
+        animal.note?.trim() || null,
+        animal.createdAt || now
+      );
+    }
+
+    for (const lot of data.coldStorageLots ?? []) {
+      const godownName = String(lot?.godownName ?? '').trim();
+      const cropName = String(lot?.cropName ?? '').trim();
+      if (!godownName || !cropName) continue;
+      const totalBags = Math.max(0, Math.round(Number(lot.totalBags) || 0));
+      const remainingBags = Math.max(
+        0,
+        Math.min(totalBags, Math.round(Number(lot.remainingBags ?? totalBags) || 0))
+      );
+      const status =
+        lot.status === 'cleared' || lot.status === 'partial' || lot.status === 'stored'
+          ? lot.status
+          : remainingBags <= 0
+            ? 'cleared'
+            : remainingBags < totalBags
+              ? 'partial'
+              : 'stored';
+      await db.runAsync(
+        `INSERT OR REPLACE INTO cold_storage_lots (
+           id, workspaceId, godownName, cropName, lotNumber, totalBags, remainingBags,
+           bagWeightKg, entryDate, monthlyRentPerBag, purchaseOrCostPerKg, status, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        lot.id || uuidv4(),
+        workspaceId,
+        godownName,
+        cropName,
+        lot.lotNumber?.trim() || null,
+        totalBags,
+        remainingBags,
+        lot.bagWeightKg != null && Number.isFinite(Number(lot.bagWeightKg)) && Number(lot.bagWeightKg) > 0
+          ? Number(lot.bagWeightKg)
+          : null,
+        lot.entryDate?.trim() || now.slice(0, 10),
+        Math.max(0, Number(lot.monthlyRentPerBag) || 0),
+        lot.purchaseOrCostPerKg != null &&
+          Number.isFinite(Number(lot.purchaseOrCostPerKg)) &&
+          Number(lot.purchaseOrCostPerKg) > 0
+          ? Number(lot.purchaseOrCostPerKg)
+          : null,
+        status,
+        lot.note?.trim() || null,
+        lot.createdAt || now
+      );
+    }
+
+    for (const passport of data.safeHarvestPassports ?? []) {
+      const cropName = String(passport?.cropName ?? '').trim();
+      const farmerName = String(passport?.farmerName ?? '').trim();
+      const villageLocation = String(passport?.villageLocation ?? '').trim();
+      if (!cropName || !farmerName || !villageLocation) continue;
+      const harvestDate = passport.harvestDate?.trim() || now.slice(0, 10);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO safe_harvest_passports (
+           id, workspaceId, passportCode, cropName, grade, quantity, unit,
+           harvestDate, farmerName, villageLocation, contactPhone,
+           lastSprayChemical, lastSprayDate, phiDays, phiStatus, note, createdAt
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        passport.id || uuidv4(),
+        workspaceId,
+        passport.passportCode?.trim() || generatePassportCode(harvestDate),
+        cropName,
+        normalizePassportGrade(passport.grade),
+        Math.max(0, Number(passport.quantity) || 0),
+        normalizePassportUnit(passport.unit),
+        harvestDate,
+        farmerName,
+        villageLocation,
+        passport.contactPhone?.trim() || null,
+        passport.lastSprayChemical?.trim() || null,
+        passport.lastSprayDate?.trim() || null,
+        passport.phiDays != null && Number.isFinite(Number(passport.phiDays))
+          ? Math.max(0, Math.round(Number(passport.phiDays)))
+          : null,
+        normalizePassportPhiStatus(passport.phiStatus),
+        passport.note?.trim() || null,
+        passport.createdAt || now
       );
     }
   });

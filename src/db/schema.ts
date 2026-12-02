@@ -5,6 +5,11 @@ export * from './cropSchedulesRepo';
 export * from './vaultRepo';
 export * from './marketRecordsRepo';
 export * from './customerBillsRepo';
+export * from './customerWalletsRepo';
+export * from './farmOpsRepo';
+export * from './farmUtilityRepo';
+export * from './mandiPrebookRepo';
+export * from './passportRepo';
 export * from './rateBookRepo';
 
 // Sync bookkeeping columns shared by every syncable table:
@@ -101,7 +106,7 @@ export type Harvest = {
   updatedAt: string;
 } & SyncColumns;
 
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 19;
 
 // Every syncable table except farm_profile (singleton, no uuid/tombstone needed).
 const SYNCABLE_TABLES = ['plots', 'crops', 'diary_entries', 'finance_entries', 'harvests'] as const;
@@ -543,10 +548,36 @@ async function createFreshV8Schema(database: SQLite.SQLiteDatabase): Promise<voi
       containerRefundedAmount REAL DEFAULT 0,
       paymentMethod TEXT DEFAULT 'cash',
       pricingTier TEXT DEFAULT 'retail',
-      customerPhone TEXT
+      customerPhone TEXT,
+      walletUsed REAL DEFAULT 0,
+      walletCredited REAL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS idx_customer_bills_workspace_created
       ON customer_bills(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS customer_wallets (
+      phone TEXT NOT NULL,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      customerName TEXT,
+      balance REAL NOT NULL DEFAULT 0,
+      updatedAt TEXT NOT NULL,
+      PRIMARY KEY (workspaceId, phone)
+    );
+    CREATE INDEX IF NOT EXISTS idx_customer_wallets_workspace
+      ON customer_wallets(workspaceId, updatedAt DESC);
+
+    CREATE TABLE IF NOT EXISTS wallet_transactions (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      phone TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('credit', 'redeem')),
+      amount REAL NOT NULL DEFAULT 0,
+      billId INTEGER,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_wallet_transactions_workspace_phone
+      ON wallet_transactions(workspaceId, phone, createdAt DESC);
 
     CREATE TABLE IF NOT EXISTS rate_book_items (
       id TEXT PRIMARY KEY,
@@ -555,10 +586,175 @@ async function createFreshV8Schema(database: SQLite.SQLiteDatabase): Promise<voi
       unit TEXT DEFAULT 'kg',
       retailPrice REAL DEFAULT 0,
       wholesalePrice REAL DEFAULT 0,
+      costPrice REAL,
       createdAt TEXT,
       updatedAt TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_rate_book_items_workspace ON rate_book_items(workspaceId);
+
+    CREATE TABLE IF NOT EXISTS crop_batches (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      season TEXT NOT NULL DEFAULT '',
+      areaValue REAL NOT NULL DEFAULT 0,
+      areaUnit TEXT NOT NULL DEFAULT 'acre' CHECK (areaUnit IN ('acre', 'gunta')),
+      expectedYieldKg REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'harvested')),
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_crop_batches_workspace ON crop_batches(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS crop_batch_entries (
+      id TEXT PRIMARY KEY,
+      batchId TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('expense', 'harvest_sale')),
+      category TEXT NOT NULL DEFAULT '',
+      amount REAL NOT NULL DEFAULT 0,
+      quantityKg REAL,
+      date TEXT NOT NULL,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_crop_batch_entries_batch ON crop_batch_entries(batchId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS farm_workers (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      name TEXT NOT NULL,
+      phone TEXT,
+      dailyWage REAL NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_farm_workers_workspace ON farm_workers(workspaceId, name COLLATE NOCASE ASC);
+
+    CREATE TABLE IF NOT EXISTS worker_attendance (
+      id TEXT PRIMARY KEY,
+      workerId TEXT NOT NULL,
+      date TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('full', 'half', 'absent')),
+      advancePaid REAL NOT NULL DEFAULT 0,
+      settled INTEGER NOT NULL DEFAULT 0,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_worker_attendance_worker_date ON worker_attendance(workerId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS spray_logs (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      plotName TEXT,
+      chemicalName TEXT NOT NULL,
+      sprayDate TEXT NOT NULL,
+      phiDays INTEGER NOT NULL DEFAULT 0,
+      safeHarvestDate TEXT NOT NULL,
+      reminderScheduled INTEGER NOT NULL DEFAULT 0,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_spray_logs_workspace ON spray_logs(workspaceId, safeHarvestDate DESC);
+
+    CREATE TABLE IF NOT EXISTS mandi_pattis (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      agentName TEXT NOT NULL,
+      agentPhone TEXT,
+      mandiName TEXT,
+      cropName TEXT NOT NULL,
+      date TEXT NOT NULL,
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'kg' CHECK (unit IN ('kg', 'crates', 'bags')),
+      ratePerUnit REAL NOT NULL DEFAULT 0,
+      grossAmount REAL NOT NULL DEFAULT 0,
+      commissionPct REAL NOT NULL DEFAULT 0,
+      commissionAmount REAL NOT NULL DEFAULT 0,
+      hamali REAL NOT NULL DEFAULT 0,
+      weighing REAL NOT NULL DEFAULT 0,
+      transport REAL NOT NULL DEFAULT 0,
+      otherDeductions REAL NOT NULL DEFAULT 0,
+      netReceivable REAL NOT NULL DEFAULT 0,
+      amountReceived REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'settled')),
+      pattiImageUri TEXT,
+      driveFileId TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_mandi_pattis_workspace ON mandi_pattis(workspaceId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS harvest_prebooks (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      grade TEXT NOT NULL DEFAULT 'A' CHECK (grade IN ('A', 'B', 'Mix')),
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'crates' CHECK (unit IN ('kg', 'crates', 'bags')),
+      farmGateRate REAL NOT NULL DEFAULT 0,
+      harvestDate TEXT NOT NULL,
+      pickupWindow TEXT NOT NULL DEFAULT '6:00 AM - 9:00 AM',
+      farmLocation TEXT,
+      contactPhone TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_harvest_prebooks_workspace ON harvest_prebooks(workspaceId, harvestDate DESC);
+
+    CREATE TABLE IF NOT EXISTS livestock_animals (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      nameOrTag TEXT NOT NULL,
+      species TEXT NOT NULL DEFAULT 'cow' CHECK (species IN ('cow', 'buffalo', 'goat', 'sheep', 'other')),
+      breed TEXT,
+      aiDate TEXT,
+      expectedCalvingDate TEXT,
+      lastVaccinationName TEXT,
+      lastVaccinationDate TEXT,
+      nextVaccinationDate TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_livestock_animals_workspace ON livestock_animals(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS cold_storage_lots (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      godownName TEXT NOT NULL,
+      cropName TEXT NOT NULL,
+      lotNumber TEXT,
+      totalBags INTEGER NOT NULL DEFAULT 0,
+      remainingBags INTEGER NOT NULL DEFAULT 0,
+      bagWeightKg REAL,
+      entryDate TEXT NOT NULL,
+      monthlyRentPerBag REAL NOT NULL DEFAULT 0,
+      purchaseOrCostPerKg REAL,
+      status TEXT NOT NULL DEFAULT 'stored' CHECK (status IN ('stored', 'partial', 'cleared')),
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_cold_storage_lots_workspace ON cold_storage_lots(workspaceId, entryDate DESC);
+
+    CREATE TABLE IF NOT EXISTS safe_harvest_passports (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      passportCode TEXT NOT NULL,
+      cropName TEXT NOT NULL,
+      grade TEXT NOT NULL DEFAULT 'A' CHECK (grade IN ('A', 'B', 'Natural')),
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'kg' CHECK (unit IN ('kg', 'crates', 'bags')),
+      harvestDate TEXT NOT NULL,
+      farmerName TEXT NOT NULL,
+      villageLocation TEXT NOT NULL,
+      contactPhone TEXT,
+      lastSprayChemical TEXT,
+      lastSprayDate TEXT,
+      phiDays INTEGER,
+      phiStatus TEXT NOT NULL DEFAULT 'no_spray' CHECK (phiStatus IN ('passed', 'no_spray', 'active_wait')),
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_safe_harvest_passports_workspace ON safe_harvest_passports(workspaceId, createdAt DESC);
   `);
 
   const now = new Date().toISOString();
@@ -813,6 +1009,7 @@ async function migrateToV12(database: SQLite.SQLiteDatabase): Promise<void> {
       unit TEXT DEFAULT 'kg',
       retailPrice REAL DEFAULT 0,
       wholesalePrice REAL DEFAULT 0,
+      costPrice REAL,
       createdAt TEXT,
       updatedAt TEXT
     );
@@ -827,6 +1024,240 @@ async function migrateToV12(database: SQLite.SQLiteDatabase): Promise<void> {
 async function migrateToV13(database: SQLite.SQLiteDatabase): Promise<void> {
   await ensureCustomerBillsTable(database);
   await addColumnIfMissing(database, 'customer_bills', 'customerPhone', 'customerPhone TEXT');
+}
+
+// V14: Optional Owner-only Buy / Cost Price on rate_book_items for real-time profit & margin tracking.
+async function migrateToV14(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS rate_book_items (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL,
+      name TEXT NOT NULL,
+      unit TEXT DEFAULT 'kg',
+      retailPrice REAL DEFAULT 0,
+      wholesalePrice REAL DEFAULT 0,
+      costPrice REAL,
+      createdAt TEXT,
+      updatedAt TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_rate_book_items_workspace ON rate_book_items(workspaceId);
+  `);
+  await addColumnIfMissing(database, 'rate_book_items', 'costPrice', 'costPrice REAL');
+}
+
+// V15: Loose-Change ("Chillar") & Repeat-Customer Wallet tables + bill wallet columns.
+async function migrateToV15(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS customer_wallets (
+      phone TEXT NOT NULL,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      customerName TEXT,
+      balance REAL NOT NULL DEFAULT 0,
+      updatedAt TEXT NOT NULL,
+      PRIMARY KEY (workspaceId, phone)
+    );
+    CREATE INDEX IF NOT EXISTS idx_customer_wallets_workspace
+      ON customer_wallets(workspaceId, updatedAt DESC);
+
+    CREATE TABLE IF NOT EXISTS wallet_transactions (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      phone TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('credit', 'redeem')),
+      amount REAL NOT NULL DEFAULT 0,
+      billId INTEGER,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_wallet_transactions_workspace_phone
+      ON wallet_transactions(workspaceId, phone, createdAt DESC);
+  `);
+  await ensureCustomerBillsTable(database);
+  await addColumnIfMissing(database, 'customer_bills', 'walletUsed', 'walletUsed REAL DEFAULT 0');
+  await addColumnIfMissing(database, 'customer_bills', 'walletCredited', 'walletCredited REAL DEFAULT 0');
+}
+
+// V16: Farmer Operations Pack — Crop Break-Even Ledger, Labour Attendance & Wage Register, and Spray PHI Safety Logs.
+async function migrateToV16(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS crop_batches (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      season TEXT NOT NULL DEFAULT '',
+      areaValue REAL NOT NULL DEFAULT 0,
+      areaUnit TEXT NOT NULL DEFAULT 'acre' CHECK (areaUnit IN ('acre', 'gunta')),
+      expectedYieldKg REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'harvested')),
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_crop_batches_workspace ON crop_batches(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS crop_batch_entries (
+      id TEXT PRIMARY KEY,
+      batchId TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('expense', 'harvest_sale')),
+      category TEXT NOT NULL DEFAULT '',
+      amount REAL NOT NULL DEFAULT 0,
+      quantityKg REAL,
+      date TEXT NOT NULL,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_crop_batch_entries_batch ON crop_batch_entries(batchId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS farm_workers (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      name TEXT NOT NULL,
+      phone TEXT,
+      dailyWage REAL NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_farm_workers_workspace ON farm_workers(workspaceId, name COLLATE NOCASE ASC);
+
+    CREATE TABLE IF NOT EXISTS worker_attendance (
+      id TEXT PRIMARY KEY,
+      workerId TEXT NOT NULL,
+      date TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('full', 'half', 'absent')),
+      advancePaid REAL NOT NULL DEFAULT 0,
+      settled INTEGER NOT NULL DEFAULT 0,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_worker_attendance_worker_date ON worker_attendance(workerId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS spray_logs (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      plotName TEXT,
+      chemicalName TEXT NOT NULL,
+      sprayDate TEXT NOT NULL,
+      phiDays INTEGER NOT NULL DEFAULT 0,
+      safeHarvestDate TEXT NOT NULL,
+      reminderScheduled INTEGER NOT NULL DEFAULT 0,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_spray_logs_workspace ON spray_logs(workspaceId, safeHarvestDate DESC);
+  `);
+}
+
+// V17: Mandi Patti Settlement Tracker & Direct Farm-to-Shop Harvest Tomorrow Pre-Book Cards.
+async function migrateToV17(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS mandi_pattis (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      agentName TEXT NOT NULL,
+      agentPhone TEXT,
+      mandiName TEXT,
+      cropName TEXT NOT NULL,
+      date TEXT NOT NULL,
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'kg' CHECK (unit IN ('kg', 'crates', 'bags')),
+      ratePerUnit REAL NOT NULL DEFAULT 0,
+      grossAmount REAL NOT NULL DEFAULT 0,
+      commissionPct REAL NOT NULL DEFAULT 0,
+      commissionAmount REAL NOT NULL DEFAULT 0,
+      hamali REAL NOT NULL DEFAULT 0,
+      weighing REAL NOT NULL DEFAULT 0,
+      transport REAL NOT NULL DEFAULT 0,
+      otherDeductions REAL NOT NULL DEFAULT 0,
+      netReceivable REAL NOT NULL DEFAULT 0,
+      amountReceived REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'settled')),
+      pattiImageUri TEXT,
+      driveFileId TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_mandi_pattis_workspace ON mandi_pattis(workspaceId, date DESC);
+
+    CREATE TABLE IF NOT EXISTS harvest_prebooks (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      cropName TEXT NOT NULL,
+      grade TEXT NOT NULL DEFAULT 'A' CHECK (grade IN ('A', 'B', 'Mix')),
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'crates' CHECK (unit IN ('kg', 'crates', 'bags')),
+      farmGateRate REAL NOT NULL DEFAULT 0,
+      harvestDate TEXT NOT NULL,
+      pickupWindow TEXT NOT NULL DEFAULT '6:00 AM - 9:00 AM',
+      farmLocation TEXT,
+      contactPhone TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_harvest_prebooks_workspace ON harvest_prebooks(workspaceId, harvestDate DESC);
+  `);
+}
+
+// V18: Livestock Breeding & Vaccination Calendar + Cold Storage / Godown Stock Tracker.
+async function migrateToV18(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS livestock_animals (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      nameOrTag TEXT NOT NULL,
+      species TEXT NOT NULL DEFAULT 'cow' CHECK (species IN ('cow', 'buffalo', 'goat', 'sheep', 'other')),
+      breed TEXT,
+      aiDate TEXT,
+      expectedCalvingDate TEXT,
+      lastVaccinationName TEXT,
+      lastVaccinationDate TEXT,
+      nextVaccinationDate TEXT,
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_livestock_animals_workspace ON livestock_animals(workspaceId, createdAt DESC);
+
+    CREATE TABLE IF NOT EXISTS cold_storage_lots (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      godownName TEXT NOT NULL,
+      cropName TEXT NOT NULL,
+      lotNumber TEXT,
+      totalBags INTEGER NOT NULL DEFAULT 0,
+      remainingBags INTEGER NOT NULL DEFAULT 0,
+      bagWeightKg REAL,
+      entryDate TEXT NOT NULL,
+      monthlyRentPerBag REAL NOT NULL DEFAULT 0,
+      purchaseOrCostPerKg REAL,
+      status TEXT NOT NULL DEFAULT 'stored' CHECK (status IN ('stored', 'partial', 'cleared')),
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_cold_storage_lots_workspace ON cold_storage_lots(workspaceId, entryDate DESC);
+  `);
+}
+
+async function migrateToV19(database: SQLite.SQLiteDatabase): Promise<void> {
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS safe_harvest_passports (
+      id TEXT PRIMARY KEY,
+      workspaceId TEXT NOT NULL DEFAULT 'default',
+      passportCode TEXT NOT NULL,
+      cropName TEXT NOT NULL,
+      grade TEXT NOT NULL DEFAULT 'A' CHECK (grade IN ('A', 'B', 'Natural')),
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'kg' CHECK (unit IN ('kg', 'crates', 'bags')),
+      harvestDate TEXT NOT NULL,
+      farmerName TEXT NOT NULL,
+      villageLocation TEXT NOT NULL,
+      contactPhone TEXT,
+      lastSprayChemical TEXT,
+      lastSprayDate TEXT,
+      phiDays INTEGER,
+      phiStatus TEXT NOT NULL DEFAULT 'no_spray' CHECK (phiStatus IN ('passed', 'no_spray', 'active_wait')),
+      note TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_safe_harvest_passports_workspace ON safe_harvest_passports(workspaceId, createdAt DESC);
+  `);
 }
 
 function sleep(ms: number): Promise<void> {
@@ -869,6 +1300,36 @@ async function openAndMigrateDatabase(dbName: string): Promise<SQLite.SQLiteData
       const hasCustomerPhone = await columnExists(database, 'customer_bills', 'customerPhone');
       if (!hasCustomerPhone) {
         await migrateToV13(database);
+      }
+      const hasCostPrice = await columnExists(database, 'rate_book_items', 'costPrice');
+      if (!hasCostPrice) {
+        await migrateToV14(database);
+      }
+      const hasWallets = await tableExists(database, 'customer_wallets');
+      const hasWalletTxns = await tableExists(database, 'wallet_transactions');
+      const hasWalletUsed = await columnExists(database, 'customer_bills', 'walletUsed');
+      if (!hasWallets || !hasWalletTxns || !hasWalletUsed) {
+        await migrateToV15(database);
+      }
+      const hasCropBatches = await tableExists(database, 'crop_batches');
+      const hasFarmWorkers = await tableExists(database, 'farm_workers');
+      const hasSprayLogs = await tableExists(database, 'spray_logs');
+      if (!hasCropBatches || !hasFarmWorkers || !hasSprayLogs) {
+        await migrateToV16(database);
+      }
+      const hasMandiPattis = await tableExists(database, 'mandi_pattis');
+      const hasHarvestPrebooks = await tableExists(database, 'harvest_prebooks');
+      if (!hasMandiPattis || !hasHarvestPrebooks) {
+        await migrateToV17(database);
+      }
+      const hasLivestock = await tableExists(database, 'livestock_animals');
+      const hasColdStorage = await tableExists(database, 'cold_storage_lots');
+      if (!hasLivestock || !hasColdStorage) {
+        await migrateToV18(database);
+      }
+      const hasPassports = await tableExists(database, 'safe_harvest_passports');
+      if (!hasPassports) {
+        await migrateToV19(database);
       }
     }
     return database;
@@ -945,6 +1406,30 @@ async function openAndMigrateDatabase(dbName: string): Promise<SQLite.SQLiteData
   }
   if (version < 13) {
     await migrateToV13(database);
+    version = 13;
+  }
+  if (version < 14) {
+    await migrateToV14(database);
+    version = 14;
+  }
+  if (version < 15) {
+    await migrateToV15(database);
+    version = 15;
+  }
+  if (version < 16) {
+    await migrateToV16(database);
+    version = 16;
+  }
+  if (version < 17) {
+    await migrateToV17(database);
+    version = 17;
+  }
+  if (version < 18) {
+    await migrateToV18(database);
+    version = 18;
+  }
+  if (version < 19) {
+    await migrateToV19(database);
   }
 
   await database.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);

@@ -9,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -17,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import type { CustomerBill } from '../db/customerBillsRepo';
 import type { FarmProfile } from '../db/schema';
+import { useStopVoiceOnHide } from '../hooks/useVoiceInput';
 import type { Copy, Language } from '../i18n/copy';
 import {
   buildCustomerBillWhatsAppUrl,
@@ -32,6 +32,7 @@ import {
   type SharedCustomerBillPayload,
 } from '../utils/billing';
 import { formatINR, formatShortDate } from '../utils/format';
+import { VoiceTextInput } from './FormField';
 
 type QrTab = 'pay' | 'pdf';
 type PaySource = 'upi' | 'scanner1' | 'scanner2' | 'scanner3';
@@ -42,6 +43,7 @@ export function BillQrModal({
   farmProfile,
   workspaceName,
   initialCustomerPhone = '',
+  walletBalanceAfter,
   t,
   language,
   busy = false,
@@ -53,6 +55,7 @@ export function BillQrModal({
   farmProfile?: FarmProfile | null;
   workspaceName: string;
   initialCustomerPhone?: string;
+  walletBalanceAfter?: number;
   t: Copy;
   language: Language;
   busy?: boolean;
@@ -60,6 +63,7 @@ export function BillQrModal({
   onCancelBill: (bill: CustomerBill) => void | Promise<void>;
 }) {
   const locale = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+  useStopVoiceOnHide(visible);
   const upiId = farmProfile?.upiId?.trim() || '';
   const { shopName, ownerName, shopPhone } = resolveShopIdentity(farmProfile, workspaceName);
 
@@ -152,8 +156,14 @@ export function BillQrModal({
       containerDepositPerUnit: bill.containerDepositPerUnit,
       containerDepositTotal: bill.containerDepositTotal,
       containerReturnBy: bill.containerReturnBy ?? undefined,
+      walletUsed: bill.walletUsed > 0 ? bill.walletUsed : undefined,
+      walletCredited: bill.walletCredited > 0 ? bill.walletCredited : undefined,
+      walletBalanceAfter:
+        walletBalanceAfter != null && (bill.walletUsed > 0 || bill.walletCredited > 0)
+          ? walletBalanceAfter
+          : undefined,
     };
-  }, [bill, ownerName, shopName, shopPhone, upiId]);
+  }, [bill, ownerName, shopName, shopPhone, upiId, walletBalanceAfter]);
 
   const billQrUrl = useMemo(() => {
     if (!billPayload) return '';
@@ -277,14 +287,34 @@ export function BillQrModal({
             </View>
           </View>
 
-          {/* Compact Payment / Deposit / Discount Strip */}
-          {(hasPartialOrUdhaar || hasDeposit || hasDiscount) && (
+          {/* Compact Payment / Deposit / Discount / Wallet Strip */}
+          {(hasPartialOrUdhaar ||
+            hasDeposit ||
+            hasDiscount ||
+            bill.walletUsed > 0 ||
+            bill.walletCredited > 0) && (
             <View style={styles.metaChipsBar}>
               {hasDiscount && (
                 <View style={styles.discountChip}>
                   <Ionicons name="pricetag-outline" size={12} color="#15803D" />
                   <Text style={styles.discountChipText}>
                     -{formatINR(bill.discountAmount)}
+                  </Text>
+                </View>
+              )}
+              {bill.walletUsed > 0 && (
+                <View style={styles.walletMetaChip}>
+                  <Ionicons name="wallet-outline" size={12} color="#0F766E" />
+                  <Text style={styles.walletMetaChipText}>
+                    {t.walletUsedLabel}: -{formatINR(bill.walletUsed)}
+                  </Text>
+                </View>
+              )}
+              {bill.walletCredited > 0 && (
+                <View style={styles.walletMetaChip}>
+                  <Ionicons name="add-circle-outline" size={12} color="#0F766E" />
+                  <Text style={styles.walletMetaChipText}>
+                    {t.walletCreditedLabel}: +{formatINR(bill.walletCredited)}
                   </Text>
                 </View>
               )}
@@ -601,22 +631,27 @@ export function BillQrModal({
 
             {/* Optional Customer WhatsApp Number + Direct WhatsApp Bill Link */}
             <View style={styles.whatsappRow}>
-              <View style={styles.whatsappInputWrap}>
-                <Ionicons name="logo-whatsapp" size={15} color="#15803D" />
-                <Text style={styles.whatsappPrefix}>+91</Text>
-                <TextInput
-                  value={customerPhone}
-                  onChangeText={v => {
-                    setCustomerPhone(v.replace(/[^0-9+ ]/g, ''));
-                    if (shareError) setShareError('');
-                  }}
-                  placeholder={t.billCustomerWhatsappPlaceholder}
-                  placeholderTextColor="#94A3B8"
-                  keyboardType="phone-pad"
-                  style={styles.whatsappInput}
-                  maxLength={15}
-                />
-              </View>
+              <VoiceTextInput
+                value={customerPhone}
+                onChangeText={v => {
+                  setCustomerPhone(v.replace(/[^0-9+ ]/g, ''));
+                  if (shareError) setShareError('');
+                }}
+                placeholder={t.billCustomerWhatsappPlaceholder}
+                placeholderTextColor="#94A3B8"
+                numericMode="phone"
+                language={language}
+                maxLength={15}
+                compact
+                leftAdornment={
+                  <>
+                    <Ionicons name="logo-whatsapp" size={15} color="#15803D" />
+                    <Text style={styles.whatsappPrefix}>+91</Text>
+                  </>
+                }
+                containerStyle={styles.whatsappInputWrap}
+                inputStyle={styles.whatsappInput}
+              />
               <TouchableOpacity
                 onPress={() => void handleOpenDirectWhatsApp()}
                 disabled={busy || sharingPdf || !canOpenDirectWhatsapp}
@@ -1179,5 +1214,21 @@ const styles = StyleSheet.create({
     color: DANGER,
     fontSize: 13,
     fontWeight: '700',
+  },
+  walletMetaChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#F0FDFA',
+    borderWidth: 1,
+    borderColor: '#5EEAD4',
+    borderRadius: 9,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  walletMetaChipText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#0F766E',
   },
 });

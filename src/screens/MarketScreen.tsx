@@ -10,11 +10,17 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SQLite from 'expo-sqlite';
 import { PrimaryButton, SecondaryButton } from '../components/Buttons';
+import { ColdStorageModal } from '../components/ColdStorageModal';
 import { CustomerKhataModal } from '../components/CustomerKhataModal';
 import { EmptyState } from '../components/EmptyState';
+import { FreshClearanceModal } from '../components/FreshClearanceModal';
 import { FreshStockShareModal } from '../components/FreshStockShareModal';
 import { GallaSummaryModal } from '../components/GallaSummaryModal';
+import { HarvestPrebookModal } from '../components/HarvestPrebookModal';
+import { MandiPattiModal } from '../components/MandiPattiModal';
+import { OwnerLockModal } from '../components/OwnerLockModal';
 import { RateBookModal } from '../components/RateBookModal';
+import { SafeHarvestPassportModal } from '../components/SafeHarvestPassportModal';
 import { Stat } from '../components/Stat';
 import {
   formatMarketSlipCode,
@@ -23,7 +29,7 @@ import {
   type MarketRecord,
   type MarketRecordInput,
 } from '../db/marketRecordsRepo';
-import type { FarmProfile } from '../db/schema';
+import type { Crop, FarmProfile } from '../db/schema';
 import type { Copy, Language } from '../i18n/copy';
 import { marketPaymentStatusLabel, marketUnitLabel } from '../i18n/vocab';
 import {
@@ -34,6 +40,7 @@ import {
 } from '../services/marketReports';
 import type { GoogleDriveController } from '../services/googleDriveAuth';
 import { formatDriveErrorMessage, uploadFileToBsDiaryDriveFolder } from '../services/googleDriveSync';
+import { shouldPromptOwnerLock } from '../services/ownerLock';
 import { shared } from '../styles/shared';
 import { DANGER, GREEN, INK, LIGHT_GREEN, MUTED } from '../theme';
 import {
@@ -56,6 +63,7 @@ export function MarketScreen({
   workspaceId = 'default',
   workspaceName,
   farmProfile,
+  crops,
   marketRecords,
   drive,
   onDeleteMarketConfirm,
@@ -72,6 +80,7 @@ export function MarketScreen({
   workspaceId?: string;
   workspaceName: string;
   farmProfile?: FarmProfile | null;
+  crops?: Crop[];
   marketRecords: {
     items: MarketRecord[];
     loading: boolean;
@@ -120,9 +129,17 @@ export function MarketScreen({
 
   const [modalVisible, setModalVisible] = useState(false);
   const [freshStockVisible, setFreshStockVisible] = useState(false);
+  const [freshClearanceVisible, setFreshClearanceVisible] = useState(false);
   const [rateBookVisible, setRateBookVisible] = useState(false);
   const [gallaVisible, setGallaVisible] = useState(false);
   const [khataVisible, setKhataVisible] = useState(false);
+  const [mandiPattiVisible, setMandiPattiVisible] = useState(false);
+  const [harvestPrebookVisible, setHarvestPrebookVisible] = useState(false);
+  const [coldStorageVisible, setColdStorageVisible] = useState(false);
+  const [passportVisible, setPassportVisible] = useState(false);
+  const [pendingProtectedTarget, setPendingProtectedTarget] = useState<'galla' | 'khata' | null>(
+    null
+  );
   const [editingRecord, setEditingRecord] = useState<MarketRecord | null>(null);
   const [busyExportKey, setBusyExportKey] = useState<string | null>(null);
   const [driveStatusMsg, setDriveStatusMsg] = useState('');
@@ -169,6 +186,23 @@ export function MarketScreen({
   const openEditRecord = (record: MarketRecord) => {
     setEditingRecord(record);
     setModalVisible(true);
+  };
+
+  const handleOpenProtected = async (target: 'galla' | 'khata') => {
+    const needsUnlock = await shouldPromptOwnerLock();
+    if (!needsUnlock) {
+      if (target === 'galla') setGallaVisible(true);
+      else setKhataVisible(true);
+      return;
+    }
+    setPendingProtectedTarget(target);
+  };
+
+  const handleOwnerLockUnlocked = () => {
+    const target = pendingProtectedTarget;
+    setPendingProtectedTarget(null);
+    if (target === 'galla') setGallaVisible(true);
+    else if (target === 'khata') setKhataVisible(true);
   };
 
   const handleSaveRecord = async (input: MarketRecordInput, editingId: number | null) => {
@@ -292,7 +326,7 @@ export function MarketScreen({
           <SecondaryButton
             icon={<Ionicons name="book-outline" size={16} color={GREEN} />}
             label={t.khataBtn}
-            onPress={() => setKhataVisible(true)}
+            onPress={() => void handleOpenProtected('khata')}
           />
         </View>
         <View style={{ flex: 1, minWidth: 165 }}>
@@ -306,7 +340,7 @@ export function MarketScreen({
           <SecondaryButton
             icon={<Ionicons name="cash-outline" size={16} color={GREEN} />}
             label={t.gallaBtn}
-            onPress={() => setGallaVisible(true)}
+            onPress={() => void handleOpenProtected('galla')}
           />
         </View>
         <View style={{ flex: 1, minWidth: 165 }}>
@@ -314,6 +348,41 @@ export function MarketScreen({
             icon={<Ionicons name="leaf-outline" size={16} color={GREEN} />}
             label={t.freshStockBtn}
             onPress={() => setFreshStockVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="flash-outline" size={16} color={GREEN} />}
+            label={t.clearanceBtn}
+            onPress={() => setFreshClearanceVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="document-text-outline" size={16} color={GREEN} />}
+            label={t.pattiBtnTitle}
+            onPress={() => setMandiPattiVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="megaphone-outline" size={16} color={GREEN} />}
+            label={t.prebookBtnTitle}
+            onPress={() => setHarvestPrebookVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="snow-outline" size={16} color={GREEN} />}
+            label={t.storageBtnTitle}
+            onPress={() => setColdStorageVisible(true)}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 165 }}>
+          <SecondaryButton
+            icon={<Ionicons name="qr-code-outline" size={16} color={GREEN} />}
+            label={t.passportBtnTitle}
+            onPress={() => setPassportVisible(true)}
           />
         </View>
         <View style={{ flex: 1, minWidth: 165 }}>
@@ -775,6 +844,19 @@ export function MarketScreen({
         onError={onError}
       />
 
+      <FreshClearanceModal
+        visible={freshClearanceVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        t={t}
+        language={language}
+        onClose={() => setFreshClearanceVisible(false)}
+        onError={onError}
+      />
+
       <RateBookModal
         visible={rateBookVisible}
         isMobile={isMobile}
@@ -810,6 +892,72 @@ export function MarketScreen({
         language={language}
         onClose={() => setKhataVisible(false)}
         onError={onError}
+      />
+
+      <MandiPattiModal
+        visible={mandiPattiVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        crops={crops}
+        drive={drive}
+        t={t}
+        language={language}
+        onClose={() => setMandiPattiVisible(false)}
+        onError={onError}
+      />
+
+      <HarvestPrebookModal
+        visible={harvestPrebookVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        crops={crops}
+        t={t}
+        language={language}
+        onClose={() => setHarvestPrebookVisible(false)}
+        onError={onError}
+      />
+
+      <ColdStorageModal
+        visible={coldStorageVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        crops={crops}
+        t={t}
+        language={language}
+        onClose={() => setColdStorageVisible(false)}
+        onError={onError}
+      />
+
+      <SafeHarvestPassportModal
+        visible={passportVisible}
+        isMobile={isMobile}
+        db={db ?? null}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        farmProfile={farmProfile}
+        crops={crops}
+        t={t}
+        language={language}
+        onClose={() => setPassportVisible(false)}
+        onError={onError}
+      />
+
+      <OwnerLockModal
+        visible={pendingProtectedTarget !== null}
+        mode="unlock"
+        subtitle={
+          pendingProtectedTarget === 'galla'
+            ? t.ownerLockUnlockGallaSubtitle
+            : t.ownerLockUnlockKhataSubtitle
+        }
+        t={t}
+        onSuccess={handleOwnerLockUnlocked}
+        onCancel={() => setPendingProtectedTarget(null)}
       />
     </View>
   );

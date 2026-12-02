@@ -7,6 +7,13 @@ import type {
   CustomerKhataSummary,
   DailyGallaSummary,
 } from '../db/customerBillsRepo';
+import type { HarvestGrade, HarvestPrebook, MandiUnit } from '../db/mandiPrebookRepo';
+import {
+  buildPassportQrPayload,
+  type PassportGrade,
+  type PassportUnit,
+  type SafeHarvestPassport,
+} from '../db/passportRepo';
 import type { Copy, Language } from '../i18n/copy';
 import {
   formatReturnDeadlineDisplay,
@@ -116,6 +123,8 @@ export function buildCustomerBillHtml(
 
   const hasDiscount = (bill.discountAmount ?? 0) > 0;
   const hasDeposit = (bill.containerQty ?? 0) > 0 && (bill.containerDepositTotal ?? 0) > 0;
+  const hasWalletUsed = (bill.walletUsed ?? 0) > 0;
+  const hasWalletCredited = (bill.walletCredited ?? 0) > 0;
   const hasPartialOrUdhaar =
     bill.paymentMode === 'partial' ||
     bill.paymentMode === 'udhaar' ||
@@ -131,6 +140,44 @@ export function buildCustomerBillHtml(
          <span>-${escapeHtml(formatINR(bill.discountAmount ?? 0))}</span>
        </div>`
     : '';
+
+  const walletUsedLineHtml = hasWalletUsed
+    ? `<div style="display:flex;justify-content:space-between;margin-top:5px;font-size:13px;font-weight:700;color:#0F766E;">
+         <span>${escapeHtml(t.walletUsedLabel)}</span>
+         <span>-${escapeHtml(formatINR(bill.walletUsed ?? 0))}</span>
+       </div>`
+    : '';
+
+  const walletSummaryHtml =
+    hasWalletUsed || hasWalletCredited
+      ? `<div style="margin-top:12px;padding:10px 14px;border-radius:10px;background:#F0FDFA;border:1.5px solid #5EEAD4;color:#115E59;">
+           <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#0F766E;margin-bottom:4px;">${escapeHtml(t.walletReceiptHeading)}</div>
+           ${
+             hasWalletUsed
+               ? `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                    <span>${escapeHtml(t.walletUsedLabel)}</span>
+                    <span>-${escapeHtml(formatINR(bill.walletUsed ?? 0))}</span>
+                  </div>`
+               : ''
+           }
+           ${
+             hasWalletCredited
+               ? `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#0F766E;margin-top:2px;">
+                    <span>${escapeHtml(t.walletCreditedLabel)}</span>
+                    <span>+${escapeHtml(formatINR(bill.walletCredited ?? 0))}</span>
+                  </div>`
+               : ''
+           }
+           ${
+             bill.walletBalanceAfter != null
+               ? `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:4px;padding-top:4px;border-top:1px solid #99F6E4;">
+                    <span>${escapeHtml(t.walletUpdatedBalanceLabel)}</span>
+                    <span>${escapeHtml(formatINR(bill.walletBalanceAfter))}</span>
+                  </div>`
+               : ''
+           }
+         </div>`
+      : '';
 
   const depositContainerName = getContainerDisplayName(bill, t);
   const depositHtml = hasDeposit
@@ -213,12 +260,14 @@ export function buildCustomerBillHtml(
         <tbody>${rowsHtml}</tbody>
       </table>
       ${discountHtml}
+      ${walletUsedLineHtml}
       ${depositHtml}
       <div class="total">
         <span>${escapeHtml(t.webReceiptGrandTotal)}</span>
         <span>${escapeHtml(formatINR(bill.totalAmount))}</span>
       </div>
       ${paymentSummaryHtml}
+      ${walletSummaryHtml}
     </div>
     <div class="ftr">${escapeHtml(t.webReceiptPoweredBy)}</div>
   </div>
@@ -307,6 +356,10 @@ export function buildCustomerBillWhatsAppUrl(params: {
     lines.push(`${t.billClearanceSavingsLabel}: -${formatINR(bill.discountAmount ?? 0)}`);
   }
 
+  if ((bill.walletUsed ?? 0) > 0) {
+    lines.push(`${t.walletUsedLabel}: -${formatINR(bill.walletUsed ?? 0)}`);
+  }
+
   if ((bill.containerQty ?? 0) > 0 && (bill.containerDepositTotal ?? 0) > 0) {
     const containerName = getContainerDisplayName(bill, t);
     lines.push(
@@ -325,6 +378,16 @@ export function buildCustomerBillWhatsAppUrl(params: {
     lines.push(
       `${t.billPaidShort}: ${formatINR(bill.paidAmount ?? 0)} | ${t.billDueShort}: ${formatINR(bill.balanceDue ?? 0)}`
     );
+  }
+
+  if ((bill.walletCredited ?? 0) > 0) {
+    lines.push(`${t.walletCreditedLabel}: +${formatINR(bill.walletCredited ?? 0)}`);
+  }
+  if (
+    bill.walletBalanceAfter != null &&
+    ((bill.walletUsed ?? 0) > 0 || (bill.walletCredited ?? 0) > 0)
+  ) {
+    lines.push(`${t.walletUpdatedBalanceLabel}: ${formatINR(bill.walletBalanceAfter)}`);
   }
 
   if (billQrUrl) {
@@ -489,6 +552,187 @@ export async function shareFreshStockPdf(params: {
 }
 
 
+export type FreshClearancePdfItem = {
+  name: string;
+  originalRate: number;
+  clearanceRate: number;
+  discountPct: number;
+  unitLabel: string;
+  availableQty?: string;
+};
+
+export function buildFreshClearanceHtml(params: {
+  shopIdentity: ResolvedShopIdentity;
+  locationLabel?: string;
+  dateFormatted: string;
+  validUntil: string;
+  items: FreshClearancePdfItem[];
+  pickupNote?: string;
+  t: Copy;
+  language: Language;
+}): string {
+  const {
+    shopIdentity,
+    locationLabel,
+    dateFormatted,
+    validUntil,
+    items,
+    pickupNote,
+    t,
+    language,
+  } = params;
+
+  const rowsHtml = items
+    .map((item, idx) => {
+      const hasDiscount = item.discountPct > 0 && item.originalRate > item.clearanceRate;
+      const origDisplay =
+        item.originalRate > 0
+          ? `<span style="text-decoration:line-through;color:#64748B;">${escapeHtml(formatINR(item.originalRate))}${escapeHtml(item.unitLabel)}</span>`
+          : '<span style="color:#94A3B8;">-</span>';
+      const dealDisplay = `${escapeHtml(formatINR(item.clearanceRate))}${escapeHtml(item.unitLabel)}`;
+      const discountBadge = hasDiscount
+        ? `<span style="display:inline-block;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap;">-${item.discountPct}%</span>`
+        : '<span style="color:#64748B;">-</span>';
+      const qtyDisplay = item.availableQty?.trim()
+        ? escapeHtml(item.availableQty.trim())
+        : '<span style="color:#94A3B8;">-</span>';
+
+      return `
+      <tr>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;text-align:center;color:#1B5E20;font-weight:800;width:30px;">${idx + 1}</td>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;font-weight:800;color:#16241B;">${escapeHtml(item.name)}</td>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;text-align:right;font-size:12px;white-space:nowrap;">${origDisplay}</td>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;text-align:right;font-weight:900;font-size:15px;color:#1B5E20;white-space:nowrap;">${dealDisplay}</td>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;text-align:center;">${discountBadge}</td>
+        <td style="padding:10px 7px;border-bottom:1px solid #E5EFE7;text-align:right;font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">${qtyDisplay}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const ownerLineParts = [
+    shopIdentity.ownerName
+      ? `${escapeHtml(t.billOwnerLabel)}: ${escapeHtml(shopIdentity.ownerName)}`
+      : '',
+    shopIdentity.shopPhone
+      ? `${escapeHtml(t.billPhoneLabel)}: ${escapeHtml(shopIdentity.shopPhone)}`
+      : '',
+  ].filter(Boolean);
+
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(language)}">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(t.clearanceTitle)} - ${escapeHtml(shopIdentity.shopName)}</title>
+  <style>
+    @page { size: auto; margin: 12mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #16241B; margin: 0; padding: 0; }
+    .wrap { max-width: 620px; margin: 0 auto; border: 2px solid #1B5E20; border-radius: 16px; overflow: hidden; }
+    .hdr { background: linear-gradient(135deg, #14532D 0%, #1B5E20 100%); color: #FFFFFF; padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .badge { display: inline-block; background: #F59E0B; color: #16241B; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 7px; }
+    .shop { margin: 0; font-size: 23px; font-weight: 900; line-height: 1.2; }
+    .owner { margin: 5px 0 0; font-size: 13px; font-weight: 600; color: #E8F5E9; }
+    .date-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; white-space: nowrap; text-align: right; }
+    .meta { padding: 11px 22px; background: #F4FAF5; border-bottom: 1px solid #DCECE0; font-size: 13px; color: #183326; }
+    .body { padding: 16px 20px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tbl th { text-align: left; padding: 9px 7px; background: #EDF7EE; border-bottom: 2px solid #A5D6A7; color: #1B5E20; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .note-box { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: #F4FAF5; border: 1px solid #CBE0CF; font-size: 13px; line-height: 1.5; }
+    .note-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #1B5E20; margin-bottom: 3px; }
+    .valid-box { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: #FFFBEB; border: 1.5px solid #F59E0B; color: #92400E; font-size: 13px; font-weight: 800; text-align: center; }
+    .ftr { padding: 11px 20px; text-align: center; font-size: 11px; color: #5C6F62; background: #F9FCF9; border-top: 1px solid #E5EFE7; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div>
+        <div class="badge">${escapeHtml(t.clearanceBannerBadge)}</div>
+        <div class="shop">${escapeHtml(shopIdentity.shopName)}</div>
+        ${ownerLineParts.length > 0 ? `<div class="owner">${ownerLineParts.join(' &middot; ')}</div>` : ''}
+      </div>
+      <div class="date-pill">${escapeHtml(dateFormatted)}</div>
+    </div>
+    ${
+      locationLabel
+        ? `<div class="meta"><strong>${escapeHtml(t.freshStockMsgLocation)}:</strong> ${escapeHtml(locationLabel)}</div>`
+        : ''
+    }
+    <div class="body">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="text-align:center;width:30px;">#</th>
+            <th>${escapeHtml(t.freshStockItemCol)}</th>
+            <th style="text-align:right;">${escapeHtml(t.clearanceOrigRateCol)}</th>
+            <th style="text-align:right;">${escapeHtml(t.clearanceDealRateCol)}</th>
+            <th style="text-align:center;">${escapeHtml(t.clearanceDiscountCol)}</th>
+            <th style="text-align:right;">${escapeHtml(t.clearanceAvailQtyCol)}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      ${
+        pickupNote?.trim()
+          ? `<div class="note-box">
+               <div class="note-title">${escapeHtml(t.clearanceNoteLabel)}</div>
+               <div>${escapeHtml(pickupNote.trim())}</div>
+             </div>`
+          : ''
+      }
+      <div class="valid-box">${escapeHtml(t.clearanceValidPrefix)} ${escapeHtml(validUntil)}</div>
+    </div>
+    <div class="ftr">${escapeHtml(t.webReceiptPoweredBy)}</div>
+  </div>
+</body>
+</html>`;
+}
+
+export async function shareFreshClearancePdf(params: {
+  shopIdentity: ResolvedShopIdentity;
+  locationLabel?: string;
+  dateFormatted: string;
+  validUntil: string;
+  items: FreshClearancePdfItem[];
+  pickupNote?: string;
+  t: Copy;
+  language: Language;
+}): Promise<void> {
+  const html = buildFreshClearanceHtml(params);
+
+  if (Platform.OS === 'web') {
+    printHtmlOnWeb(html);
+    return;
+  }
+
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const baseDir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+  let finalUri = uri;
+
+  if (baseDir) {
+    const safeShop = sanitizeFilenamePart(params.shopIdentity.shopName);
+    const namedUri = `${baseDir}BhoomiShakti-Evening-Clearance-${safeShop}-${todayDateString()}.pdf`;
+    try {
+      await FileSystem.deleteAsync(namedUri, { idempotent: true });
+      await FileSystem.moveAsync({ from: uri, to: namedUri });
+      finalUri = namedUri;
+    } catch {
+      finalUri = uri;
+    }
+  }
+
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) {
+    throw new Error(params.t.exportSharingUnavailable);
+  }
+
+  await Sharing.shareAsync(finalUri, {
+    mimeType: 'application/pdf',
+    dialogTitle: params.t.clearancePdfDialogTitle,
+    UTI: 'com.adobe.pdf',
+  });
+}
+
+
 export function buildDailyGallaHtml(params: {
   summary: DailyGallaSummary;
   shopIdentity: ResolvedShopIdentity;
@@ -601,6 +845,40 @@ export function buildDailyGallaHtml(params: {
           </tr>
         </tbody>
       </table>
+
+      ${
+        summary.trackedItemsCount > 0
+          ? `<div class="sec-title">${escapeHtml(t.gallaProfitSection)}</div>
+      <table class="tbl">
+        <tbody>
+          <tr>
+            <td>${escapeHtml(t.gallaProfitRevenueLabel)}</td>
+            <td class="val">${escapeHtml(formatINR(summary.netProduceSales))}</td>
+          </tr>
+          <tr>
+            <td>${escapeHtml(t.gallaProfitCogsLabel)}</td>
+            <td class="val">${escapeHtml(formatINR(summary.trackedCostOfGoods))}</td>
+          </tr>
+          <tr>
+            <td>${escapeHtml(t.gallaEstimatedNetProfit)}</td>
+            <td class="val green">${escapeHtml(formatINR(summary.estimatedNetProfit))}</td>
+          </tr>
+          <tr>
+            <td>${escapeHtml(t.gallaAverageMargin)}</td>
+            <td class="val green">${escapeHtml(summary.averageMarginPct.toFixed(1))}%</td>
+          </tr>
+          ${
+            summary.topProfitableItemName
+              ? `<tr>
+            <td>${escapeHtml(t.gallaTopProfitableItem)}</td>
+            <td class="val">${escapeHtml(summary.topProfitableItemName)} (${escapeHtml(formatINR(summary.topProfitableItemProfit))})</td>
+          </tr>`
+              : ''
+          }
+        </tbody>
+      </table>`
+          : ''
+      }
 
       <div class="sec-title">${escapeHtml(t.gallaDepositsSection)}</div>
       <table class="tbl">
@@ -922,6 +1200,502 @@ export async function shareCustomerKhataPdf(params: {
   await Sharing.shareAsync(finalUri, {
     mimeType: 'application/pdf',
     dialogTitle: params.t.khataPdfDialogTitle,
+    UTI: 'com.adobe.pdf',
+  });
+}
+
+// ==================== HARVEST TOMORROW PRE-BOOK CARD ====================
+
+function prebookUnitLabel(unit: MandiUnit, t: Copy): string {
+  if (unit === 'crates') return t.pattiUnitCrates;
+  if (unit === 'bags') return t.pattiUnitBags;
+  return t.pattiUnitKg;
+}
+
+function prebookGradeLabel(grade: HarvestGrade, t: Copy): string {
+  if (grade === 'B') return t.prebookGradeB;
+  if (grade === 'Mix') return t.prebookGradeMix;
+  return t.prebookGradeA;
+}
+
+export function buildHarvestPrebookWhatsAppText(params: {
+  prebook: HarvestPrebook;
+  farmName: string;
+  locale: string;
+  t: Copy;
+}): string {
+  const { prebook, farmName, locale, t } = params;
+  const uLabel = prebookUnitLabel(prebook.unit, t);
+  const gLabel = prebookGradeLabel(prebook.grade, t);
+  const lines: string[] = [
+    `*${t.prebookCardBadge}*`,
+    farmName ? `${t.prebookFromFarm}: ${farmName}` : '',
+    '',
+    `${t.cropOpCropNameLabel}: ${prebook.cropName} (${gLabel})`,
+    `${t.prebookAvailQtyLabel}: ${prebook.quantity} ${uLabel}`,
+    `${t.prebookFarmGateRateLabel}: ${formatINR(prebook.farmGateRate)} / ${uLabel}`,
+    `${t.prebookHarvestDateLabel}: ${formatShortDate(prebook.harvestDate, locale)} (${prebook.harvestDate})`,
+    `${t.prebookPickupWindowLabel}: ${prebook.pickupWindow}`,
+  ];
+
+  if (prebook.farmLocation) {
+    lines.push(`${t.prebookLocationLabel}: ${prebook.farmLocation}`);
+  }
+  if (prebook.contactPhone) {
+    lines.push(`${t.prebookContactLabel}: ${prebook.contactPhone}`);
+  }
+  if (prebook.note) {
+    lines.push(`${t.notes}: ${prebook.note}`);
+  }
+
+  lines.push('');
+  lines.push(t.prebookWaCallToAction);
+  lines.push(t.webReceiptPoweredBy);
+  return lines.filter((line, idx) => line !== '' || idx === 2 || idx === lines.length - 3).join('\n');
+}
+
+export function buildHarvestPrebookCardHtml(params: {
+  prebook: HarvestPrebook;
+  farmName: string;
+  farmerName?: string;
+  locale: string;
+  t: Copy;
+  language: Language;
+}): string {
+  const { prebook, farmName, farmerName, locale, t, language } = params;
+  const uLabel = prebookUnitLabel(prebook.unit, t);
+  const gLabel = prebookGradeLabel(prebook.grade, t);
+  const formattedDate = formatShortDate(prebook.harvestDate, locale);
+  const estimatedValue = Math.round(prebook.quantity * prebook.farmGateRate * 100) / 100;
+
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(language)}">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(t.prebookCardBadge)} - ${escapeHtml(prebook.cropName)}</title>
+  <style>
+    @page { size: auto; margin: 12mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #16241B; margin: 0; padding: 0; background: #F5FBF6; }
+    .card { max-width: 560px; margin: 0 auto; background: #FFFFFF; border: 2px solid #1B5E20; border-radius: 18px; overflow: hidden; }
+    .hdr { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: #FFFFFF; padding: 20px 22px; }
+    .pill { display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; margin-bottom: 10px; }
+    .crop { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.2; }
+    .farm { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: #DCFCE7; }
+    .body { padding: 20px 22px; }
+    .hero-grid { display: flex; gap: 12px; margin-bottom: 16px; }
+    .hero-box { flex: 1; background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 14px; padding: 13px 14px; }
+    .hero-box-rate { background: #FFFBEB; border-color: #FCD34D; }
+    .hero-lbl { font-size: 11px; font-weight: 700; color: #5C6F62; text-transform: uppercase; }
+    .hero-val { font-size: 22px; font-weight: 900; color: #1B5E20; margin-top: 4px; }
+    .hero-box-rate .hero-val { color: #92400E; }
+    .grade-tag { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: #1B5E20; color: #FFFFFF; font-size: 11px; font-weight: 800; }
+    .details { border: 1px solid #E2ECE4; border-radius: 14px; padding: 14px 16px; background: #FAFDFB; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #E8F1EA; gap: 12px; }
+    .row:last-child { border-bottom: none; }
+    .row-lbl { font-size: 12px; font-weight: 700; color: #5C6F62; }
+    .row-val { font-size: 14px; font-weight: 800; color: #16241B; text-align: right; }
+    .note-box { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 13px; color: #334155; }
+    .cta { margin-top: 16px; padding: 13px 16px; border-radius: 12px; background: #1B5E20; color: #FFFFFF; text-align: center; font-size: 14px; font-weight: 800; }
+    .ftr { padding: 11px 20px; text-align: center; font-size: 11px; color: #5C6F62; background: #F4FAF5; border-top: 1px solid #E5EFE7; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <div class="pill">${escapeHtml(t.prebookCardBadge)}</div>
+      <h1 class="crop">${escapeHtml(prebook.cropName)}</h1>
+      <div class="farm">${escapeHtml(farmName)}${farmerName ? ` &middot; ${escapeHtml(farmerName)}` : ''}</div>
+    </div>
+    <div class="body">
+      <div class="hero-grid">
+        <div class="hero-box">
+          <div class="hero-lbl">${escapeHtml(t.prebookAvailQtyLabel)}</div>
+          <div class="hero-val">${escapeHtml(prebook.quantity)} ${escapeHtml(uLabel)}</div>
+          <div class="grade-tag">${escapeHtml(gLabel)}</div>
+        </div>
+        <div class="hero-box hero-box-rate">
+          <div class="hero-lbl">${escapeHtml(t.prebookFarmGateRateLabel)}</div>
+          <div class="hero-val">${escapeHtml(formatINR(prebook.farmGateRate))}/${escapeHtml(uLabel)}</div>
+          ${estimatedValue > 0 ? `<div style="font-size:11px;font-weight:700;color:#78350F;margin-top:6px;">${escapeHtml(t.prebookEstLotValue)}: ${escapeHtml(formatINR(estimatedValue))}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="details">
+        <div class="row">
+          <span class="row-lbl">${escapeHtml(t.prebookHarvestDateLabel)}</span>
+          <span class="row-val">${escapeHtml(formattedDate)} (${escapeHtml(prebook.harvestDate)})</span>
+        </div>
+        <div class="row">
+          <span class="row-lbl">${escapeHtml(t.prebookPickupWindowLabel)}</span>
+          <span class="row-val">${escapeHtml(prebook.pickupWindow)}</span>
+        </div>
+        ${
+          prebook.farmLocation
+            ? `<div class="row">
+          <span class="row-lbl">${escapeHtml(t.prebookLocationLabel)}</span>
+          <span class="row-val">${escapeHtml(prebook.farmLocation)}</span>
+        </div>`
+            : ''
+        }
+        ${
+          prebook.contactPhone
+            ? `<div class="row">
+          <span class="row-lbl">${escapeHtml(t.prebookContactLabel)}</span>
+          <span class="row-val">${escapeHtml(prebook.contactPhone)}</span>
+        </div>`
+            : ''
+        }
+      </div>
+
+      ${prebook.note ? `<div class="note-box"><strong>${escapeHtml(t.notes)}:</strong> ${escapeHtml(prebook.note)}</div>` : ''}
+
+      <div class="cta">${escapeHtml(t.prebookWaCallToAction)}${prebook.contactPhone ? ` &middot; ${escapeHtml(prebook.contactPhone)}` : ''}</div>
+    </div>
+    <div class="ftr">${escapeHtml(t.webReceiptPoweredBy)}</div>
+  </div>
+</body>
+</html>`;
+}
+
+export async function shareHarvestPrebookCardPdf(params: {
+  prebook: HarvestPrebook;
+  farmName: string;
+  farmerName?: string;
+  locale: string;
+  t: Copy;
+  language: Language;
+}): Promise<void> {
+  const html = buildHarvestPrebookCardHtml(params);
+
+  if (Platform.OS === 'web') {
+    printHtmlOnWeb(html);
+    return;
+  }
+
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const baseDir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+  let finalUri = uri;
+
+  if (baseDir) {
+    const safeCrop = sanitizeFilenamePart(params.prebook.cropName);
+    const safeDate = sanitizeFilenamePart(params.prebook.harvestDate);
+    const namedUri = `${baseDir}BhoomiShakti-HarvestPrebook-${safeCrop}-${safeDate}.pdf`;
+    try {
+      await FileSystem.deleteAsync(namedUri, { idempotent: true });
+      await FileSystem.moveAsync({ from: uri, to: namedUri });
+      finalUri = namedUri;
+    } catch {
+      finalUri = uri;
+    }
+  }
+
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) {
+    throw new Error(params.t.exportSharingUnavailable);
+  }
+
+  await Sharing.shareAsync(finalUri, {
+    mimeType: 'application/pdf',
+    dialogTitle: params.t.prebookPdfDialogTitle,
+    UTI: 'com.adobe.pdf',
+  });
+}
+
+// ==================== SAFE-HARVEST PASSPORT QR CARD / CRATE STICKER ====================
+
+function passportUnitLabel(unit: PassportUnit, t: Copy): string {
+  if (unit === 'crates') return t.pattiUnitCrates;
+  if (unit === 'bags') return t.pattiUnitBags;
+  return t.pattiUnitKg;
+}
+
+function passportGradeLabel(grade: PassportGrade, t: Copy): string {
+  if (grade === 'B') return t.prebookGradeB;
+  if (grade === 'Natural') return t.passportGradeNatural;
+  return t.prebookGradeA;
+}
+
+function buildInlineQrSvg(value: string, sizePx: number = 164): string {
+  try {
+    // `qrcode` is bundled as a dependency of `react-native-qrcode-svg`
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const qrLib = require('qrcode') as {
+      create?: (
+        text: string,
+        opts?: { errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H' }
+      ) => { modules: { size: number; data: Uint8Array | number[] } };
+    };
+    if (!qrLib || typeof qrLib.create !== 'function') return '';
+    const qr = qrLib.create(value, { errorCorrectionLevel: 'M' });
+    const count = qr.modules.size;
+    const data = qr.modules.data;
+    const quiet = 2;
+    const dim = count + quiet * 2;
+    let pathParts = '';
+    for (let r = 0; r < count; r += 1) {
+      for (let c = 0; c < count; c += 1) {
+        if (data[r * count + c]) {
+          pathParts += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#FFFFFF"/><path d="${pathParts}" fill="#111827"/></svg>`;
+  } catch {
+    return '';
+  }
+}
+
+export function buildSafeHarvestPassportWhatsAppText(params: {
+  passport: SafeHarvestPassport;
+  farmName?: string;
+  locale: string;
+  t: Copy;
+}): string {
+  const { passport, farmName, locale, t } = params;
+  const uLabel = passportUnitLabel(passport.unit, t);
+  const gLabel = passportGradeLabel(passport.grade, t);
+  const phiBadgeText =
+    passport.phiStatus === 'passed'
+      ? t.passportPhiPassedTitle
+      : passport.phiStatus === 'active_wait'
+        ? t.passportPhiActiveTitle
+        : t.passportPhiNoSprayTitle;
+
+  const lines: string[] = [
+    `*${t.passportCardHeader}*`,
+    `${t.passportCodeLabel}: ${passport.passportCode}`,
+    farmName ? `${t.prebookFromFarm}: ${farmName}` : '',
+    '',
+    `${t.cropOpCropNameLabel}: ${passport.cropName} (${gLabel})`,
+    `${t.passportQtyLabel}: ${passport.quantity} ${uLabel}`,
+    `${t.passportHarvestDateLabel}: ${formatShortDate(passport.harvestDate, locale)} (${passport.harvestDate})`,
+    `${t.passportFarmerLabel}: ${passport.farmerName}`,
+    `${t.passportVillageLabel}: ${passport.villageLocation}`,
+  ];
+
+  if (passport.contactPhone) {
+    lines.push(`${t.prebookContactLabel}: ${passport.contactPhone}`);
+  }
+
+  lines.push('');
+  lines.push(`${t.passportPhiStatusLabel}: ${phiBadgeText}`);
+
+  if (passport.lastSprayChemical && passport.lastSprayDate) {
+    const sprayDetail =
+      passport.phiDays != null
+        ? `${passport.lastSprayChemical} (${formatShortDate(passport.lastSprayDate, locale)} · PHI ${passport.phiDays} ${t.sprayDaysUnit})`
+        : `${passport.lastSprayChemical} (${formatShortDate(passport.lastSprayDate, locale)})`;
+    lines.push(`${t.passportLastSprayLabel}: ${sprayDetail}`);
+  }
+
+  if (passport.note) {
+    lines.push(`${t.notes}: ${passport.note}`);
+  }
+
+  lines.push('');
+  lines.push(t.webReceiptPoweredBy);
+  return lines.filter((line, idx) => line !== '' || idx === 3 || idx === lines.length - 2).join('\n');
+}
+
+export function buildSafeHarvestPassportWhatsAppUrl(params: {
+  passport: SafeHarvestPassport;
+  farmName?: string;
+  locale: string;
+  t: Copy;
+  recipientPhone?: string;
+}): string {
+  const text = buildSafeHarvestPassportWhatsAppText(params);
+  const normalizedPhone = normalizeWhatsAppPhone(params.recipientPhone ?? '');
+  const encoded = encodeURIComponent(text);
+  return normalizedPhone
+    ? `https://wa.me/${normalizedPhone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
+
+export function buildSafeHarvestPassportCardHtml(params: {
+  passport: SafeHarvestPassport;
+  farmName?: string;
+  locale: string;
+  t: Copy;
+  language: Language;
+}): string {
+  const { passport, farmName, locale, t, language } = params;
+  const uLabel = passportUnitLabel(passport.unit, t);
+  const gLabel = passportGradeLabel(passport.grade, t);
+  const formattedHarvest = formatShortDate(passport.harvestDate, locale);
+  const qrPayload = buildPassportQrPayload(passport);
+  const qrSvg = buildInlineQrSvg(qrPayload, 168);
+
+  const phiTheme =
+    passport.phiStatus === 'passed'
+      ? {
+          bg: '#ECFDF5',
+          border: '#6EE7B7',
+          text: '#065F46',
+          pillBg: '#15803D',
+          title: t.passportPhiPassedTitle,
+        }
+      : passport.phiStatus === 'active_wait'
+        ? {
+            bg: '#FEF2F2',
+            border: '#FCA5A5',
+            text: '#991B1B',
+            pillBg: '#DC2626',
+            title: t.passportPhiActiveTitle,
+          }
+        : {
+            bg: '#F0FDFA',
+            border: '#5EEAD4',
+            text: '#115E59',
+            pillBg: '#0F766E',
+            title: t.passportPhiNoSprayTitle,
+          };
+
+  const sprayInfoLine =
+    passport.lastSprayChemical && passport.lastSprayDate
+      ? `${escapeHtml(passport.lastSprayChemical)} &middot; ${escapeHtml(formatShortDate(passport.lastSprayDate, locale))}${passport.phiDays != null ? ` (PHI ${passport.phiDays} ${escapeHtml(t.sprayDaysUnit)})` : ''}`
+      : '';
+
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(language)}">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(t.passportCardHeader)} - ${escapeHtml(passport.passportCode)}</title>
+  <style>
+    @page { size: auto; margin: 12mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #16241B; margin: 0; padding: 0; background: #F5FBF6; }
+    .card { max-width: 600px; margin: 0 auto; background: #FFFFFF; border: 2px solid #1B5E20; border-radius: 18px; overflow: hidden; }
+    .hdr { background: linear-gradient(135deg, #14532D 0%, #1B5E20 60%, #2E7D32 100%); color: #FFFFFF; padding: 18px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); color: #ECFDF5; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .crop { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.2; }
+    .farm { margin: 5px 0 0; font-size: 13px; font-weight: 600; color: #DCFCE7; }
+    .code-box { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); border-radius: 12px; padding: 8px 12px; text-align: right; white-space: nowrap; }
+    .code-lbl { font-size: 10px; font-weight: 700; color: #DCFCE7; text-transform: uppercase; letter-spacing: 0.5px; }
+    .code-val { font-size: 13px; font-weight: 900; color: #FFFFFF; margin-top: 2px; font-family: monospace; }
+    .body { padding: 18px 22px; }
+    .phi-banner { background: ${phiTheme.bg}; border: 1.5px solid ${phiTheme.border}; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+    .phi-pill { display: inline-block; background: ${phiTheme.pillBg}; color: #FFFFFF; font-size: 11px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+    .phi-detail { margin-top: 7px; font-size: 12px; font-weight: 700; color: ${phiTheme.text}; }
+    .grid { display: flex; gap: 16px; align-items: stretch; }
+    .details { flex: 1; border: 1px solid #DCE8DE; border-radius: 14px; padding: 12px 15px; background: #FAFDFB; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #E8F1EA; gap: 10px; }
+    .row:last-child { border-bottom: none; }
+    .row-lbl { font-size: 11px; font-weight: 700; color: #5C6F62; }
+    .row-val { font-size: 13px; font-weight: 800; color: #16241B; text-align: right; }
+    .qr-panel { width: 196px; flex-shrink: 0; border: 1.5px dashed #86EFAC; border-radius: 14px; padding: 12px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .qr-caption { font-size: 10px; font-weight: 800; color: #1B5E20; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 8px; }
+    .qr-sub { font-size: 10px; color: #5C6F62; margin-top: 2px; }
+    .note-box { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 12px; color: #334155; }
+    .ftr { padding: 11px 20px; text-align: center; font-size: 11px; color: #5C6F62; background: #F4FAF5; border-top: 1px solid #E5EFE7; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <div>
+        <div class="badge">${escapeHtml(t.passportCardHeader)}</div>
+        <h1 class="crop">${escapeHtml(passport.cropName)}</h1>
+        ${farmName ? `<div class="farm">${escapeHtml(farmName)}</div>` : ''}
+      </div>
+      <div class="code-box">
+        <div class="code-lbl">${escapeHtml(t.passportCodeLabel)}</div>
+        <div class="code-val">${escapeHtml(passport.passportCode)}</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="phi-banner">
+        <div class="phi-pill">${escapeHtml(phiTheme.title)}</div>
+        ${sprayInfoLine ? `<div class="phi-detail">${escapeHtml(t.passportLastSprayLabel)}: ${sprayInfoLine}</div>` : `<div class="phi-detail">${escapeHtml(t.passportPhiNoSpraySub)}</div>`}
+      </div>
+
+      <div class="grid">
+        <div class="details">
+          <div class="row">
+            <span class="row-lbl">${escapeHtml(t.prebookGradeLabel)}</span>
+            <span class="row-val">${escapeHtml(gLabel)}</span>
+          </div>
+          <div class="row">
+            <span class="row-lbl">${escapeHtml(t.passportQtyLabel)}</span>
+            <span class="row-val">${escapeHtml(passport.quantity)} ${escapeHtml(uLabel)}</span>
+          </div>
+          <div class="row">
+            <span class="row-lbl">${escapeHtml(t.passportHarvestDateLabel)}</span>
+            <span class="row-val">${escapeHtml(formattedHarvest)}</span>
+          </div>
+          <div class="row">
+            <span class="row-lbl">${escapeHtml(t.passportFarmerLabel)}</span>
+            <span class="row-val">${escapeHtml(passport.farmerName)}</span>
+          </div>
+          <div class="row">
+            <span class="row-lbl">${escapeHtml(t.passportVillageLabel)}</span>
+            <span class="row-val">${escapeHtml(passport.villageLocation)}</span>
+          </div>
+          ${
+            passport.contactPhone
+              ? `<div class="row">
+            <span class="row-lbl">${escapeHtml(t.prebookContactLabel)}</span>
+            <span class="row-val">${escapeHtml(passport.contactPhone)}</span>
+          </div>`
+              : ''
+          }
+        </div>
+
+        <div class="qr-panel">
+          ${qrSvg || `<div style="font-family:monospace;font-size:12px;font-weight:800;padding:12px;border:1px solid #CBE0CF;border-radius:8px;">${escapeHtml(passport.passportCode)}</div>`}
+          <div class="qr-caption">${escapeHtml(t.passportScanToVerify)}</div>
+          <div class="qr-sub">${escapeHtml(passport.passportCode)}</div>
+        </div>
+      </div>
+
+      ${passport.note ? `<div class="note-box"><strong>${escapeHtml(t.notes)}:</strong> ${escapeHtml(passport.note)}</div>` : ''}
+    </div>
+
+    <div class="ftr">${escapeHtml(t.webReceiptPoweredBy)} &middot; ${escapeHtml(t.passportCrateStickerHint)}</div>
+  </div>
+</body>
+</html>`;
+}
+
+export async function shareSafeHarvestPassportPdf(params: {
+  passport: SafeHarvestPassport;
+  farmName?: string;
+  locale: string;
+  t: Copy;
+  language: Language;
+}): Promise<void> {
+  const html = buildSafeHarvestPassportCardHtml(params);
+
+  if (Platform.OS === 'web') {
+    printHtmlOnWeb(html);
+    return;
+  }
+
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const baseDir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+  let finalUri = uri;
+
+  if (baseDir) {
+    const safeCrop = sanitizeFilenamePart(params.passport.cropName);
+    const safeCode = sanitizeFilenamePart(params.passport.passportCode);
+    const namedUri = `${baseDir}BhoomiShakti-Passport-${safeCrop}-${safeCode}.pdf`;
+    try {
+      await FileSystem.deleteAsync(namedUri, { idempotent: true });
+      await FileSystem.moveAsync({ from: uri, to: namedUri });
+      finalUri = namedUri;
+    } catch {
+      finalUri = uri;
+    }
+  }
+
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) {
+    throw new Error(params.t.exportSharingUnavailable);
+  }
+
+  await Sharing.shareAsync(finalUri, {
+    mimeType: 'application/pdf',
+    dialogTitle: params.t.passportPdfDialogTitle,
     UTI: 'com.adobe.pdf',
   });
 }

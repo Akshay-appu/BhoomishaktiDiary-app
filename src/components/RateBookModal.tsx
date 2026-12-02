@@ -9,7 +9,6 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -24,12 +23,12 @@ import {
   type RateBookItem,
   type RateBookUnit,
 } from '../db/rateBookRepo';
+import { useStopVoiceOnHide } from '../hooks/useVoiceInput';
 import type { Copy, Language } from '../i18n/copy';
 import { shared } from '../styles/shared';
 import { DANGER, GREEN, INK, LIGHT_GREEN, MUTED } from '../theme';
-import { extractSpokenPrice, sanitizeTypedPrice } from '../utils/billing';
 import { formatINR, parseAmount } from '../utils/format';
-import { FormField, VoiceMicButton } from './FormField';
+import { FormField, VoiceTextInput } from './FormField';
 
 export function getRateBookUnitLabel(unit: RateBookUnit, t: Copy): string {
   switch (unit) {
@@ -73,6 +72,7 @@ export function RateBookModal({
     insets.top,
     Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0
   );
+  useStopVoiceOnHide(visible);
 
   const [items, setItems] = useState<RateBookItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -82,6 +82,7 @@ export function RateBookModal({
   const [unit, setUnit] = useState<RateBookUnit>('kg');
   const [retailText, setRetailText] = useState('');
   const [wholesaleText, setWholesaleText] = useState('');
+  const [costText, setCostText] = useState('');
   const [formError, setFormError] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -122,6 +123,7 @@ export function RateBookModal({
     setUnit('kg');
     setRetailText('');
     setWholesaleText('');
+    setCostText('');
     setFormError('');
   };
 
@@ -131,6 +133,7 @@ export function RateBookModal({
     setUnit(item.unit);
     setRetailText(item.retailPrice > 0 ? String(item.retailPrice) : '');
     setWholesaleText(item.wholesalePrice > 0 ? String(item.wholesalePrice) : '');
+    setCostText(item.costPrice != null && item.costPrice > 0 ? String(item.costPrice) : '');
     setFormError('');
     setToastMsg('');
     setConfirmDeleteId(null);
@@ -150,6 +153,7 @@ export function RateBookModal({
     }
     const retailPrice = parseAmount(retailText) ?? 0;
     const wholesalePrice = parseAmount(wholesaleText) ?? 0;
+    const parsedCost = parseAmount(costText) ?? 0;
     if (retailPrice <= 0 && wholesalePrice <= 0) {
       setFormError(t.rateBookRateRequired);
       return;
@@ -166,6 +170,7 @@ export function RateBookModal({
           unit,
           retailPrice,
           wholesalePrice,
+          costPrice: parsedCost > 0 ? parsedCost : null,
         },
         workspaceId
       );
@@ -208,6 +213,40 @@ export function RateBookModal({
     setConfirmDeleteId(null);
     onClose();
   };
+
+  const activeUnitLabel = getRateBookUnitLabel(unit, t);
+  const draftCostVal = parseAmount(costText) ?? 0;
+  const draftRetailVal = parseAmount(retailText) ?? 0;
+  const draftWholesaleVal = parseAmount(wholesaleText) ?? 0;
+  const marginPreviews: {
+    key: string;
+    tierLabel: string | null;
+    marginAmt: number;
+    marginPct: number;
+  }[] = [];
+  if (draftCostVal > 0) {
+    const showTierPrefix = draftRetailVal > 0 && draftWholesaleVal > 0;
+    if (draftRetailVal > 0) {
+      const diff = Math.round((draftRetailVal - draftCostVal) * 100) / 100;
+      const pct = Math.round((diff / draftRetailVal) * 100);
+      marginPreviews.push({
+        key: 'retail',
+        tierLabel: showTierPrefix ? t.pricingTierRetail : null,
+        marginAmt: diff,
+        marginPct: pct,
+      });
+    }
+    if (draftWholesaleVal > 0) {
+      const diff = Math.round((draftWholesaleVal - draftCostVal) * 100) / 100;
+      const pct = Math.round((diff / draftWholesaleVal) * 100);
+      marginPreviews.push({
+        key: 'wholesale',
+        tierLabel: showTierPrefix ? t.pricingTierWholesale : null,
+        marginAmt: diff,
+        marginPct: pct,
+      });
+    }
+  }
 
   return (
     <Modal
@@ -338,61 +377,111 @@ export function RateBookModal({
               <View style={styles.ratesRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.fieldLabel}>{t.rateBookRetailRateLabel}</Text>
-                  <View style={styles.rateInputWrap}>
-                    <Text style={styles.rupeePrefix}>₹</Text>
-                    <TextInput
-                      value={retailText}
-                      onChangeText={v => {
-                        setRetailText(sanitizeTypedPrice(v));
-                        if (formError) setFormError('');
-                      }}
-                      placeholder="0"
-                      placeholderTextColor="#94A3B8"
-                      keyboardType="decimal-pad"
-                      style={styles.rateInput}
-                      maxLength={10}
-                    />
-                    <VoiceMicButton
-                      value=""
-                      onChangeText={spoken => {
-                        const extracted = extractSpokenPrice(spoken);
-                        if (extracted) setRetailText(extracted);
-                      }}
-                      language={language}
-                      compact
-                      onStatusChange={setVoiceStatus}
-                    />
-                  </View>
+                  <VoiceTextInput
+                    value={retailText}
+                    onChangeText={v => {
+                      setRetailText(v);
+                      if (formError) setFormError('');
+                    }}
+                    placeholder="0"
+                    placeholderTextColor="#94A3B8"
+                    numericMode="decimal"
+                    language={language}
+                    maxLength={10}
+                    compact
+                    onStatusChange={setVoiceStatus}
+                    leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                    containerStyle={styles.rateInputWrap}
+                    inputStyle={styles.rateInput}
+                  />
                 </View>
 
                 <View style={{ flex: 1 }}>
                   <Text style={styles.fieldLabel}>{t.rateBookWholesaleRateLabel}</Text>
-                  <View style={styles.rateInputWrap}>
-                    <Text style={styles.rupeePrefix}>₹</Text>
-                    <TextInput
-                      value={wholesaleText}
-                      onChangeText={v => {
-                        setWholesaleText(sanitizeTypedPrice(v));
-                        if (formError) setFormError('');
-                      }}
-                      placeholder="0"
-                      placeholderTextColor="#94A3B8"
-                      keyboardType="decimal-pad"
-                      style={styles.rateInput}
-                      maxLength={10}
-                    />
-                    <VoiceMicButton
-                      value=""
-                      onChangeText={spoken => {
-                        const extracted = extractSpokenPrice(spoken);
-                        if (extracted) setWholesaleText(extracted);
-                      }}
-                      language={language}
-                      compact
-                      onStatusChange={setVoiceStatus}
-                    />
+                  <VoiceTextInput
+                    value={wholesaleText}
+                    onChangeText={v => {
+                      setWholesaleText(v);
+                      if (formError) setFormError('');
+                    }}
+                    placeholder="0"
+                    placeholderTextColor="#94A3B8"
+                    numericMode="decimal"
+                    language={language}
+                    maxLength={10}
+                    compact
+                    onStatusChange={setVoiceStatus}
+                    leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                    containerStyle={styles.rateInputWrap}
+                    inputStyle={styles.rateInput}
+                  />
+                </View>
+              </View>
+
+              {/* Optional Owner-Only Buy / Cost Price Input + Live Margin Preview */}
+              <View style={styles.costBox}>
+                <View style={styles.costHeaderRow}>
+                  <Text style={[styles.fieldLabel, { marginTop: 0, marginBottom: 0 }]}>
+                    {t.rateBookCostPriceLabel}
+                  </Text>
+                  <View style={styles.ownerOnlyPill}>
+                    <Ionicons name="lock-closed-outline" size={11} color="#92400E" />
+                    <Text style={styles.ownerOnlyPillText}>{t.rateBookOwnerOnlyBadge}</Text>
                   </View>
                 </View>
+
+                <VoiceTextInput
+                  value={costText}
+                  onChangeText={v => {
+                    setCostText(v);
+                    if (formError) setFormError('');
+                  }}
+                  placeholder={t.rateBookCostPricePlaceholder}
+                  placeholderTextColor="#94A3B8"
+                  numericMode="decimal"
+                  language={language}
+                  maxLength={10}
+                  compact
+                  onStatusChange={setVoiceStatus}
+                  leftAdornment={<Text style={styles.rupeePrefix}>₹</Text>}
+                  containerStyle={styles.rateInputWrap}
+                  inputStyle={styles.rateInput}
+                />
+
+                {marginPreviews.length > 0 && (
+                  <View style={styles.marginPreviewStack}>
+                    {marginPreviews.map(mp => {
+                      const isLoss = mp.marginAmt < 0;
+                      const formattedLine = t.rateBookMarginPreview
+                        .replace('{amount}', formatINR(mp.marginAmt))
+                        .replace('{unit}', activeUnitLabel)
+                        .replace('{pct}', String(mp.marginPct));
+                      return (
+                        <View
+                          key={mp.key}
+                          style={[
+                            styles.marginPreviewChip,
+                            isLoss && styles.marginPreviewChipLoss,
+                          ]}
+                        >
+                          <Ionicons
+                            name={isLoss ? 'warning-outline' : 'trending-up-outline'}
+                            size={13}
+                            color={isLoss ? '#B45309' : GREEN}
+                          />
+                          <Text
+                            style={[
+                              styles.marginPreviewText,
+                              isLoss && styles.marginPreviewTextLoss,
+                            ]}
+                          >
+                            {mp.tierLabel ? `${mp.tierLabel} · ${formattedLine}` : formattedLine}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
               </View>
 
               {!!formError && (
@@ -471,6 +560,14 @@ export function RateBookModal({
                                 {t.pricingTierWholesale}: {formatINR(item.wholesalePrice)}
                               </Text>
                             </View>
+                            {item.costPrice != null && item.costPrice > 0 && (
+                              <View style={styles.costBadge}>
+                                <Ionicons name="lock-closed-outline" size={10} color="#92400E" />
+                                <Text style={styles.costBadgeText}>
+                                  {t.rateBookCostShort}: {formatINR(item.costPrice)}
+                                </Text>
+                              </View>
+                            )}
                           </View>
                         </View>
 
@@ -827,6 +924,82 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: '#1E40AF',
+  },
+  costBox: {
+    marginTop: 12,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: 12,
+    padding: 10,
+    gap: 8,
+  },
+  costHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  ownerOnlyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  ownerOnlyPillText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#92400E',
+  },
+  marginPreviewStack: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  marginPreviewChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  marginPreviewChipLoss: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#F59E0B',
+  },
+  marginPreviewText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: GREEN,
+  },
+  marginPreviewTextLoss: {
+    color: '#B45309',
+  },
+  costBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  costBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400E',
   },
   itemActions: {
     flexDirection: 'row',

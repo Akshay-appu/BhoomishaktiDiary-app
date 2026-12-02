@@ -50,6 +50,9 @@ export type SharedCustomerBillPayload = {
   containerDepositPerUnit?: number;
   containerDepositTotal?: number;
   containerReturnBy?: string;
+  walletUsed?: number;
+  walletCredited?: number;
+  walletBalanceAfter?: number;
 };
 
 type CompactBillPayload = {
@@ -74,6 +77,9 @@ type CompactBillPayload = {
   cd?: number;
   cdt?: number;
   cr?: string;
+  wu?: number;
+  wc?: number;
+  wb?: number;
 };
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -186,6 +192,16 @@ export function encodeBillReceiptPayload(payload: SharedCustomerBillPayload): st
           ...(payload.containerReturnBy?.trim() ? { cr: payload.containerReturnBy.trim() } : {}),
         }
       : {}),
+    ...(payload.walletUsed != null && payload.walletUsed > 0
+      ? { wu: r2(payload.walletUsed) }
+      : {}),
+    ...(payload.walletCredited != null && payload.walletCredited > 0
+      ? { wc: r2(payload.walletCredited) }
+      : {}),
+    ...(payload.walletBalanceAfter != null &&
+    ((payload.walletUsed ?? 0) > 0 || (payload.walletCredited ?? 0) > 0)
+      ? { wb: r2(Math.max(0, payload.walletBalanceAfter)) }
+      : {}),
   };
   return bytesToBase64Url(encodeUtf8Bytes(JSON.stringify(compact)));
 }
@@ -260,6 +276,10 @@ export function decodeBillReceiptPayload(encoded: string): SharedCustomerBillPay
       containerDepositTotal:
         typeof parsed.cdt === 'number' && Number.isFinite(parsed.cdt) ? parsed.cdt : 0,
       containerReturnBy: typeof parsed.cr === 'string' && parsed.cr.trim() ? parsed.cr.trim() : undefined,
+      walletUsed: typeof parsed.wu === 'number' && Number.isFinite(parsed.wu) ? parsed.wu : 0,
+      walletCredited: typeof parsed.wc === 'number' && Number.isFinite(parsed.wc) ? parsed.wc : 0,
+      walletBalanceAfter:
+        typeof parsed.wb === 'number' && Number.isFinite(parsed.wb) ? parsed.wb : undefined,
     };
   } catch {
     return null;
@@ -353,18 +373,20 @@ export function buildUpiPaymentUri(params: {
   );
 }
 
-// Convert Kannada (೦-೯) and Devanagari (०-९) numerals to ASCII digits
-function normalizeIndicDigits(raw: string): string {
-  return raw.replace(/[\u0CE6-\u0CEF\u0966-\u096F]/g, ch => {
-    const code = ch.charCodeAt(0);
-    if (code >= 0x0ce6 && code <= 0x0cef) {
-      return String(code - 0x0ce6);
+// Convert Kannada (೦-೯), Telugu (౦-౯), Tamil (௦-௯), Malayalam (൦-൯), and Devanagari (०-९) numerals to ASCII digits
+export function normalizeIndicDigits(raw: string): string {
+  return raw.replace(
+    /[\u0CE6-\u0CEF\u0C66-\u0C6F\u0BE6-\u0BEF\u0D66-\u0D6F\u0966-\u096F]/g,
+    ch => {
+      const code = ch.charCodeAt(0);
+      if (code >= 0x0ce6 && code <= 0x0cef) return String(code - 0x0ce6); // Kannada
+      if (code >= 0x0c66 && code <= 0x0c6f) return String(code - 0x0c66); // Telugu
+      if (code >= 0x0be6 && code <= 0x0bef) return String(code - 0x0be6); // Tamil
+      if (code >= 0x0d66 && code <= 0x0d6f) return String(code - 0x0d66); // Malayalam
+      if (code >= 0x0966 && code <= 0x096f) return String(code - 0x0966); // Devanagari
+      return ch;
     }
-    if (code >= 0x0966 && code <= 0x096f) {
-      return String(code - 0x0966);
-    }
-    return ch;
-  });
+  );
 }
 
 const SPOKEN_NUMBER_WORDS: Record<string, number> = {
@@ -378,17 +400,54 @@ const SPOKEN_NUMBER_WORDS: Record<string, number> = {
   // Kannada common words
   'ಸೊನ್ನೆ': 0, 'ಒಂದು': 1, 'ಎರಡು': 2, 'ಮೂರು': 3, 'ನಾಲ್ಕು': 4, 'ಐದು': 5,
   'ಆರು': 6, 'ಏಳು': 7, 'ಎಂಟು': 8, 'ಒಂಬತ್ತು': 9, 'ಹತ್ತು': 10,
-  'ಹದಿನೈದು': 15, 'ಇಪ್ಪತ್ತು': 20, 'ಇಪ್ಪತ್ತೈದು': 25, 'ಮೂವತ್ತು': 30,
-  'ನಲವತ್ತು': 40, 'ಐವತ್ತು': 50, 'ಅರವತ್ತು': 60, 'ಎಪ್ಪತ್ತು': 70,
-  'ಎಂಬತ್ತು': 80, 'ತೊಂಬತ್ತು': 90, 'ನೂರು': 100, 'ಇನ್ನೂರು': 200,
-  'ಮುನ್ನೂರು': 300, 'ನಾಲ್ಕುನೂರು': 400, 'ಐನೂರು': 500, 'ಆರುನೂರು': 600,
+  'ಹನ್ನೊಂದು': 11, 'ಹನ್ನೆರಡು': 12, 'ಹದಿಮೂರು': 13, 'ಹದಿನಾಲ್ಕು': 14,
+  'ಹದಿನೈದು': 15, 'ಹದಿನಾರು': 16, 'ಹದಿನೇಳು': 17, 'ಹದಿನೆಂಟು': 18, 'ಹತ್ತೊಂಬತ್ತು': 19,
+  'ಇಪ್ಪತ್ತು': 20, 'ಇಪ್ಪತ್ತೈದು': 25, 'ಮೂವತ್ತು': 30, 'ಮೂವತ್ತೈದು': 35,
+  'ನಲವತ್ತು': 40, 'ನಲವತ್ತೈದು': 45, 'ಐವತ್ತು': 50, 'ಐವತ್ತೈದು': 55,
+  'ಅರವತ್ತು': 60, 'ಅರವತ್ತೈದು': 65, 'ಎಪ್ಪತ್ತು': 70, 'ಎಪ್ಪತ್ತೈದು': 75,
+  'ಎಂಬತ್ತು': 80, 'ಎಂಬತ್ತೈದು': 85, 'ತೊಂಬತ್ತು': 90, 'ತೊಂಬತ್ತೈದು': 95,
+  'ನೂರು': 100, 'ನೂರಾ': 100, 'ಇನ್ನೂರು': 200, 'ಇನ್ನೂರಾ': 200,
+  'ಮುನ್ನೂರು': 300, 'ಮುನ್ನೂರಾ': 300, 'ನಾಲ್ಕುನೂರು': 400, 'ನಾನೂರು': 400,
+  'ಐನೂರು': 500, 'ಐನೂರಾ': 500, 'ಆರುನೂರು': 600,
   'ಏಳುನೂರು': 700, 'ಎಂಟುನೂರು': 800, 'ಒಂಬೈನೂರು': 900, 'ಸಾವಿರ': 1000,
+  'ಅರ್ಧ': 0.5, 'ಒಂದೂವರೆ': 1.5, 'ಎರಡೂವರೆ': 2.5,
   // Hindi common words
   'शून्य': 0, 'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5,
-  'छह': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10, 'पंद्रह': 15,
-  'बीस': 20, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40, 'पचास': 50,
-  'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'सौ': 100,
-  'डेढ़': 150, 'ढाई': 250, 'हजार': 1000, 'हज़ार': 1000,
+  'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
+  'ग्यारह': 11, 'बारह': 12, 'तेरह': 13, 'चौदह': 14, 'पंद्रह': 15,
+  'सोलह': 16, 'सत्रह': 17, 'अठारह': 18, 'उन्नीस': 19,
+  'बीस': 20, 'पच्चीस': 25, 'तीस': 30, 'पैंतीस': 35,
+  'चालीस': 40, 'पैंतालीस': 45, 'पचास': 50, 'पचपन': 55,
+  'साठ': 60, 'पैंसठ': 65, 'सत्तर': 70, 'पचहत्तर': 75,
+  'अस्सी': 80, 'पचासी': 85, 'नब्बे': 90, 'पचानवे': 95,
+  'सौ': 100, 'डेढ़': 150, 'ढाई': 250, 'हजार': 1000, 'हज़ार': 1000,
+  'आधा': 0.5,
+  // Telugu common words
+  'సున్నా': 0, 'ఒకటి': 1, 'ఒక': 1, 'రెండు': 2, 'మూడు': 3, 'నాలుగు': 4, 'ఐదు': 5,
+  'ఆరు': 6, 'ఏడు': 7, 'ఎనిమిది': 8, 'తొమ్మిది': 9, 'పది': 10,
+  'పదకొండు': 11, 'పన్నెండు': 12, 'పదమూడు': 13, 'పద్నాలుగు': 14, 'పదిహేను': 15,
+  'పదహారు': 16, 'పదిహేడు': 17, 'పద్దెనిమిది': 18, 'పంతొమ్మిది': 19,
+  'ఇరవై': 20, 'ఇరవైఐదు': 25, 'ముప్పై': 30, 'నలభై': 40, 'యాభై': 50,
+  'అరవై': 60, 'డెబ్బై': 70, 'ఎనభై': 80, 'తొంభై': 90,
+  'వంద': 100, 'నూరు': 100, 'రెండువందలు': 200, 'మూడువందలు': 300,
+  'నాలుగువందలు': 400, 'ఐదువందలు': 500, 'వేయి': 1000, 'వెయ్యి': 1000, 'అర': 0.5,
+  // Tamil common words
+  'பூஜ்ஜியம்': 0, 'சுழியம்': 0, 'ஒன்று': 1, 'ஒரு': 1, 'இரண்டு': 2, 'ரெண்டு': 2,
+  'மூன்று': 3, 'மூணு': 3, 'நான்கு': 4, 'நாலு': 4, 'ஐந்து': 5, 'அஞ்சு': 5,
+  'ஆறு': 6, 'ஏழு': 7, 'எட்டு': 8, 'ஒன்பது': 9, 'பத்து': 10,
+  'பதினொன்று': 11, 'பன்னிரண்டு': 12, 'பதிமூன்று': 13, 'பதினான்கு': 14, 'பதினைந்து': 15,
+  'இருபது': 20, 'இருபத்தைந்து': 25, 'முப்பது': 30, 'நாற்பது': 40, 'ஐம்பது': 50,
+  'அறுபது': 60, 'எழுபது': 70, 'எண்பது': 80, 'தொண்ணூறு': 90,
+  'நூறு': 100, 'நூற்று': 100, 'இருநூறு': 200, 'முந்நூறு': 300, 'நானூறு': 400,
+  'ஐநூறு': 500, 'ஆயிரம்': 1000, 'அரை': 0.5,
+  // Malayalam common words
+  'പൂജ്യം': 0, 'ഒന്ന്': 1, 'ഒരു': 1, 'രണ്ട്': 2, 'മൂന്ന്': 3, 'നാല്': 4, 'അഞ്ച്': 5,
+  'ആറ്': 6, 'ഏഴ്': 7, 'എട്ട്': 8, 'ഒമ്പത്': 9, 'ഒൻപത്': 9, 'പത്ത്': 10,
+  'പതിനൊന്ന്': 11, 'പന്ത്രണ്ട്': 12, 'പതിമൂന്ന്': 13, 'പതിനാല്': 14, 'പതിനഞ്ച്': 15,
+  'ഇരുപത്': 20, 'ഇരുപത്തിയഞ്ച്': 25, 'മുപ്പത്': 30, 'നാല്പത്': 40, 'അമ്പത്': 50,
+  'അറുപത്': 60, 'എഴുപത്': 70, 'എൺപത്': 80, 'തൊണ്ണൂറ്': 90,
+  'നൂറ്': 100, 'ഇരുന്നൂറ്': 200, 'മുന്നൂറ്': 300, 'നാനൂറ്': 400,
+  'അഞ്ഞൂറ്': 500, 'ആയിരം': 1000, 'അര': 0.5,
 };
 
 const MULTIPLIER_WORDS: Record<string, number> = {
@@ -399,6 +458,15 @@ const MULTIPLIER_WORDS: Record<string, number> = {
   'सौ': 100,
   'हजार': 1000,
   'हज़ार': 1000,
+  'వంద': 100,
+  'వందలు': 100,
+  'వేయి': 1000,
+  'వెయ్యి': 1000,
+  'వేలు': 1000,
+  'நூறு': 100,
+  'ஆயிரம்': 1000,
+  'നൂറ്': 100,
+  'ആയിരം': 1000,
 };
 
 /**
@@ -478,4 +546,99 @@ export function sanitizeTypedPrice(raw: string): string {
     cleaned = cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
   }
   return cleaned;
+}
+
+const PHONE_DIGIT_WORDS: Record<string, string> = {
+  // English
+  zero: '0', oh: '0', o: '0', one: '1', two: '2', three: '3', four: '4',
+  five: '5', six: '6', seven: '7', eight: '8', nine: '9',
+  // Kannada
+  'ಸೊನ್ನೆ': '0', 'ಒಂದು': '1', 'ಎರಡು': '2', 'ಮೂರು': '3', 'ನಾಲ್ಕು': '4',
+  'ಐದು': '5', 'ಆರು': '6', 'ಏಳು': '7', 'ಎಂಟು': '8', 'ಒಂಬತ್ತು': '9',
+  // Hindi
+  'शून्य': '0', 'जीरो': '0', 'एक': '1', 'दो': '2', 'तीन': '3', 'चार': '4',
+  'पांच': '5', 'पाँच': '5', 'छह': '6', 'छः': '6', 'सात': '7', 'आठ': '8', 'नौ': '9',
+  // Telugu
+  'సున్నా': '0', 'ఒకటి': '1', 'రెండు': '2', 'మూడు': '3', 'నాలుగు': '4',
+  'ఐదు': '5', 'ఆరు': '6', 'ఏడు': '7', 'ఎనిమిది': '8', 'తొమ్మిది': '9',
+  // Tamil
+  'பூஜ்ஜியம்': '0', 'சுழியம்': '0', 'ஒன்று': '1', 'இரண்டு': '2', 'ரெண்டு': '2',
+  'மூன்று': '3', 'மூணு': '3', 'நான்கு': '4', 'நாலு': '4', 'ஐந்து': '5', 'அஞ்சு': '5',
+  'ஆறு': '6', 'ஏழு': '7', 'எட்டு': '8', 'ஒன்பது': '9',
+  // Malayalam
+  'പൂജ്യം': '0', 'ഒന്ന്': '1', 'രണ്ട്': '2', 'മൂന്ന്': '3', 'നാല്': '4',
+  'അഞ്ച്': '5', 'ആറ്': '6', 'ഏഴ്': '7', 'എട്ട്': '8', 'ഒമ്പത്': '9', 'ഒൻപത്': '9',
+};
+
+/**
+ * Extracts a clean phone digit string from typed or voice-transcribed EN/KN/TE/TA/ML/HI text.
+ * Supports ASCII digits, Kannada/Telugu/Tamil/Malayalam/Devanagari numerals, spoken single-digit words,
+ * and Indian English "double <digit>" / "triple <digit>" phrasing.
+ */
+export function extractSpokenPhone(raw: string): string {
+  const normalized = normalizeIndicDigits(raw).trim();
+  if (!normalized) return '';
+
+  const hasLeadingPlus =
+    normalized.startsWith('+') ||
+    /^(?:plus|ಪ್ಲಸ್|प्लस|ప్లస్|பிளஸ்|പ്ലസ്)\b/i.test(normalized);
+
+  const tokens = normalized
+    .toLowerCase()
+    .replace(/[(),\-./]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  let digits = '';
+  let repeatCount = 1;
+
+  for (const token of tokens) {
+    if (
+      token === 'plus' ||
+      token === '+' ||
+      token === 'ಪ್ಲಸ್' ||
+      token === 'प्लस' ||
+      token === 'ప్లస్' ||
+      token === 'பிளஸ்' ||
+      token === 'പ്ലസ്'
+    ) {
+      continue;
+    }
+    if (token === 'double') {
+      repeatCount = 2;
+      continue;
+    }
+    if (token === 'triple') {
+      repeatCount = 3;
+      continue;
+    }
+
+    const strippedDigits = token.replace(/[^0-9]/g, '');
+    if (strippedDigits) {
+      if (repeatCount > 1 && strippedDigits.length === 1) {
+        digits += strippedDigits.repeat(repeatCount);
+      } else {
+        digits += strippedDigits;
+      }
+      repeatCount = 1;
+      continue;
+    }
+
+    if (token in PHONE_DIGIT_WORDS) {
+      digits += PHONE_DIGIT_WORDS[token].repeat(repeatCount);
+      repeatCount = 1;
+      continue;
+    }
+
+    if (token in SPOKEN_NUMBER_WORDS) {
+      const val = SPOKEN_NUMBER_WORDS[token];
+      if (Number.isInteger(val) && val >= 0 && val < 100) {
+        digits += String(val);
+      }
+      repeatCount = 1;
+    }
+  }
+
+  if (!digits) return '';
+  return hasLeadingPlus ? `+${digits}` : digits;
 }

@@ -7,6 +7,7 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
+import * as Linking from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SQLite from 'expo-sqlite';
 import * as WebBrowser from 'expo-web-browser';
@@ -29,13 +30,18 @@ import { useSync } from './src/hooks/useSync';
 import { useAccountDeletion } from './src/hooks/useAccountDeletion';
 import { useWorkspaces } from './src/hooks/useWorkspaces';
 import { AuthScreen } from './src/screens/AuthScreen';
+import { AccountHubModal } from './src/screens/AccountHubModal';
 import { DeleteAccountModal } from './src/screens/DeleteAccountModal';
 import { ExportReportModal } from './src/components/ExportReportModal';
+import { AppLanguageDropdown } from './src/components/LanguageDropdown';
+import { MuddyHandsVoiceModal } from './src/components/MuddyHandsVoiceModal';
+import { OwnerLockModal } from './src/components/OwnerLockModal';
 import { WebBillReceiptView } from './src/components/WebBillReceiptView';
 import { QuickBillModal } from './src/screens/QuickBillModal';
 import { openDatabase, Crop, Entry, FinanceEntry, Harvest, MarketRecord, Plot } from './src/db/schema';
 import { BackupData } from './src/db/backupRepo';
-import { copy, Language, languages } from './src/i18n/copy';
+import { copy, Language } from './src/i18n/copy';
+import { getSpeechLocale } from './src/i18n/languageUtils';
 import { seasonLabel } from './src/i18n/vocab';
 import { ActivityFormModal } from './src/screens/ActivityFormModal';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -46,6 +52,11 @@ import { MoreScreen } from './src/screens/MoreScreen';
 import { shared } from './src/styles/shared';
 import { GREEN } from './src/theme';
 import { useGoogleDriveAuth } from './src/services/googleDriveAuth';
+import {
+  getOwnerLockConfig,
+  shouldPromptOwnerLock,
+  subscribeOwnerLockConfig,
+} from './src/services/ownerLock';
 import {
   rescheduleAllActiveRemindersForLanguage,
   setupNotificationChannels,
@@ -137,6 +148,11 @@ function MainApp() {
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showQuickBill, setShowQuickBill] = useState(false);
+  const [showMuddyHandsVoice, setShowMuddyHandsVoice] = useState(false);
+  const [muddyHandsAutoStart, setMuddyHandsAutoStart] = useState(false);
+  const [showAccountHub, setShowAccountHub] = useState(false);
+  const [showAccountLockModal, setShowAccountLockModal] = useState(false);
+  const [ownerLockEnabled, setOwnerLockEnabled] = useState(false);
 
   const { isMobile, lg, horizontalPadding, gridColumns, cardWidth, contentMaxWidth } = useResponsive();
   const { webAlert, setWebAlert, showAlert } = useCrossPlatformAlert();
@@ -206,6 +222,75 @@ function MainApp() {
       void setupNotificationChannels();
     }, 300);
     return () => clearTimeout(channelTimer);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void getOwnerLockConfig().then(cfg => {
+      if (alive) setOwnerLockEnabled(cfg.enabled);
+    });
+    const unsubscribe = subscribeOwnerLockConfig(cfg => {
+      if (alive) setOwnerLockEnabled(cfg.enabled);
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    const triggerIfMuddyHands = (url: string | null | undefined) => {
+      if (!isMuddyHandsDeepLink(url)) return;
+      setMuddyHandsAutoStart(true);
+      setShowMuddyHandsVoice(true);
+    };
+
+    let alive = true;
+    void Linking.getInitialURL()
+      .then(initialUrl => {
+        if (!alive) return;
+        triggerIfMuddyHands(initialUrl);
+      })
+      .catch(() => {});
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      triggerIfMuddyHands(window.location.href);
+    }
+
+    const sub = Linking.addEventListener('url', event => {
+      triggerIfMuddyHands(event.url);
+    });
+
+    const handleWebHashChange = () => {
+      if (typeof window !== 'undefined') {
+        triggerIfMuddyHands(window.location.href);
+      }
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('hashchange', handleWebHashChange);
+    }
+
+    return () => {
+      alive = false;
+      sub.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('hashchange', handleWebHashChange);
+      }
+    };
+  }, []);
+
+  const openMuddyHandsManual = useCallback(() => {
+    setMuddyHandsAutoStart(false);
+    setShowMuddyHandsVoice(true);
+  }, []);
+
+  const handleOpenAccountHub = useCallback(async () => {
+    const needsUnlock = await shouldPromptOwnerLock();
+    if (needsUnlock) {
+      setShowAccountLockModal(true);
+      return;
+    }
+    setShowAccountHub(true);
   }, []);
 
   useEffect(() => {
@@ -357,7 +442,7 @@ function MainApp() {
   const workspaceName = activeWorkspace?.name ?? 'Default Workspace';
 
   const dateLabel = new Date().toLocaleDateString(
-    language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN',
+    getSpeechLocale(language),
     { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
   );
 
@@ -373,7 +458,11 @@ function MainApp() {
   }
 
   return (
-    <LanguageProvider language={language} setLanguage={setLanguage}>
+    <LanguageProvider
+      language={language}
+      setLanguage={setLanguage}
+      farmProfileState={profile.profile?.state}
+    >
       <SafeAreaView edges={['left', 'right']} style={shared.safe} onLayout={hideSplashIfReady}>
         <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
         <View style={[
@@ -402,16 +491,27 @@ function MainApp() {
               <Text style={[shared.brand, lg && shared.brandLg]} numberOfLines={1}>BS DIARY</Text>
               <Text style={[shared.brandSub, lg && shared.brandSubLg]} numberOfLines={1} ellipsizeMode="tail">BhoomiShakti · {t.tagline}</Text>
             </View>
+            <AppLanguageDropdown
+              language={language}
+              onSelect={setLanguage}
+              variant="header"
+            />
             <TouchableOpacity
-              style={shared.langButton}
-              onPress={() => {
-                const next: Language = language === 'en' ? 'kn' : language === 'kn' ? 'hi' : 'en';
-                setLanguage(next);
-              }}
+              style={shared.accountButton}
+              onPress={() => void handleOpenAccountHub()}
               accessibilityRole="button"
-              accessibilityLabel={`Change language, current is ${languages[language]}`}
+              accessibilityLabel={t.accountHeaderBtnLabel}
             >
-              <Text style={shared.langButtonText}>{languages[language]}</Text>
+              <Ionicons
+                name={ownerLockEnabled ? 'shield-checkmark-outline' : 'person-circle-outline'}
+                size={21}
+                color={GREEN}
+              />
+              {ownerLockEnabled && (
+                <View style={shared.accountLockDot}>
+                  <Ionicons name="lock-closed" size={8} color="#FFFFFF" />
+                </View>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -446,6 +546,7 @@ function MainApp() {
             onOpenExport={() => setShowExportModal(true)}
             onOpenMarket={openMarketLedger}
             onOpenQuickBill={() => setShowQuickBill(true)}
+            onOpenVoiceLog={openMuddyHandsManual}
           />
         )}
         {tab === 'Diary' && (
@@ -453,12 +554,20 @@ function MainApp() {
             t={t}
             language={language}
             lg={lg}
+            isMobile={isMobile}
             gridColumns={gridColumns}
             cardWidth={cardWidth}
+            db={db}
+            workspaceId={activeWsId}
+            workspaceName={workspaceName}
+            farmProfile={profile.profile}
+            crops={crops.items}
+            plots={plots.items}
             entries={activities.entries}
             onAddPress={openAddActivity}
             onEditEntry={openEditActivity}
             onDeleteEntry={id => deleteActivity(id)}
+            onError={message => showAlert('Save failed', message)}
           />
         )}
         {tab === 'Farm' && (
@@ -469,11 +578,17 @@ function MainApp() {
             isMobile={isMobile}
             gridColumns={gridColumns}
             cardWidth={cardWidth}
+            db={db}
+            workspaceId={activeWsId}
+            workspaceName={workspaceName}
+            farmProfile={profile.profile}
+            drive={drive}
             profile={profile}
             plots={plots}
             crops={crops}
             onDeletePlotConfirm={deletePlotConfirm}
             onDeleteCropConfirm={deleteCropConfirm}
+            onOpenVoiceLog={openMuddyHandsManual}
             onError={message => showAlert('Save failed', message)}
           />
         )}
@@ -512,11 +627,6 @@ function MainApp() {
             lg={lg}
             language={language}
             onLanguageChange={setLanguage}
-            auth={auth}
-            sync={sync}
-            onSignIn={() => setShowAuth(true)}
-            onSignOutConfirm={() => auth.signOutUser()}
-            onDeleteAccount={() => setShowDeleteAccount(true)}
             backup={backup}
             workspaces={workspaces.workspaces}
             activeWorkspaceId={workspaces.activeWorkspaceId}
@@ -527,10 +637,6 @@ function MainApp() {
             onError={message => showAlert('Save failed', message)}
             onConfirmRestore={confirmRestore}
             onOpenExport={() => setShowExportModal(true)}
-            db={db}
-            ownerId={ownerId}
-            profile={profile}
-            drive={drive}
           />
         )}
       </ScrollView>
@@ -635,10 +741,106 @@ function MainApp() {
         onError={message => showAlert('Save failed', message)}
       />
 
+      <AccountHubModal
+        visible={showAccountHub}
+        isMobile={isMobile}
+        t={t}
+        language={language}
+        auth={auth}
+        sync={sync}
+        db={db}
+        ownerId={ownerId}
+        activeWorkspaceId={activeWsId}
+        profile={profile}
+        drive={drive}
+        onSignIn={() => {
+          setShowAccountHub(false);
+          setShowAuth(true);
+        }}
+        onSignOutConfirm={() => auth.signOutUser()}
+        onDeleteAccount={() => {
+          setShowAccountHub(false);
+          setShowDeleteAccount(true);
+        }}
+        onConfirmRestore={confirmRestore}
+        onClose={() => setShowAccountHub(false)}
+      />
+
+      <OwnerLockModal
+        visible={showAccountLockModal}
+        mode="unlock"
+        subtitle={t.ownerLockUnlockAccountSubtitle}
+        t={t}
+        onSuccess={() => {
+          setShowAccountLockModal(false);
+          setShowAccountHub(true);
+        }}
+        onCancel={() => setShowAccountLockModal(false)}
+      />
+
+      <MuddyHandsVoiceModal
+        visible={showMuddyHandsVoice}
+        isMobile={isMobile}
+        db={db}
+        ownerId={ownerId}
+        workspaceId={activeWsId}
+        crops={crops.items}
+        autoStartListening={muddyHandsAutoStart}
+        t={t}
+        language={language}
+        onSaved={refreshAllEntities}
+        onClose={() => {
+          setShowMuddyHandsVoice(false);
+          setMuddyHandsAutoStart(false);
+        }}
+        onError={message => showAlert('Save failed', message)}
+      />
+
       <AlertModal alert={webAlert} onClose={() => setWebAlert(null)} />
     </SafeAreaView>
   </LanguageProvider>
   );
+}
+
+function isMuddyHandsDeepLink(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+
+  // Direct scheme match: bsdiary://muddy-hands (with optional trailing path/query/hash)
+  if (/^bsdiary:\/\/\/?muddy-hands(?:[/?#]|$)/.test(lower)) {
+    return true;
+  }
+
+  // Hash fragment match: #muddy-hands
+  if (/#\/?muddy-hands(?:[/?]|$)/.test(lower)) {
+    return true;
+  }
+
+  // Query param match: ?action=muddy-hands
+  try {
+    const parsed = Linking.parse(trimmed);
+    const parsedHost = (parsed.hostname || '').toLowerCase();
+    const parsedPath = (parsed.path || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (parsedHost === 'muddy-hands' || parsedPath === 'muddy-hands') {
+      return true;
+    }
+    const actionParam = parsed.queryParams?.action;
+    if (
+      (typeof actionParam === 'string' && actionParam.toLowerCase() === 'muddy-hands') ||
+      (Array.isArray(actionParam) &&
+        actionParam.some(v => typeof v === 'string' && v.toLowerCase() === 'muddy-hands'))
+    ) {
+      return true;
+    }
+  } catch {
+    if (/[?&]action=muddy-hands(?:&|#|$)/.test(lower)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function readInitialWebBillParam(): string | null {

@@ -1,8 +1,11 @@
-export type Language = 'en' | 'kn' | 'hi';
+export type Language = 'en' | 'kn' | 'te' | 'ta' | 'ml' | 'hi';
 
 export const languages: Record<Language, string> = {
   en: 'English',
   kn: 'ಕನ್ನಡ',
+  te: 'తెలుగు',
+  ta: 'தமிழ்',
+  ml: 'മലയാളം',
   hi: 'हिन्दी',
 };
 
@@ -71,7 +74,7 @@ export type Copy = {
   resetPasswordSent: string; orDivider: string; continueWithGoogle: string;
   switchToSignIn: string; switchToSignUp: string; cloudSyncNotConfigured: string;
   authErrorInvalidEmail: string; authErrorEmailInUse: string; authErrorWeakPassword: string;
-  authErrorWrongCredentials: string; authErrorTooManyRequests: string; authErrorNetwork: string;
+  authErrorWrongCredentials: string; authErrorTooManyRequests: string; authErrorUnauthorizedDomain: string; authErrorNetwork: string;
   authErrorPopupClosed: string; authErrorGeneric: string; authErrorGoogleNeedsDevBuild: string;
 
   // Claiming pre-existing local data on first sign-in
@@ -153,9 +156,11 @@ export type Copy = {
   syncStatusActive: string;
   syncStatusFailed: string;
   verificationEmailSent: string;
+  verificationEmailRateLimited: string;
   emailNotVerified: string;
   emailVerified: string;
   resendVerificationEmail: string;
+  resendVerificationCountdown: string;
   refreshVerificationStatusBtn: string;
   emailVerifiedRefreshedMsg: string;
   emailStillNotVerifiedMsg: string;
@@ -750,9 +755,568 @@ export type Copy = {
   khataWaPendingBagsLine: string;
   khataWaPayUpiLine: string;
   khataWaClosingLine: string;
+
+  // Phase 2 Sprint 13 — Owner Security & Lock (Fingerprint / Biometric + 4-Digit PIN)
+  ownerLockCardTitle: string;
+  ownerLockCardSubtitle: string;
+  ownerLockStatusActive: string;
+  ownerLockStatusOff: string;
+  ownerLockEnableLabel: string;
+  ownerLockEnableSubtitle: string;
+  ownerLockBiometricLabel: string;
+  ownerLockBiometricSubtitle: string;
+  ownerLockChangePinBtn: string;
+  ownerLockLockNowBtn: string;
+  ownerLockLockedNowMsg: string;
+  ownerLockEnabledMsg: string;
+  ownerLockDisabledMsg: string;
+  ownerLockPinUpdatedMsg: string;
+  ownerLockProtectedHint: string;
+  ownerLockSetupTitle: string;
+  ownerLockChangeTitle: string;
+  ownerLockEnterNewPin: string;
+  ownerLockConfirmNewPin: string;
+  ownerLockPinMismatch: string;
+  ownerLockPinInvalid: string;
+  ownerLockUnlockTitle: string;
+  ownerLockUnlockSubtitle: string;
+  ownerLockUnlockGallaSubtitle: string;
+  ownerLockUnlockKhataSubtitle: string;
+  ownerLockUnlockDriveSubtitle: string;
+  ownerLockDisablePrompt: string;
+  ownerLockVerifyChangePinPrompt: string;
+  ownerLockWrongPin: string;
+  ownerLockUseFingerprintBtn: string;
+  ownerLockBiometricPrompt: string;
+  ownerLockBiometricFallback: string;
+  ownerLockBiometricFailed: string;
+  ownerLockStepBack: string;
+  accountHubTitle: string;
+  accountHubSubtitle: string;
+  accountHeaderBtnLabel: string;
+  ownerLockUnlockAccountSubtitle: string;
+
+  // Phase 2 Sprint 15 — Cost vs. Selling Price (Real-Time Profit & Margin Tracker)
+  rateBookCostPriceLabel: string;
+  rateBookCostPricePlaceholder: string;
+  rateBookOwnerOnlyBadge: string;
+  rateBookMarginPreview: string;
+  rateBookCostShort: string;
+  billBelowCostWarning: string;
+  gallaProfitSection: string;
+  gallaOwnerOnlyTag: string;
+  gallaProfitRevenueLabel: string;
+  gallaProfitCogsLabel: string;
+  gallaEstimatedNetProfit: string;
+  gallaAverageMargin: string;
+  gallaTopProfitableItem: string;
+  gallaProfitEmptyHint: string;
+
+  // Phase 2 Sprint 16 — 6 PM Evening Fresh Clearance WhatsApp Status Generator
+  clearanceBtn: string;
+  clearanceTitle: string;
+  clearanceSubtitle: string;
+  clearanceBannerBadge: string;
+  clearanceDiscountPresetLabel: string;
+  clearancePreset10: string;
+  clearancePreset20: string;
+  clearancePreset30: string;
+  clearancePresetCustomPct: string;
+  clearancePresetDirectPrice: string;
+  clearanceCustomPctInputLabel: string;
+  clearanceFromRateBook: string;
+  clearanceRegularPriceLabel: string;
+  clearanceDealPriceLabel: string;
+  clearanceAvailQtyPlaceholder: string;
+  clearanceAddCustomItemBtn: string;
+  clearanceValidUntilLabel: string;
+  clearanceValid9Pm: string;
+  clearanceValid8Pm: string;
+  clearanceValidWhileStockLasts: string;
+  clearanceValidCustom: string;
+  clearanceValidCustomPlaceholder: string;
+  clearanceValidPrefix: string;
+  clearanceNoteLabel: string;
+  clearanceNotePlaceholder: string;
+  clearancePreviewHeading: string;
+  clearanceSharePdfBtn: string;
+  clearanceCopyStatusBtn: string;
+  clearancePdfDialogTitle: string;
+  clearancePdfReadyToast: string;
+  clearanceCopiedToast: string;
+  clearanceEmptyError: string;
+  clearanceOrigRateCol: string;
+  clearanceDealRateCol: string;
+  clearanceDiscountCol: string;
+  clearanceAvailQtyCol: string;
+  clearanceWasLabel: string;
+  clearanceOffWord: string;
+  clearanceQtyShort: string;
+
+  // Phase 2 Sprint 17 — Loose-Change ("Chillar") & Repeat-Customer Wallet
+  walletBalanceLabel: string;
+  walletApplyBtn: string;
+  walletAppliedBtn: string;
+  walletUsedLabel: string;
+  walletCreditedLabel: string;
+  walletUpdatedBalanceLabel: string;
+  walletReceiptHeading: string;
+  walletChillarHeading: string;
+  walletChillarCustomBtn: string;
+  walletChillarCustomPlaceholder: string;
+  walletPhoneRequiredHint: string;
+  walletChillarShort: string;
+  walletNetPayableLabel: string;
+  walletKhataCardTitle: string;
+  walletKhataCreditHint: string;
+  walletCreditBadge: string;
+  walletCreditShort: string;
+  walletRecentHistoryHeading: string;
+  walletTxnCreditLabel: string;
+  walletTxnRedeemLabel: string;
+
+  // Phase 3 Sprint 18: Farmer Operations Pack (Crop Break-Even, Labour Register, Spray PHI Safety)
+  saving: string;
+  confirmDelete: string;
+  date: string;
+  notesOptional: string;
+  farmOpsSectionTitle: string;
+  farmOpsLoadError: string;
+  farmOpsSaveError: string;
+
+  // Crop Break-Even Ledger
+  cropOpBtnTitle: string;
+  cropOpBtnSub: string;
+  cropOpTitle: string;
+  cropOpSubtitle: string;
+  cropOpNewBatch: string;
+  cropOpCreateBatchTitle: string;
+  cropOpCropNameLabel: string;
+  cropOpCropNamePlaceholder: string;
+  cropOpSeasonLabel: string;
+  cropOpSeasonKharif: string;
+  cropOpSeasonRabi: string;
+  cropOpSeasonSummer: string;
+  cropOpAreaLabel: string;
+  cropOpUnitAcre: string;
+  cropOpUnitGunta: string;
+  cropOpExpectedYieldLabel: string;
+  cropOpExpectedShort: string;
+  cropOpSaveBatch: string;
+  cropOpStatusActive: string;
+  cropOpStatusHarvested: string;
+  cropOpEmptyTitle: string;
+  cropOpEmptySub: string;
+  cropOpTotalInvestment: string;
+  cropOpTotalRevenue: string;
+  cropOpNetProfitLoss: string;
+  cropOpCostPerKg: string;
+  cropOpBreakEvenRate: string;
+  cropOpHarvestedBasis: string;
+  cropOpAvgSellRate: string;
+  cropOpExpectedBasis: string;
+  cropOpNoYieldBasis: string;
+  cropOpAddExpense: string;
+  cropOpAddHarvestSale: string;
+  cropOpCategoryLabel: string;
+  cropOpCatSeeds: string;
+  cropOpCatFertilizer: string;
+  cropOpCatLabour: string;
+  cropOpCatDiesel: string;
+  cropOpCatTransport: string;
+  cropOpCatOther: string;
+  cropOpHarvestSale: string;
+  cropOpHarvestQtyLabel: string;
+  cropOpExpenseAmountLabel: string;
+  cropOpSaleAmountLabel: string;
+  cropOpNotePlaceholder: string;
+  cropOpSaveExpense: string;
+  cropOpSaveHarvestSale: string;
+  cropOpLedgerHistory: string;
+  cropOpNoEntriesYet: string;
+  cropOpErrCropName: string;
+  cropOpErrValidNumber: string;
+  cropOpErrAmount: string;
+  cropOpErrHarvestQty: string;
+  cropOpErrDate: string;
+
+  // Labour Attendance & Wage Register
+  labourBtnTitle: string;
+  labourBtnSub: string;
+  labourTitle: string;
+  labourSubtitle: string;
+  labourAddWorker: string;
+  labourAddWorkerTitle: string;
+  labourWorkerNameLabel: string;
+  labourWorkerNamePlaceholder: string;
+  labourDailyWageLabel: string;
+  labourPhoneOptional: string;
+  labourSaveWorker: string;
+  labourTotalPending: string;
+  labourWorkersCount: string;
+  labourToday: string;
+  labourYesterday: string;
+  labourEmptyTitle: string;
+  labourEmptySub: string;
+  labourDayUnit: string;
+  labourNetPayable: string;
+  labourFullShort: string;
+  labourHalfShort: string;
+  labourEarned: string;
+  labourAdvances: string;
+  labourAllSettled: string;
+  labourDateAlreadySettled: string;
+  labourMarkForDate: string;
+  labourFullDay: string;
+  labourHalfDay: string;
+  labourAbsent: string;
+  labourAdvancePlaceholder: string;
+  labourSaveAdvance: string;
+  labourAdvanceSaved: string;
+  labourShareSlip: string;
+  labourSlipHeader: string;
+  labourSlipCopied: string;
+  labourMarkSettled: string;
+  labourConfirmSettled: string;
+  labourSettledToast: string;
+  labourErrName: string;
+  labourErrWage: string;
+
+  // Spray & Harvest Safety (PHI)
+  sprayBtnTitle: string;
+  sprayBtnSub: string;
+  sprayTitle: string;
+  spraySubtitle: string;
+  sprayLogNew: string;
+  sprayAddFormTitle: string;
+  sprayPlotOptionalLabel: string;
+  sprayPlotPlaceholder: string;
+  sprayChemicalLabel: string;
+  sprayChemicalPlaceholder: string;
+  sprayDateLabel: string;
+  sprayPhiDaysLabel: string;
+  sprayDaysUnit: string;
+  spraySafeHarvestOn: string;
+  sprayReminderHint: string;
+  sprayNotePlaceholder: string;
+  spraySaveBtn: string;
+  spraySavedToast: string;
+  spraySavedWithReminder: string;
+  sprayActiveAlertBanner: string;
+  sprayActiveAlertSub: string;
+  sprayEmptyTitle: string;
+  sprayEmptySub: string;
+  sprayDaysLeftBadge: string;
+  spraySafeToHarvest: string;
+  sprayDoNotHarvestUntil: string;
+  spraySafeSince: string;
+  spraySprayedOn: string;
+  sprayReminderScheduled: string;
+  sprayErrCrop: string;
+  sprayErrChemical: string;
+  sprayErrPhiDays: string;
+  sprayPhiNotifTitle: string;
+  sprayPhiNotifBody: string;
+
+  // Phase 3 Sprint 19: Mandi Patti Settlement Tracker & Harvest Tomorrow Pre-Book Card
+  pattiBtnTitle: string;
+  pattiBtnSub: string;
+  pattiTitle: string;
+  pattiSubtitle: string;
+  pattiNewBtn: string;
+  pattiFormTitle: string;
+  pattiTotalPending: string;
+  pattiTotalReceived: string;
+  pattiAgentNameLabel: string;
+  pattiAgentNamePlaceholder: string;
+  pattiMandiNameLabel: string;
+  pattiMandiPlaceholder: string;
+  pattiAgentPhoneLabel: string;
+  pattiUnitLabel: string;
+  pattiUnitKg: string;
+  pattiUnitCrates: string;
+  pattiUnitBags: string;
+  pattiQtyLabel: string;
+  pattiRateLabel: string;
+  pattiDeductionsHeading: string;
+  pattiCommissionPctLabel: string;
+  pattiHamaliLabel: string;
+  pattiWeighingLabel: string;
+  pattiTransportLabel: string;
+  pattiOtherDedLabel: string;
+  pattiGrossAmount: string;
+  pattiTotalDeductions: string;
+  pattiDeductionsShort: string;
+  pattiNetReceivable: string;
+  pattiHighDeductionAlert: string;
+  pattiHighDeductionBadge: string;
+  pattiInitialReceivedLabel: string;
+  pattiPhotoOptional: string;
+  pattiTakePhoto: string;
+  pattiChoosePhoto: string;
+  pattiNotePlaceholder: string;
+  pattiSaveBtn: string;
+  pattiSavedToast: string;
+  pattiPaymentRecordedToast: string;
+  pattiDriveArchivedToast: string;
+  pattiDriveArchivedBadge: string;
+  pattiArchiveToDriveBtn: string;
+  pattiTabList: string;
+  pattiTabByAgent: string;
+  pattiEmptyTitle: string;
+  pattiEmptySub: string;
+  pattiStatusPending: string;
+  pattiStatusPartial: string;
+  pattiStatusSettled: string;
+  pattiReceivedLabel: string;
+  pattiPendingBalance: string;
+  pattiPendingShort: string;
+  pattiRecordPaymentBtn: string;
+  pattiMarkFullPaid: string;
+  pattiWaFollowUpBtn: string;
+  pattiWaReminderText: string;
+  pattiErrAgent: string;
+  pattiErrQtyRate: string;
+
+  prebookBtnTitle: string;
+  prebookBtnSub: string;
+  prebookTitle: string;
+  prebookSubtitle: string;
+  prebookNewBtn: string;
+  prebookFormTitle: string;
+  prebookCardBadge: string;
+  prebookFromFarm: string;
+  prebookGradeLabel: string;
+  prebookGradeA: string;
+  prebookGradeB: string;
+  prebookGradeMix: string;
+  prebookAvailQtyLabel: string;
+  prebookFarmGateRateLabel: string;
+  prebookEstLotValue: string;
+  prebookHarvestDateLabel: string;
+  prebookTomorrow: string;
+  prebookDayAfter: string;
+  prebookPickupWindowLabel: string;
+  prebookLocationLabel: string;
+  prebookLocationPlaceholder: string;
+  prebookContactLabel: string;
+  prebookNotePlaceholder: string;
+  prebookSaveBtn: string;
+  prebookSavedToast: string;
+  prebookEmptyTitle: string;
+  prebookEmptySub: string;
+  prebookSharePdfBtn: string;
+  prebookCopyWaBtn: string;
+  prebookShareWaLabel: string;
+  prebookCopiedToast: string;
+  prebookWaCallToAction: string;
+  prebookPdfDialogTitle: string;
+
+  // Phase 3 Sprint 20: Tank-Mix Calculator, Livestock Calendar, Cold Storage Tracker
+  tankCalcBtnTitle: string;
+  tankCalcBtnSub: string;
+  tankCalcTitle: string;
+  tankCalcSubtitle: string;
+  tankCalcSprayMode: string;
+  tankCalcFertMode: string;
+  tankCalcPlotSizeLabel: string;
+  tankCalcGuntaConversionHint: string;
+  tankCalcChemicalOptional: string;
+  tankCalcTankSizeLabel: string;
+  tankCalcWaterPerAcreLabel: string;
+  tankCalcRecDoseLabel: string;
+  tankCalcPricePerLitreOptional: string;
+  tankCalcPricePerKgOptional: string;
+  tankCalcFertNameLabel: string;
+  tankCalcRecKgPerAcre: string;
+  tankCalcBagPriceOptional: string;
+  tankCalcResultsTitle: string;
+  tankCalcDosePerTank: string;
+  tankCalcTotalTanks: string;
+  tankCalcTotalWater: string;
+  tankCalcTotalChemical: string;
+  tankCalcTotalFertKg: string;
+  tankCalcBags50Kg: string;
+  tankCalcEstimatedCost: string;
+  tankCalcCopyBtn: string;
+  tankCalcShareWaBtn: string;
+  tankCalcCopiedToast: string;
+
+  livestockBtnTitle: string;
+  livestockBtnSub: string;
+  livestockTitle: string;
+  livestockSubtitle: string;
+  livestockAddBtn: string;
+  livestockFormTitle: string;
+  livestockNameTagLabel: string;
+  livestockNameTagPlaceholder: string;
+  livestockSpeciesLabel: string;
+  livestockSpeciesCow: string;
+  livestockSpeciesBuffalo: string;
+  livestockSpeciesGoat: string;
+  livestockSpeciesSheep: string;
+  livestockSpeciesOther: string;
+  livestockBreedOptional: string;
+  livestockBreedPlaceholder: string;
+  livestockAiDateOptional: string;
+  livestockExpectedCalving: string;
+  livestockVaccinationLabel: string;
+  livestockVaccinePlaceholder: string;
+  livestockLastVacDateLabel: string;
+  livestockNextVacDateLabel: string;
+  livestockNotePlaceholder: string;
+  livestockSaveBtn: string;
+  livestockSavedToast: string;
+  livestockSavedWithReminder: string;
+  livestockVacUpdatedToast: string;
+  livestockUpcomingBanner: string;
+  livestockEmptyTitle: string;
+  livestockEmptySub: string;
+  livestockCalvingShort: string;
+  livestockVaccineShort: string;
+  livestockAiShort: string;
+  livestockDoneShort: string;
+  livestockNextShort: string;
+  livestockDueInDays: string;
+  livestockDueToday: string;
+  livestockOverdueDays: string;
+  livestockLogVacBtn: string;
+  livestockErrName: string;
+  livestockErrVaccineName: string;
+  livestockCalvingNotifTitle: string;
+  livestockCalvingNotifBody: string;
+  livestockVaccineNotifTitle: string;
+  livestockVaccineNotifBody: string;
+
+  storageBtnTitle: string;
+  storageBtnSub: string;
+  storageTitle: string;
+  storageSubtitle: string;
+  storageNewLotBtn: string;
+  storageFormTitle: string;
+  storageGodownNameLabel: string;
+  storageGodownPlaceholder: string;
+  storageCropPlaceholder: string;
+  storageLotNumberOptional: string;
+  storageEntryDateLabel: string;
+  storageTotalBagsLabel: string;
+  storageBagWeightOptional: string;
+  storageMonthlyRentLabel: string;
+  storageCostPerKgOptional: string;
+  storageNotePlaceholder: string;
+  storageSaveBtn: string;
+  storageSavedToast: string;
+  storageWithdrawnToast: string;
+  storageRemainingBags: string;
+  storageDaysStored: string;
+  storageAccumulatedRent: string;
+  storageEnteredOn: string;
+  storageMonthShort: string;
+  storageStatusStored: string;
+  storageStatusPartial: string;
+  storageStatusCleared: string;
+  storageBreakEvenLabel: string;
+  storageWithdrawBtn: string;
+  storageAllBags: string;
+  storageConfirmWithdraw: string;
+  storageEmptyTitle: string;
+  storageEmptySub: string;
+  storageErrGodown: string;
+  storageErrBags: string;
+  storageErrRent: string;
+
+  // Phase 3 Sprint 21: Independent Voice Language Pill & Biometric Status
+  voiceLangSwitchLabel: string;
+  ownerLockBiometricAvailableBadge: string;
+  ownerLockBiometricWebBadge: string;
+  ownerLockBiometricNotEnrolledBadge: string;
+  ownerLockBiometricWebNote: string;
+  ownerLockBiometricNotEnrolledNote: string;
+
+  // Phase 3 Sprint 23: Safe-Harvest Passport QR
+  passportBtnTitle: string;
+  passportBtnSub: string;
+  passportTitle: string;
+  passportSubtitle: string;
+  passportNewBtn: string;
+  passportCreateTitle: string;
+  passportCardHeader: string;
+  passportCodeLabel: string;
+  passportGradeNatural: string;
+  passportQtyLabel: string;
+  passportHarvestDateLabel: string;
+  passportFarmerLabel: string;
+  passportVillageLabel: string;
+  passportPhoneOptionalLabel: string;
+  passportNotePlaceholder: string;
+  passportGenerateBtn: string;
+  passportSavedToast: string;
+  passportCopiedToast: string;
+  passportEmptyTitle: string;
+  passportEmptySub: string;
+  passportPhiStatusLabel: string;
+  passportLastSprayLabel: string;
+  passportPhiPassedTitle: string;
+  passportPhiPassedShort: string;
+  passportPhiPassedSub: string;
+  passportPhiNoSprayTitle: string;
+  passportPhiNoSprayShort: string;
+  passportPhiNoSpraySub: string;
+  passportPhiActiveTitle: string;
+  passportPhiActiveShort: string;
+  passportPhiActiveBanner: string;
+  passportPhiActiveSub: string;
+  passportShowQrBtn: string;
+  passportHideQrBtn: string;
+  passportScanToVerify: string;
+  passportCrateStickerHint: string;
+  passportSharePdfBtn: string;
+  passportCopyWaBtn: string;
+  passportPdfDialogTitle: string;
+  passportErrCrop: string;
+  passportErrQty: string;
+  passportErrFarmer: string;
+  passportErrVillage: string;
+  sprayCreatePassportQrBtn: string;
+
+  // Phase 3 Sprint 24: Muddy-Hands Single-Sentence Voice Splitter
+  muddyBtnTitle: string;
+  muddyBtnSub: string;
+  muddyBtnSubShort: string;
+  muddyTitle: string;
+  muddySubtitle: string;
+  muddySelectVoiceLang: string;
+  muddyTapToSpeak: string;
+  muddyListeningStop: string;
+  muddySpeakOneSentenceHint: string;
+  muddySpokenSentenceLabel: string;
+  muddyTryExampleBtn: string;
+  muddyClearBtn: string;
+  muddyExampleEn: string;
+  muddyExampleKn: string;
+  muddyExampleHi: string;
+  muddyDetectedCount: string;
+  muddyEmptyTitle: string;
+  muddyEmptySub: string;
+  muddyKindLabour: string;
+  muddyKindSpray: string;
+  muddyKindFinance: string;
+  muddyKindDiary: string;
+  muddyAmountInrLabel: string;
+  muddyWageTypeLabel: string;
+  muddyModeAdvance: string;
+  muddyDiaryTitleLabel: string;
+  muddyDefaultSprayChem: string;
+  muddySaveAllBtn: string;
+  muddySavedAllToast: string;
+  muddyErrEmpty: string;
+  muddyErrWorkerName: string;
+  muddyErrCropName: string;
+  muddyErrAmount: string;
+  muddyErrTitle: string;
 };
 
-export const copy: Record<Language, Copy> = {
+const baseCopy: Record<'en' | 'kn' | 'hi', Copy> = {
   en: {
     tagline: "Every Farm's Story, All in One Diary",
     greeting: 'Your farm, your story.',
@@ -841,6 +1405,7 @@ export const copy: Record<Language, Copy> = {
     authErrorWeakPassword: 'Choose a password with at least 6 characters.',
     authErrorWrongCredentials: 'Incorrect email or password.',
     authErrorTooManyRequests: 'Too many attempts. Please wait a bit and try again.',
+    authErrorUnauthorizedDomain: 'Verification link domain is not authorized in Firebase Auth settings. Add this domain under Authorized domains in Firebase Console and try again.',
     authErrorNetwork: 'Network error. Check your connection and try again.',
     authErrorPopupClosed: 'Sign-in was cancelled.',
     authErrorGeneric: 'Something went wrong. Please try again.',
@@ -935,10 +1500,12 @@ export const copy: Record<Language, Copy> = {
     syncFailed: 'Cloud sync could not complete. Your local SQLite records are safe.',
     syncStatusActive: 'Active',
     syncStatusFailed: 'Failed',
-    verificationEmailSent: 'Verification email sent! Check your inbox to verify your account.',
+    verificationEmailSent: 'Verification email sent. Check your inbox or spam folder, then tap Refresh Status.',
+    verificationEmailRateLimited: 'Too many attempts. Please wait a few minutes before requesting another verification email.',
     emailNotVerified: 'Email not yet verified',
     emailVerified: 'Verified',
     resendVerificationEmail: 'Resend verification email',
+    resendVerificationCountdown: 'Resend in {sec}s',
     refreshVerificationStatusBtn: 'Refresh Status',
     emailVerifiedRefreshedMsg: 'Email verified! Your account status is updated.',
     emailStillNotVerifiedMsg: 'Email not verified yet. Open the verification link in your inbox or spam folder, then tap Refresh Status.',
@@ -1521,6 +2088,562 @@ export const copy: Record<Language, Copy> = {
     khataWaPendingBagsLine: 'Pending Gunny Bags / Crates: {count} (Deposit held: {deposit})',
     khataWaPayUpiLine: 'Pay directly via UPI: {upi}',
     khataWaClosingLine: 'Thank you for your business.',
+
+    ownerLockCardTitle: 'Owner Security & Lock',
+    ownerLockCardSubtitle: 'Protect Galla cash totals, Customer Khata, and Google Drive backups with a 4-digit PIN or Fingerprint.',
+    ownerLockStatusActive: 'Protected',
+    ownerLockStatusOff: 'Off',
+    ownerLockEnableLabel: 'Enable Owner Lock',
+    ownerLockEnableSubtitle: 'Require Owner PIN or Fingerprint before opening sensitive financial screens.',
+    ownerLockBiometricLabel: 'Unlock with Fingerprint / Face ID',
+    ownerLockBiometricSubtitle: 'Use your device biometric sensor for fast 1-tap owner unlock.',
+    ownerLockChangePinBtn: 'Change 4-Digit PIN',
+    ownerLockLockNowBtn: 'Lock Now',
+    ownerLockLockedNowMsg: 'Owner session locked. Sensitive screens now require PIN or Fingerprint.',
+    ownerLockEnabledMsg: 'Owner Lock enabled. Sensitive owner screens are now protected.',
+    ownerLockDisabledMsg: 'Owner Lock turned off.',
+    ownerLockPinUpdatedMsg: '4-digit Owner PIN updated.',
+    ownerLockProtectedHint: 'Quick Bill POS stays open so shop helpers can bill customers. Today’s Galla, Customer Khata, and Google Drive Backup stay locked and auto-relock after 5 minutes.',
+    ownerLockSetupTitle: 'Set 4-Digit Owner PIN',
+    ownerLockChangeTitle: 'Change 4-Digit Owner PIN',
+    ownerLockEnterNewPin: 'Enter a new 4-digit PIN for owner-only screens.',
+    ownerLockConfirmNewPin: 'Re-enter the same 4-digit PIN to confirm.',
+    ownerLockPinMismatch: 'PINs did not match. Please enter the same 4 digits.',
+    ownerLockPinInvalid: 'Please enter a valid 4-digit numeric PIN.',
+    ownerLockUnlockTitle: 'Owner Verification Required',
+    ownerLockUnlockSubtitle: 'Enter your 4-digit Owner PIN or use Fingerprint to continue.',
+    ownerLockUnlockGallaSubtitle: 'Verify with Fingerprint or 4-digit Owner PIN to open Today’s Galla.',
+    ownerLockUnlockKhataSubtitle: 'Verify with Fingerprint or 4-digit Owner PIN to open Customer Khata.',
+    ownerLockUnlockDriveSubtitle: 'Verify with Fingerprint or 4-digit Owner PIN to manage Google Drive Backup.',
+    ownerLockDisablePrompt: 'Verify with Fingerprint or 4-digit Owner PIN before turning off Owner Lock.',
+    ownerLockVerifyChangePinPrompt: 'Verify your current Owner PIN or Fingerprint before setting a new PIN.',
+    ownerLockWrongPin: 'Incorrect PIN. Please try again.',
+    ownerLockUseFingerprintBtn: 'Use Fingerprint',
+    ownerLockBiometricPrompt: 'Unlock Owner Area',
+    ownerLockBiometricFallback: 'Use 4-Digit PIN',
+    ownerLockBiometricFailed: 'Biometric check did not succeed. Enter your 4-digit Owner PIN below.',
+    ownerLockStepBack: 'Enter a different PIN',
+    accountHubTitle: 'Account & Owner Security',
+    accountHubSubtitle: 'Cloud Sync, Owner Lock, Payment Scanners & Google Drive',
+    accountHeaderBtnLabel: 'Open Account and Owner Security',
+    ownerLockUnlockAccountSubtitle: 'Verify with Fingerprint or 4-digit Owner PIN to open Account & Security.',
+
+    rateBookCostPriceLabel: 'Buy / Cost Price (₹)',
+    rateBookCostPricePlaceholder: 'Optional (e.g. 38)',
+    rateBookOwnerOnlyBadge: 'Owner Only (hidden from bills)',
+    rateBookMarginPreview: 'Margin: {amount}{unit} ({pct}%)',
+    rateBookCostShort: 'Cost',
+    billBelowCostWarning: 'Below cost price',
+    gallaProfitSection: 'Profit & Margin Summary',
+    gallaOwnerOnlyTag: 'Owner Only',
+    gallaProfitRevenueLabel: 'Total Sales (Revenue)',
+    gallaProfitCogsLabel: 'Tracked Cost of Goods (COGS)',
+    gallaEstimatedNetProfit: 'Estimated Net Profit',
+    gallaAverageMargin: 'Average Margin',
+    gallaTopProfitableItem: 'Top Profitable Item Today',
+    gallaProfitEmptyHint: 'Add optional Buy/Cost prices in your Rate Book to track daily net profit automatically.',
+
+    clearanceBtn: 'Evening Fresh Clearance',
+    clearanceTitle: 'Evening Fresh Clearance',
+    clearanceSubtitle: 'Create a 6 PM deal card and WhatsApp Status post to clear remaining fresh stock fast.',
+    clearanceBannerBadge: 'EVENING FRESH CLEARANCE',
+    clearanceDiscountPresetLabel: 'Quick Discount Preset',
+    clearancePreset10: '10% Off',
+    clearancePreset20: '20% Off',
+    clearancePreset30: '30% Off',
+    clearancePresetCustomPct: 'Custom %',
+    clearancePresetDirectPrice: 'Direct ₹',
+    clearanceCustomPctInputLabel: 'Custom Discount (%)',
+    clearanceFromRateBook: 'Pick from Rate Book',
+    clearanceRegularPriceLabel: 'Regular Rate (₹)',
+    clearanceDealPriceLabel: 'Clearance Rate (₹)',
+    clearanceAvailQtyPlaceholder: 'Qty left (e.g. 15 kg)',
+    clearanceAddCustomItemBtn: 'Add Custom Item',
+    clearanceValidUntilLabel: 'Offer Valid Until',
+    clearanceValid9Pm: 'Today till 9:00 PM',
+    clearanceValid8Pm: 'Today till 8:00 PM',
+    clearanceValidWhileStockLasts: 'While stock lasts',
+    clearanceValidCustom: 'Custom',
+    clearanceValidCustomPlaceholder: 'e.g. Today till 10:00 PM',
+    clearanceValidPrefix: 'Valid till:',
+    clearanceNoteLabel: 'Pickup / Shop Note (optional)',
+    clearanceNotePlaceholder: 'e.g. Fresh harvest at counter, call before coming',
+    clearancePreviewHeading: 'WhatsApp Status Preview',
+    clearanceSharePdfBtn: 'Share Deal Card (PDF / WhatsApp)',
+    clearanceCopyStatusBtn: 'Copy WhatsApp Status Text',
+    clearancePdfDialogTitle: 'Share Evening Fresh Clearance Deal Card',
+    clearancePdfReadyToast: 'Evening clearance deal card PDF ready to share.',
+    clearanceCopiedToast: 'WhatsApp Status deal text copied!',
+    clearanceEmptyError: 'Add at least one item with a clearance price first.',
+    clearanceOrigRateCol: 'Regular',
+    clearanceDealRateCol: 'Clearance',
+    clearanceDiscountCol: 'Off',
+    clearanceAvailQtyCol: 'Avail. Qty',
+    clearanceWasLabel: 'was',
+    clearanceOffWord: 'OFF',
+    clearanceQtyShort: 'Qty',
+
+    walletBalanceLabel: 'Wallet Balance',
+    walletApplyBtn: 'Apply Wallet ({amount})',
+    walletAppliedBtn: 'Wallet Applied',
+    walletUsedLabel: 'Wallet Used',
+    walletCreditedLabel: 'Wallet Credited (Chillar)',
+    walletUpdatedBalanceLabel: 'Updated Wallet Balance',
+    walletReceiptHeading: 'Customer Wallet Summary',
+    walletChillarHeading: 'Add Loose Change ("Chillar") to Wallet',
+    walletChillarCustomBtn: 'Custom ₹',
+    walletChillarCustomPlaceholder: 'Enter Chillar amount (₹)',
+    walletPhoneRequiredHint: 'Enter customer phone number above to save Chillar to their wallet.',
+    walletChillarShort: 'To Wallet',
+    walletNetPayableLabel: 'Net Payable',
+    walletKhataCardTitle: 'Customer Wallet (Credit)',
+    walletKhataCreditHint: 'Advance / Chillar credit available for next bill — separate from Udhaar dues.',
+    walletCreditBadge: 'Credit',
+    walletCreditShort: 'Wallet',
+    walletRecentHistoryHeading: 'Recent Wallet Activity',
+    walletTxnCreditLabel: 'Chillar / Wallet Credit',
+    walletTxnRedeemLabel: 'Wallet Redeemed',
+
+    // Phase 3 Sprint 18: Farmer Operations Pack
+    saving: 'Saving...',
+    confirmDelete: 'Tap to Delete',
+    date: 'Date',
+    notesOptional: 'Notes (optional)',
+    farmOpsSectionTitle: 'Farmer Operations',
+    farmOpsLoadError: 'Could not load farm operations data.',
+    farmOpsSaveError: 'Could not save changes. Please try again.',
+
+    // Crop Break-Even Ledger
+    cropOpBtnTitle: 'Crop Break-Even',
+    cropOpBtnSub: 'Cost/kg & profit',
+    cropOpTitle: 'Crop Break-Even Ledger',
+    cropOpSubtitle: 'Track season investment, harvest & minimum mandi rate',
+    cropOpNewBatch: 'New Batch',
+    cropOpCreateBatchTitle: 'Start a Crop Batch',
+    cropOpCropNameLabel: 'Crop Name',
+    cropOpCropNamePlaceholder: 'e.g. Tomato, Onion, Chilli',
+    cropOpSeasonLabel: 'Season',
+    cropOpSeasonKharif: 'Kharif',
+    cropOpSeasonRabi: 'Rabi',
+    cropOpSeasonSummer: 'Summer',
+    cropOpAreaLabel: 'Plot Area',
+    cropOpUnitAcre: 'Acre',
+    cropOpUnitGunta: 'Gunta',
+    cropOpExpectedYieldLabel: 'Expected Yield (kg, optional)',
+    cropOpExpectedShort: 'Est. Yield',
+    cropOpSaveBatch: 'Create Crop Batch',
+    cropOpStatusActive: 'Active',
+    cropOpStatusHarvested: 'Harvested',
+    cropOpEmptyTitle: 'No crop batches yet',
+    cropOpEmptySub: 'Create a season batch to calculate cost per kg and your break-even mandi price.',
+    cropOpTotalInvestment: 'Total Investment',
+    cropOpTotalRevenue: 'Harvest Revenue',
+    cropOpNetProfitLoss: 'Net Profit / Loss',
+    cropOpCostPerKg: 'Cost per kg',
+    cropOpBreakEvenRate: 'Break-Even Rate',
+    cropOpHarvestedBasis: 'Harvested',
+    cropOpAvgSellRate: 'Avg Sale',
+    cropOpExpectedBasis: 'Based on expected yield',
+    cropOpNoYieldBasis: 'Add expected yield or log a harvest sale to calculate break-even rate per kg.',
+    cropOpAddExpense: 'Input Expense',
+    cropOpAddHarvestSale: 'Harvest Sale',
+    cropOpCategoryLabel: 'Expense Category',
+    cropOpCatSeeds: 'Seeds',
+    cropOpCatFertilizer: 'Fertilizer',
+    cropOpCatLabour: 'Labour',
+    cropOpCatDiesel: 'Diesel',
+    cropOpCatTransport: 'Transport',
+    cropOpCatOther: 'Other',
+    cropOpHarvestSale: 'Harvest Sale',
+    cropOpHarvestQtyLabel: 'Harvest Quantity (kg)',
+    cropOpExpenseAmountLabel: 'Expense Amount (₹)',
+    cropOpSaleAmountLabel: 'Sale Amount (₹)',
+    cropOpNotePlaceholder: 'Shop name, mandi, or remark',
+    cropOpSaveExpense: 'Add Expense',
+    cropOpSaveHarvestSale: 'Add Harvest Sale',
+    cropOpLedgerHistory: 'Batch Ledger Entries',
+    cropOpNoEntriesYet: 'No expenses or harvest sales recorded in this batch yet.',
+    cropOpErrCropName: 'Please enter a crop name.',
+    cropOpErrValidNumber: 'Please enter a valid number.',
+    cropOpErrAmount: 'Please enter an amount greater than 0.',
+    cropOpErrHarvestQty: 'Please enter harvest quantity in kg.',
+    cropOpErrDate: 'Please enter a valid date (YYYY-MM-DD).',
+
+    // Labour Attendance & Wage Register
+    labourBtnTitle: 'Labour Register',
+    labourBtnSub: 'Coolie & wages',
+    labourTitle: 'Labour & Wage Register',
+    labourSubtitle: 'Daily attendance, advances & weekly coolie settlement',
+    labourAddWorker: 'Add Worker',
+    labourAddWorkerTitle: 'Add Farm Worker',
+    labourWorkerNameLabel: 'Worker Name',
+    labourWorkerNamePlaceholder: 'e.g. Ramesh, Savita',
+    labourDailyWageLabel: 'Daily Wage (₹)',
+    labourPhoneOptional: 'Phone (optional)',
+    labourSaveWorker: 'Save Worker',
+    labourTotalPending: 'Total Unsettled Payable',
+    labourWorkersCount: 'Workers',
+    labourToday: 'Today',
+    labourYesterday: 'Yesterday',
+    labourEmptyTitle: 'No workers added yet',
+    labourEmptySub: 'Add farm workers with their daily wage to mark 1-tap attendance and settle weekly pay.',
+    labourDayUnit: 'day',
+    labourNetPayable: 'Net Payable',
+    labourFullShort: 'Full',
+    labourHalfShort: 'Half',
+    labourEarned: 'Earned',
+    labourAdvances: 'Advance',
+    labourAllSettled: 'All wages settled',
+    labourDateAlreadySettled: 'Already settled for this date',
+    labourMarkForDate: 'Attendance for',
+    labourFullDay: 'Full Day',
+    labourHalfDay: 'Half Day',
+    labourAbsent: 'Absent',
+    labourAdvancePlaceholder: 'Cash advance given today (₹)',
+    labourSaveAdvance: 'Save Advance',
+    labourAdvanceSaved: 'Cash advance updated.',
+    labourShareSlip: 'Wage Slip',
+    labourSlipHeader: 'Farm Wage Slip',
+    labourSlipCopied: 'Wage slip copied to clipboard.',
+    labourMarkSettled: 'Mark Settled / Paid',
+    labourConfirmSettled: 'Confirm Paid?',
+    labourSettledToast: 'Wages marked as settled.',
+    labourErrName: 'Please enter worker name.',
+    labourErrWage: 'Please enter a daily wage greater than 0.',
+
+    // Spray & Harvest Safety (PHI)
+    sprayBtnTitle: 'Spray PHI Safety',
+    sprayBtnSub: 'Safe harvest wait',
+    sprayTitle: 'Spray & Harvest Safety (PHI)',
+    spraySubtitle: 'Track pesticide waiting periods & safe harvest dates',
+    sprayLogNew: 'Log Spray',
+    sprayAddFormTitle: 'Log Chemical Spray',
+    sprayPlotOptionalLabel: 'Plot / Field (optional)',
+    sprayPlotPlaceholder: 'e.g. North Plot, Borewell Field',
+    sprayChemicalLabel: 'Pesticide / Fungicide Name',
+    sprayChemicalPlaceholder: 'e.g. Imidacloprid, Mancozeb',
+    sprayDateLabel: 'Spray Date',
+    sprayPhiDaysLabel: 'Safe Wait Period (PHI Days)',
+    sprayDaysUnit: 'Days',
+    spraySafeHarvestOn: 'Safe to Harvest From',
+    sprayReminderHint: 'A 7:00 AM local reminder is automatically set for the safe harvest date on mobile.',
+    sprayNotePlaceholder: 'Dosage, sprayer tank count, or weather note',
+    spraySaveBtn: 'Save Spray Log',
+    spraySavedToast: 'Spray log saved.',
+    spraySavedWithReminder: 'Spray log saved and safe harvest reminder scheduled.',
+    sprayActiveAlertBanner: '{count} spray wait period(s) currently active',
+    sprayActiveAlertSub: 'Do not harvest restricted crops until the safe harvest date.',
+    sprayEmptyTitle: 'No spray logs recorded',
+    sprayEmptySub: 'Log pesticide or fungicide sprays with PHI waiting days to ensure residue-safe harvests.',
+    sprayDaysLeftBadge: '{days}d left',
+    spraySafeToHarvest: 'Safe to Harvest',
+    sprayDoNotHarvestUntil: 'Do Not Harvest Until',
+    spraySafeSince: 'Safe to harvest since',
+    spraySprayedOn: 'Sprayed',
+    sprayReminderScheduled: 'Reminder set (7:00 AM)',
+    sprayErrCrop: 'Please enter a crop name.',
+    sprayErrChemical: 'Please enter the pesticide or chemical name.',
+    sprayErrPhiDays: 'Please enter valid PHI waiting days (0-180).',
+    sprayPhiNotifTitle: 'Safe to Harvest: {crop}',
+    sprayPhiNotifBody: 'The {days}-day PHI waiting period for {chemical} on {crop} is complete today.',
+
+    // Phase 3 Sprint 19: Mandi Patti Settlement Tracker
+    pattiBtnTitle: 'Mandi Patti',
+    pattiBtnSub: 'Agent cuts & dues',
+    pattiTitle: 'Mandi Patti Settlement',
+    pattiSubtitle: 'Track APMC sales, deductions & agent pending dues',
+    pattiNewBtn: 'New Patti',
+    pattiFormTitle: 'Record Mandi Patti',
+    pattiTotalPending: 'Pending from Agents',
+    pattiTotalReceived: 'Total Received',
+    pattiAgentNameLabel: 'Commission Agent / Dalal Name',
+    pattiAgentNamePlaceholder: 'e.g. Sri Basaveshwara Traders',
+    pattiMandiNameLabel: 'APMC / Mandi Name (optional)',
+    pattiMandiPlaceholder: 'e.g. Kolar APMC, Yeshwanthpur',
+    pattiAgentPhoneLabel: 'Agent Phone (optional)',
+    pattiUnitLabel: 'Unit',
+    pattiUnitKg: 'kg',
+    pattiUnitCrates: 'Crates',
+    pattiUnitBags: 'Bags',
+    pattiQtyLabel: 'Quantity',
+    pattiRateLabel: 'Rate',
+    pattiDeductionsHeading: 'Mandi Deductions',
+    pattiCommissionPctLabel: 'Commission (%)',
+    pattiHamaliLabel: 'Hamali (₹)',
+    pattiWeighingLabel: 'Weighing (₹)',
+    pattiTransportLabel: 'Transport (₹)',
+    pattiOtherDedLabel: 'Other Cuts (₹)',
+    pattiGrossAmount: 'Gross Amount',
+    pattiTotalDeductions: 'Total Deductions',
+    pattiDeductionsShort: 'Deductions',
+    pattiNetReceivable: 'Net Receivable',
+    pattiHighDeductionAlert: 'High Deduction Alert: Total cuts are {pct}% (above 12% of gross).',
+    pattiHighDeductionBadge: 'High Deduction: {pct}% of gross (>12%)',
+    pattiInitialReceivedLabel: 'Amount Received Now (₹, optional)',
+    pattiPhotoOptional: 'Patti Photo (optional)',
+    pattiTakePhoto: 'Take Photo',
+    pattiChoosePhoto: 'Gallery',
+    pattiNotePlaceholder: 'Lot number, vehicle, or settlement remark',
+    pattiSaveBtn: 'Save Mandi Patti',
+    pattiSavedToast: 'Mandi patti saved.',
+    pattiPaymentRecordedToast: 'Agent payment recorded.',
+    pattiDriveArchivedToast: 'Patti photo archived to BS Diary folder on Google Drive.',
+    pattiDriveArchivedBadge: 'Archived in BS Diary',
+    pattiArchiveToDriveBtn: 'Archive to Drive (BS Diary)',
+    pattiTabList: 'Pattis',
+    pattiTabByAgent: 'By Agent',
+    pattiEmptyTitle: 'No mandi pattis recorded',
+    pattiEmptySub: 'Record APMC/dalal pattis to verify deductions and track pending settlements.',
+    pattiStatusPending: 'Pending',
+    pattiStatusPartial: 'Partial',
+    pattiStatusSettled: 'Settled',
+    pattiReceivedLabel: 'Received',
+    pattiPendingBalance: 'Pending',
+    pattiPendingShort: 'Due',
+    pattiRecordPaymentBtn: 'Add Payment',
+    pattiMarkFullPaid: 'Mark Paid',
+    pattiWaFollowUpBtn: 'Send WhatsApp Balance Reminder',
+    pattiWaReminderText: 'Namaste {agent}, gentle reminder regarding pending Mandi Patti settlement of {amount}. Please confirm payment date.',
+    pattiErrAgent: 'Please enter the agent or dalal name.',
+    pattiErrQtyRate: 'Please enter valid quantity and rate greater than 0.',
+
+    // Harvest Tomorrow Pre-Book Card
+    prebookBtnTitle: 'Harvest Tomorrow',
+    prebookBtnSub: 'Direct buyer card',
+    prebookTitle: 'Harvest Tomorrow Pre-Book',
+    prebookSubtitle: 'Share farm-gate harvest lots directly with local shops & buyers',
+    prebookNewBtn: 'New Card',
+    prebookFormTitle: 'Create Harvest Pre-Book Card',
+    prebookCardBadge: 'HARVEST TOMORROW - PRE-BOOK',
+    prebookFromFarm: 'Farm',
+    prebookGradeLabel: 'Quality Grade',
+    prebookGradeA: 'Grade A',
+    prebookGradeB: 'Grade B',
+    prebookGradeMix: 'Mix',
+    prebookAvailQtyLabel: 'Available Qty',
+    prebookFarmGateRateLabel: 'Farm-Gate Rate',
+    prebookEstLotValue: 'Est. Lot Value',
+    prebookHarvestDateLabel: 'Harvest / Pickup Date',
+    prebookTomorrow: 'Tomorrow',
+    prebookDayAfter: 'Day After',
+    prebookPickupWindowLabel: 'Pickup Window',
+    prebookLocationLabel: 'Farm Location (optional)',
+    prebookLocationPlaceholder: 'Village, landmark, or taluk',
+    prebookContactLabel: 'Contact Phone (optional)',
+    prebookNotePlaceholder: 'Freshly harvested, crates provided, bulk discount, etc.',
+    prebookSaveBtn: 'Create Pre-Book Card',
+    prebookSavedToast: 'Harvest pre-book card created.',
+    prebookEmptyTitle: 'No pre-book cards yet',
+    prebookEmptySub: 'Create a Harvest Tomorrow card to share farm-gate rates with wholesalers and retail shops.',
+    prebookSharePdfBtn: 'Share Card (PDF)',
+    prebookCopyWaBtn: 'Copy WhatsApp',
+    prebookShareWaLabel: 'Open in WhatsApp',
+    prebookCopiedToast: 'WhatsApp pre-book message copied.',
+    prebookWaCallToAction: 'Direct Farm-Gate Supply - Call or WhatsApp to pre-book your lot.',
+    prebookPdfDialogTitle: 'Share Harvest Pre-Book Card',
+
+    // Phase 3 Sprint 20: Tank-Mix Calculator, Livestock Calendar, Cold Storage Tracker
+    tankCalcBtnTitle: 'Tank-Mix Calc',
+    tankCalcBtnSub: 'Spray & fertiliser',
+    tankCalcTitle: 'Tank-Mix & Fertiliser Calculator',
+    tankCalcSubtitle: 'Exact chemical dose per tank & fertiliser bags per plot',
+    tankCalcSprayMode: 'Spray Tank-Mix',
+    tankCalcFertMode: 'Fertiliser Dosage',
+    tankCalcPlotSizeLabel: 'Plot Size',
+    tankCalcGuntaConversionHint: '40 Guntas = 1 Acre',
+    tankCalcChemicalOptional: 'Chemical / Spray Name (optional)',
+    tankCalcTankSizeLabel: 'Sprayer Tank Size',
+    tankCalcWaterPerAcreLabel: 'Water per Acre',
+    tankCalcRecDoseLabel: 'Recommended Dose',
+    tankCalcPricePerLitreOptional: 'Product Price (₹ / Litre, optional)',
+    tankCalcPricePerKgOptional: 'Product Price (₹ / kg, optional)',
+    tankCalcFertNameLabel: 'Fertiliser Name',
+    tankCalcRecKgPerAcre: 'Recommended (kg/acre)',
+    tankCalcBagPriceOptional: '50 kg Bag Price (₹, optional)',
+    tankCalcResultsTitle: 'Calculated Dosage',
+    tankCalcDosePerTank: 'Dose per Tank',
+    tankCalcTotalTanks: 'Total Tanks',
+    tankCalcTotalWater: 'Total Water',
+    tankCalcTotalChemical: 'Total Chemical Needed',
+    tankCalcTotalFertKg: 'Total Fertiliser',
+    tankCalcBags50Kg: '50 kg Bags Needed',
+    tankCalcEstimatedCost: 'Estimated Cost',
+    tankCalcCopyBtn: 'Copy Calculation',
+    tankCalcShareWaBtn: 'Share WhatsApp',
+    tankCalcCopiedToast: 'Dosage calculation copied to clipboard.',
+
+    livestockBtnTitle: 'Livestock Care',
+    livestockBtnSub: 'Calving & vaccines',
+    livestockTitle: 'Livestock & Dairy Calendar',
+    livestockSubtitle: 'Track AI dates, expected calving & vaccination reminders',
+    livestockAddBtn: 'Add Animal',
+    livestockFormTitle: 'Add Livestock Record',
+    livestockNameTagLabel: 'Animal Name / Ear Tag',
+    livestockNameTagPlaceholder: 'e.g. Gauri #102, Lakshmi',
+    livestockSpeciesLabel: 'Species',
+    livestockSpeciesCow: 'Cow',
+    livestockSpeciesBuffalo: 'Buffalo',
+    livestockSpeciesGoat: 'Goat',
+    livestockSpeciesSheep: 'Sheep',
+    livestockSpeciesOther: 'Other',
+    livestockBreedOptional: 'Breed (optional)',
+    livestockBreedPlaceholder: 'e.g. HF, Gir, Murrah',
+    livestockAiDateOptional: 'AI / Breeding Date (optional)',
+    livestockExpectedCalving: 'Expected Calving',
+    livestockVaccinationLabel: 'Vaccination Details',
+    livestockVaccinePlaceholder: 'e.g. FMD, HS, BQ, Deworming',
+    livestockLastVacDateLabel: 'Last Vaccination Date',
+    livestockNextVacDateLabel: 'Next Due Date',
+    livestockNotePlaceholder: 'Milk yield, vet doctor, or health note',
+    livestockSaveBtn: 'Save Animal',
+    livestockSavedToast: 'Livestock record saved.',
+    livestockSavedWithReminder: 'Livestock saved and reminders scheduled.',
+    livestockVacUpdatedToast: 'Vaccination updated and reminder rescheduled.',
+    livestockUpcomingBanner: '{count} upcoming calving or vaccination alert(s)',
+    livestockEmptyTitle: 'No livestock added yet',
+    livestockEmptySub: 'Add cows, buffaloes, goats, or sheep to track calving countdowns and vaccination due dates.',
+    livestockCalvingShort: 'Calving',
+    livestockVaccineShort: 'Vaccine',
+    livestockAiShort: 'AI',
+    livestockDoneShort: 'Done',
+    livestockNextShort: 'Next',
+    livestockDueInDays: 'Due in {days} days',
+    livestockDueToday: 'Due today',
+    livestockOverdueDays: 'Overdue by {days}d',
+    livestockLogVacBtn: 'Log Vaccination',
+    livestockErrName: 'Please enter animal name or ear tag.',
+    livestockErrVaccineName: 'Please enter the vaccine name.',
+    livestockCalvingNotifTitle: 'Calving Due Soon: {name}',
+    livestockCalvingNotifBody: '{name} is expected to calve on {date} (in 7 days). Prepare shelter & care.',
+    livestockVaccineNotifTitle: 'Vaccination Due: {name}',
+    livestockVaccineNotifBody: '{vaccine} vaccination is due today ({date}) for {name}.',
+
+    storageBtnTitle: 'Cold Storage',
+    storageBtnSub: 'Godown stock & rent',
+    storageTitle: 'Cold Storage & Godown Tracker',
+    storageSubtitle: 'Track stored bags, live monthly rent & break-even price',
+    storageNewLotBtn: 'Store Lot',
+    storageFormTitle: 'Log Cold Storage / Godown Lot',
+    storageGodownNameLabel: 'Cold Storage / Godown Name',
+    storageGodownPlaceholder: 'e.g. Sri Venkateshwara Cold Storage',
+    storageCropPlaceholder: 'e.g. Onion, Potato, Dry Chilli',
+    storageLotNumberOptional: 'Lot / Receipt No. (optional)',
+    storageEntryDateLabel: 'Entry Date',
+    storageTotalBagsLabel: 'Total Bags Stored',
+    storageBagWeightOptional: 'Bag Weight (kg, optional)',
+    storageMonthlyRentLabel: 'Monthly Rent / Bag (₹)',
+    storageCostPerKgOptional: 'Cost / Purchase Rate (₹/kg, opt)',
+    storageNotePlaceholder: 'Chamber number, quality grade, or remark',
+    storageSaveBtn: 'Save Storage Lot',
+    storageSavedToast: 'Cold storage lot saved.',
+    storageWithdrawnToast: 'Bag withdrawal recorded.',
+    storageRemainingBags: 'Remaining Bags',
+    storageDaysStored: 'Days Stored',
+    storageAccumulatedRent: 'Accumulated Rent',
+    storageEnteredOn: 'Stored on',
+    storageMonthShort: 'mo',
+    storageStatusStored: 'Stored',
+    storageStatusPartial: 'Partial',
+    storageStatusCleared: 'Cleared',
+    storageBreakEvenLabel: 'Break-Even Selling Price',
+    storageWithdrawBtn: 'Withdraw Bags',
+    storageAllBags: 'All',
+    storageConfirmWithdraw: 'Withdraw',
+    storageEmptyTitle: 'No stored lots yet',
+    storageEmptySub: 'Log onion, potato, chilli, or grain lots to monitor accumulated rent and break-even price.',
+    storageErrGodown: 'Please enter the godown or cold storage name.',
+    storageErrBags: 'Please enter total bags greater than 0.',
+    storageErrRent: 'Please enter a valid monthly rent per bag.',
+
+    // Phase 3 Sprint 21: Independent Voice Language Pill & Biometric Status
+    voiceLangSwitchLabel: 'Switch voice dictation language',
+    ownerLockBiometricAvailableBadge: 'Available',
+    ownerLockBiometricWebBadge: 'PIN Only (Web)',
+    ownerLockBiometricNotEnrolledBadge: 'Not Enrolled',
+    ownerLockBiometricWebNote: 'Fingerprint unlock works on Android & iOS apps. On web browsers, unlock with your 4-digit Owner PIN.',
+    ownerLockBiometricNotEnrolledNote: 'Set up Fingerprint or Biometrics in your phone Settings to enable 1-tap unlock. Your 4-digit PIN always works.',
+
+    // Phase 3 Sprint 23: Safe-Harvest Passport QR
+    passportBtnTitle: 'Safe-Harvest QR',
+    passportBtnSub: 'Crate & buyer trust tag',
+    passportTitle: 'Safe-Harvest Passport QR',
+    passportSubtitle: 'Zero-cost residue-safe harvest badge for buyers & crates',
+    passportNewBtn: 'New QR',
+    passportCreateTitle: 'Create Safe-Harvest Passport',
+    passportCardHeader: 'SAFE-HARVEST PASSPORT',
+    passportCodeLabel: 'Passport ID',
+    passportGradeNatural: 'Natural / Zero-Spray',
+    passportQtyLabel: 'Lot Quantity',
+    passportHarvestDateLabel: 'Harvest Date',
+    passportFarmerLabel: 'Farmer Name',
+    passportVillageLabel: 'Village / Farm Location',
+    passportPhoneOptionalLabel: 'Contact Phone (Optional)',
+    passportNotePlaceholder: 'Fresh morning pick, sorted crates, farm-gate lot...',
+    passportGenerateBtn: 'Generate Safe-Harvest QR',
+    passportSavedToast: 'Safe-Harvest Passport QR created.',
+    passportCopiedToast: 'WhatsApp verification text copied.',
+    passportEmptyTitle: 'No Safe-Harvest Passports Yet',
+    passportEmptySub: 'Create a scannable QR badge linked to your Spray PHI safety log to build instant buyer trust on crates and WhatsApp.',
+    passportPhiStatusLabel: 'PHI Safety Status',
+    passportLastSprayLabel: 'Last Spray',
+    passportPhiPassedTitle: 'PHI Passed — Verified Safe to Harvest',
+    passportPhiPassedShort: 'PHI Passed',
+    passportPhiPassedSub: 'Last spray: {chemical} on {date} ({days} days ago). Waiting period completed.',
+    passportPhiNoSprayTitle: 'No Chemical Spray Logged',
+    passportPhiNoSprayShort: 'No Spray Logged',
+    passportPhiNoSpraySub: 'Zero chemical spray entries found for this crop in your Spray Safety log.',
+    passportPhiActiveTitle: 'Warning: PHI Wait Period Active',
+    passportPhiActiveShort: 'PHI Wait Active',
+    passportPhiActiveBanner: 'Warning: PHI Wait Period Active (Wait {days} Days)',
+    passportPhiActiveSub: 'Last spray: {chemical}. Safe harvest begins on {date}.',
+    passportShowQrBtn: 'Show Scannable QR Code',
+    passportHideQrBtn: 'Hide QR Code',
+    passportScanToVerify: 'Scan QR to Verify Harvest Safety',
+    passportCrateStickerHint: 'Print & paste on crates or share with buyers on WhatsApp',
+    passportSharePdfBtn: 'Share Card / Sticker (PDF)',
+    passportCopyWaBtn: 'Copy WhatsApp Text',
+    passportPdfDialogTitle: 'Share Safe-Harvest Passport PDF',
+    passportErrCrop: 'Please enter the crop name.',
+    passportErrQty: 'Please enter a lot quantity greater than 0.',
+    passportErrFarmer: 'Please enter the farmer name.',
+    passportErrVillage: 'Please enter the village or farm location.',
+    sprayCreatePassportQrBtn: 'Create Safe-Harvest QR',
+
+    // Phase 3 Sprint 24: Muddy-Hands Single-Sentence Voice Splitter
+    muddyBtnTitle: 'Muddy-Hands Voice Log',
+    muddyBtnSub: 'Speak 1 sentence to log coolie, spray & expenses together',
+    muddyBtnSubShort: '1-sentence multi-log',
+    muddyTitle: 'Muddy-Hands Voice Log',
+    muddySubtitle: 'Speak one sentence — auto-splits into Labour, Spray & Expenses',
+    muddySelectVoiceLang: 'Select Speech Language (Independent of App Language)',
+    muddyTapToSpeak: 'Tap to Speak',
+    muddyListeningStop: 'Listening... Tap to Stop',
+    muddySpeakOneSentenceHint: 'Say wages, sprays, purchases, or farm notes in one go',
+    muddySpokenSentenceLabel: 'Spoken Sentence (Editable)',
+    muddyTryExampleBtn: 'Try example',
+    muddyClearBtn: 'Clear',
+    muddyExampleEn: 'Paid Ramesh 500 coolie, sprayed Tomato 2 acres and bought fertilizer 1200',
+    muddyExampleKn: 'ರಮೇಶ್ಗೆ 500 ರೂಪಾಯಿ ಕೂಲಿ ಕೊಟ್ಟೆ ಮತ್ತು ಟೊಮೆಟೊಗೆ ಔಷಧಿ ಹೊಡೆದೆ ಮತ್ತು ಗೊಬ್ಬರ 1200 ರೂಪಾಯಿ',
+    muddyExampleHi: 'रमेश को 500 रुपये मजदूरी दी और टमाटर पर दवा छिड़की और खाद 1200 रुपये',
+    muddyDetectedCount: 'Detected {count} Ready-to-Save Entries',
+    muddyEmptyTitle: 'Speak or Type One Sentence Above',
+    muddyEmptySub: 'Separate actions with "and", commas, "ಮತ್ತು", or "और" to split labour, spray PHI, expenses, and diary notes automatically.',
+    muddyKindLabour: 'Labour / Wage',
+    muddyKindSpray: 'Spray PHI',
+    muddyKindFinance: 'Expense / Income',
+    muddyKindDiary: 'Farm Diary',
+    muddyAmountInrLabel: 'Amount (₹)',
+    muddyWageTypeLabel: 'Attendance / Payment Type',
+    muddyModeAdvance: 'Advance',
+    muddyDiaryTitleLabel: 'Activity Title',
+    muddyDefaultSprayChem: 'Spray Medicine',
+    muddySaveAllBtn: 'Save All ({count}) Entries',
+    muddySavedAllToast: 'Saved {count} farm entries to your diary & registers.',
+    muddyErrEmpty: 'Speak or enter at least one activity before saving.',
+    muddyErrWorkerName: 'Entry #{num}: Please enter the worker name.',
+    muddyErrCropName: 'Entry #{num}: Please enter the crop name.',
+    muddyErrAmount: 'Entry #{num}: Please enter a valid ₹ amount.',
+    muddyErrTitle: 'Entry #{num}: Please enter an activity title.',
   },
   kn: {
     tagline: 'ಪ್ರತಿ ಹೊಲದ ಕಥೆ, ಒಂದೇ ಡೈರಿಯಲ್ಲಿ',
@@ -1610,6 +2733,7 @@ export const copy: Record<Language, Copy> = {
     authErrorWeakPassword: 'ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ.',
     authErrorWrongCredentials: 'ತಪ್ಪಾದ ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್.',
     authErrorTooManyRequests: 'ಹಲವು ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಸ್ವಲ್ಪ ಸಮಯ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    authErrorUnauthorizedDomain: 'Firebase Auth ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ದೃಢೀಕರಣ ಲಿಂಕ್ ಡೊಮೇನ್‌ಗೆ ಅನುಮತಿ ಇಲ್ಲ. Firebase Console ನ Authorized domains ಪಟ್ಟಿಯಲ್ಲಿ ಈ ಡೊಮೇನ್ ಸೇರಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     authErrorNetwork: 'ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     authErrorPopupClosed: 'ಸೈನ್ ಇನ್ ರದ್ದಾಯಿತು.',
     authErrorGeneric: 'ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
@@ -1704,10 +2828,12 @@ export const copy: Record<Language, Copy> = {
     syncFailed: 'ಕ್ಲೌಡ್ ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ. ನಿಮ್ಮ ಫೋನಿನ ಡೇಟಾ ಸಂಪೂರ್ಣ ಸುರಕ್ಷಿತವಾಗಿದೆ.',
     syncStatusActive: 'ಸಕ್ರಿಯ',
     syncStatusFailed: 'ವಿಫಲವಾಗಿದೆ',
-    verificationEmailSent: 'ದೃಢೀಕರಣ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ! ನಿಮ್ಮ ಖಾತೆಯನ್ನು ದೃಢೀಕರಿಸಲು ಇನ್‌ಬಾಕ್ಸ್ ಪರಿಶೀಲಿಸಿ.',
+    verificationEmailSent: 'ದೃಢೀಕರಣ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್ ಅಥವಾ ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಸ್ಥಿತಿ ರಿಫ್ರೆಶ್ ಒತ್ತಿ.',
+    verificationEmailRateLimited: 'ಹಲವು ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಮತ್ತೊಂದು ದೃಢೀಕರಣ ಇಮೇಲ್ ಕೇಳುವ ಮೊದಲು ಕೆಲವು ನಿಮಿಷ ಕಾಯಿರಿ.',
     emailNotVerified: 'ಇಮೇಲ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ',
     emailVerified: 'ದೃಢೀಕರಿಸಲಾಗಿದೆ',
     resendVerificationEmail: 'ದೃಢೀಕರಣ ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸಿ',
+    resendVerificationCountdown: '{sec} ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಮತ್ತೆ ಕಳುಹಿಸಿ',
     refreshVerificationStatusBtn: 'ಸ್ಥಿತಿ ರಿಫ್ರೆಶ್',
     emailVerifiedRefreshedMsg: 'ಇಮೇಲ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ! ನಿಮ್ಮ ಖಾತೆ ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ.',
     emailStillNotVerifiedMsg: 'ಇಮೇಲ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ. ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್ ಅಥವಾ ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ ಲಿಂಕ್ ತೆರೆದು ನಂತರ ಸ್ಥಿತಿ ರಿಫ್ರೆಶ್ ಒತ್ತಿ.',
@@ -2290,6 +3416,562 @@ export const copy: Record<Language, Copy> = {
     khataWaPendingBagsLine: 'ಬಾಕಿ ಗೋಣಿ ಚೀಲ / ಕ್ರೇಟ್: {count} (ಠೇವಣಿ: {deposit})',
     khataWaPayUpiLine: 'ನೇರವಾಗಿ UPI ಮೂಲಕ ಪಾವತಿಸಿ: {upi}',
     khataWaClosingLine: 'ನಿಮ್ಮ ಸಹಕಾರಕ್ಕೆ ಧನ್ಯವಾದಗಳು.',
+
+    ownerLockCardTitle: 'ಮಾಲೀಕರ ಭದ್ರತೆ ಮತ್ತು ಲಾಕ್',
+    ownerLockCardSubtitle: 'ಗಲ್ಲಾ ನಗದು ವಿವರ, ಗ್ರಾಹಕರ ಖಾತಾ ಮತ್ತು Google Drive ಬ್ಯಾಕಪ್ ಅನ್ನು 4-ಅಂಕಿಯ PIN ಅಥವಾ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್‌ನಿಂದ ರಕ್ಷಿಸಿ.',
+    ownerLockStatusActive: 'ರಕ್ಷಿತ',
+    ownerLockStatusOff: 'ಆಫ್',
+    ownerLockEnableLabel: 'ಮಾಲೀಕರ ಲಾಕ್ ಸಕ್ರಿಯಗೊಳಿಸಿ',
+    ownerLockEnableSubtitle: 'ಮುಖ್ಯ ಹಣಕಾಸು ಪುಟಗಳನ್ನು ತೆರೆಯುವ ಮೊದಲು ಮಾಲೀಕರ PIN ಅಥವಾ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಕೇಳುತ್ತದೆ.',
+    ownerLockBiometricLabel: 'ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ / Face ID ಮೂಲಕ ಅನ್‌ಲಾಕ್',
+    ownerLockBiometricSubtitle: 'ವೇಗವಾಗಿ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ನಿಮ್ಮ ಫೋನಿನ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಸೆನ್ಸರ್ ಬಳಸಿ.',
+    ownerLockChangePinBtn: '4-ಅಂಕಿಯ PIN ಬದಲಿಸಿ',
+    ownerLockLockNowBtn: 'ಈಗ ಲಾಕ್ ಮಾಡಿ',
+    ownerLockLockedNowMsg: 'ಮಾಲೀಕರ ಸೆಷನ್ ಲಾಕ್ ಆಗಿದೆ. ಈಗ PIN ಅಥವಾ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಗತ್ಯವಿದೆ.',
+    ownerLockEnabledMsg: 'ಮಾಲೀಕರ ಲಾಕ್ ಸಕ್ರಿಯಗೊಂಡಿದೆ. ಹಣಕಾಸು ವಿವರಗಳು ಈಗ ಸುರಕ್ಷಿತವಾಗಿವೆ.',
+    ownerLockDisabledMsg: 'ಮಾಲೀಕರ ಲಾಕ್ ಆಫ್ ಮಾಡಲಾಗಿದೆ.',
+    ownerLockPinUpdatedMsg: '4-ಅಂಕಿಯ ಮಾಲೀಕರ PIN ನವೀಕರಿಸಲಾಗಿದೆ.',
+    ownerLockProtectedHint: 'ಅಂಗಡಿ ಸಹಾಯಕರಿಗೆ ಬಿಲ್ ಮಾಡಲು ತ್ವರಿತ ಬಿಲ್ POS ತೆರೆದಿರುತ್ತದೆ. ಇಂದಿನ ಗಲ್ಲಾ, ಗ್ರಾಹಕರ ಖಾತಾ ಮತ್ತು Google Drive ಬ್ಯಾಕಪ್ ಲಾಕ್ ಆಗಿರುತ್ತವೆ ಮತ್ತು 5 ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಲಾಕ್ ಆಗುತ್ತವೆ.',
+    ownerLockSetupTitle: '4-ಅಂಕಿಯ ಮಾಲೀಕರ PIN ಹೊಂದಿಸಿ',
+    ownerLockChangeTitle: '4-ಅಂಕಿಯ ಮಾಲೀಕರ PIN ಬದಲಿಸಿ',
+    ownerLockEnterNewPin: 'ಮಾಲೀಕರ ವಿಭಾಗಕ್ಕಾಗಿ ಹೊಸ 4-ಅಂಕಿಯ PIN ನಮೂದಿಸಿ.',
+    ownerLockConfirmNewPin: 'ದೃಢೀಕರಿಸಲು ಅದೇ 4-ಅಂಕಿಯ PIN ಅನ್ನು ಮತ್ತೊಮ್ಮೆ ನಮೂದಿಸಿ.',
+    ownerLockPinMismatch: 'PIN ಹೊಂದಾಣಿಕೆಯಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅದೇ 4 ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.',
+    ownerLockPinInvalid: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ 4-ಅಂಕಿಯ PIN ನಮೂದಿಸಿ.',
+    ownerLockUnlockTitle: 'ಮಾಲೀಕರ ದೃಢೀಕರಣ ಅಗತ್ಯವಿದೆ',
+    ownerLockUnlockSubtitle: 'ಮುಂದುವರಿಯಲು 4-ಅಂಕಿಯ ಮಾಲೀಕರ PIN ನಮೂದಿಸಿ ಅಥವಾ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಬಳಸಿ.',
+    ownerLockUnlockGallaSubtitle: 'ಇಂದಿನ ಗಲ್ಲಾ ತೆರೆಯಲು ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಥವಾ 4-ಅಂಕಿಯ PIN ದೃಢೀಕರಿಸಿ.',
+    ownerLockUnlockKhataSubtitle: 'ಗ್ರಾಹಕರ ಖಾತಾ ತೆರೆಯಲು ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಥವಾ 4-ಅಂಕಿಯ PIN ದೃಢೀಕರಿಸಿ.',
+    ownerLockUnlockDriveSubtitle: 'Google Drive ಬ್ಯಾಕಪ್ ನಿರ್ವಹಿಸಲು ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಥವಾ 4-ಅಂಕಿಯ PIN ದೃಢೀಕರಿಸಿ.',
+    ownerLockDisablePrompt: 'ಮಾಲೀಕರ ಲಾಕ್ ಆಫ್ ಮಾಡುವ ಮೊದಲು ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಥವಾ 4-ಅಂಕಿಯ PIN ದೃಢೀಕರಿಸಿ.',
+    ownerLockVerifyChangePinPrompt: 'ಹೊಸ PIN ಹೊಂದಿಸುವ ಮೊದಲು ಪ್ರಸ್ತುತ PIN ಅಥವಾ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ದೃಢೀಕರಿಸಿ.',
+    ownerLockWrongPin: 'ತಪ್ಪಾದ PIN. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    ownerLockUseFingerprintBtn: 'ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಬಳಸಿ',
+    ownerLockBiometricPrompt: 'ಮಾಲೀಕರ ವಿಭಾಗ ಅನ್‌ಲಾಕ್ ಮಾಡಿ',
+    ownerLockBiometricFallback: '4-ಅಂಕಿಯ PIN ಬಳಸಿ',
+    ownerLockBiometricFailed: 'ಬಯೋಮೆಟ್ರಿಕ್ ದೃಢೀಕರಣ ಯಶಸ್ವಿಯಾಗಲಿಲ್ಲ. ಕೆಳಗೆ 4-ಅಂಕಿಯ PIN ನಮೂದಿಸಿ.',
+    ownerLockStepBack: 'ಬೇರೆ PIN ನಮೂದಿಸಿ',
+    accountHubTitle: 'ಖಾತೆ ಮತ್ತು ಮಾಲೀಕರ ಭದ್ರತೆ',
+    accountHubSubtitle: 'ಕ್ಲೌಡ್ ಸಿಂಕ್, ಮಾಲೀಕರ ಲಾಕ್, ಪಾವತಿ ಸ್ಕ್ಯಾನರ್ ಮತ್ತು Google Drive',
+    accountHeaderBtnLabel: 'ಖಾತೆ ಮತ್ತು ಮಾಲೀಕರ ಭದ್ರತೆ ತೆರೆಯಿರಿ',
+    ownerLockUnlockAccountSubtitle: 'ಖಾತೆ ಮತ್ತು ಭದ್ರತೆ ತೆರೆಯಲು ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅಥವಾ 4-ಅಂಕಿಯ PIN ದೃಢೀಕರಿಸಿ.',
+
+    rateBookCostPriceLabel: 'ಖರೀದಿ / ವೆಚ್ಚ ದರ (₹)',
+    rateBookCostPricePlaceholder: 'ಐಚ್ಛಿಕ (ಉದಾ. 38)',
+    rateBookOwnerOnlyBadge: 'ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ (ಬಿಲ್‌ನಲ್ಲಿ ಕಾಣುವುದಿಲ್ಲ)',
+    rateBookMarginPreview: 'ಲಾಭಾಂಶ: {amount}{unit} ({pct}%)',
+    rateBookCostShort: 'ಖರೀದಿ',
+    billBelowCostWarning: 'ಖರೀದಿ ದರಕ್ಕಿಂತ ಕಡಿಮೆ ಇದೆ',
+    gallaProfitSection: 'ಲಾಭ ಮತ್ತು ಮಾರ್ಜಿನ್ ಸಾರಾಂಶ',
+    gallaOwnerOnlyTag: 'ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ',
+    gallaProfitRevenueLabel: 'ಒಟ್ಟು ಮಾರಾಟ (ಆದಾಯ)',
+    gallaProfitCogsLabel: 'ದಾಖಲಿಸಿದ ಖರೀದಿ ವೆಚ್ಚ (COGS)',
+    gallaEstimatedNetProfit: 'ಅಂದಾಜು ನಿವ್ವಳ ಲಾಭ',
+    gallaAverageMargin: 'ಸರಾಸರಿ ಲಾಭಾಂಶ',
+    gallaTopProfitableItem: 'ಇಂದಿನ ಹೆಚ್ಚು ಲಾಭದ ವಸ್ತು',
+    gallaProfitEmptyHint: 'ದೈನಂದಿನ ನಿವ್ವಳ ಲಾಭವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಲೆಕ್ಕಹಾಕಲು ನಿಮ್ಮ ದರ ಪಟ್ಟಿಯಲ್ಲಿ ಐಚ್ಛಿಕ ಖರೀದಿ/ವೆಚ್ಚ ದರಗಳನ್ನು ಸೇರಿಸಿ.',
+
+    clearanceBtn: 'ಸಂಜೆಯ ತಾಜಾ ರಿಯಾಯಿತಿ',
+    clearanceTitle: 'ಸಂಜೆಯ ತಾಜಾ ರಿಯಾಯಿತಿ (ಕ್ಲಿಯರೆನ್ಸ್)',
+    clearanceSubtitle: 'ಉಳಿದ ತಾಜಾ ತರಕಾರಿ ಬೇಗ ಮಾರಲು ಸಂಜೆ 6 ಗಂಟೆಯ ಡೀಲ್ ಕಾರ್ಡ್ ಮತ್ತು WhatsApp ಸ್ಟೇಟಸ್ ರಚಿಸಿ.',
+    clearanceBannerBadge: 'ಸಂಜೆಯ ತಾಜಾ ರಿಯಾಯಿತಿ ಆಫರ್',
+    clearanceDiscountPresetLabel: 'ತ್ವರಿತ ರಿಯಾಯಿತಿ ಆಯ್ಕೆ',
+    clearancePreset10: '10% ರಿಯಾಯಿತಿ',
+    clearancePreset20: '20% ರಿಯಾಯಿತಿ',
+    clearancePreset30: '30% ರಿಯಾಯಿತಿ',
+    clearancePresetCustomPct: 'ಸ್ವಂತ %',
+    clearancePresetDirectPrice: 'ನೇರ ದರ ₹',
+    clearanceCustomPctInputLabel: 'ಸ್ವಂತ ರಿಯಾಯಿತಿ (%)',
+    clearanceFromRateBook: 'ದರ ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ',
+    clearanceRegularPriceLabel: 'ಸಾಮಾನ್ಯ ದರ (₹)',
+    clearanceDealPriceLabel: 'ರಿಯಾಯಿತಿ ದರ (₹)',
+    clearanceAvailQtyPlaceholder: 'ಲಭ್ಯ ಪ್ರಮಾಣ (ಉದಾ. 15 ಕೆ.ಜಿ)',
+    clearanceAddCustomItemBtn: 'ಇತರೆ ವಸ್ತು ಸೇರಿಸಿ',
+    clearanceValidUntilLabel: 'ಆಫರ್ ಮಾನ್ಯತೆ ಅವಧಿ',
+    clearanceValid9Pm: 'ಇಂದು ರಾತ್ರಿ 9:00 ರವರೆಗೆ',
+    clearanceValid8Pm: 'ಇಂದು ರಾತ್ರಿ 8:00 ರವರೆಗೆ',
+    clearanceValidWhileStockLasts: 'ಸ್ಟಾಕ್ ಇರುವವರೆಗೆ ಮಾತ್ರ',
+    clearanceValidCustom: 'ಸ್ವಂತ ಸಮಯ',
+    clearanceValidCustomPlaceholder: 'ಉದಾ. ಇಂದು ರಾತ್ರಿ 10:00 ರವರೆಗೆ',
+    clearanceValidPrefix: 'ಮಾನ್ಯತೆ:',
+    clearanceNoteLabel: 'ಅಂಗಡಿ / ಪಿಕಪ್ ಸೂಚನೆ (ಐಚ್ಛಿಕ)',
+    clearanceNotePlaceholder: 'ಉದಾ. ತಾಜಾ ಸರಕು ಲಭ್ಯವಿದೆ, ಬರುವ ಮೊದಲು ಕರೆ ಮಾಡಿ',
+    clearancePreviewHeading: 'WhatsApp ಸ್ಟೇಟಸ್ ಪೂರ್ವವೀಕ್ಷಣೆ',
+    clearanceSharePdfBtn: 'ಡೀಲ್ ಕಾರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಿ (PDF / WhatsApp)',
+    clearanceCopyStatusBtn: 'WhatsApp ಸ್ಟೇಟಸ್ ಪಠ್ಯ ನಕಲಿಸಿ',
+    clearancePdfDialogTitle: 'ಸಂಜೆಯ ತಾಜಾ ರಿಯಾಯಿತಿ ಡೀಲ್ ಕಾರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಿ',
+    clearancePdfReadyToast: 'ರಿಯಾಯಿತಿ ಡೀಲ್ ಕಾರ್ಡ್ PDF ಹಂಚಲು ಸಿದ್ಧವಾಗಿದೆ.',
+    clearanceCopiedToast: 'WhatsApp ಸ್ಟೇಟಸ್ ಪಠ್ಯ ನಕಲಿಸಲಾಗಿದೆ!',
+    clearanceEmptyError: 'ಮೊದಲು ಕನಿಷ್ಠ ಒಂದು ವಸ್ತು ಮತ್ತು ರಿಯಾಯಿತಿ ದರ ನಮೂದಿಸಿ.',
+    clearanceOrigRateCol: 'ಸಾಮಾನ್ಯ ದರ',
+    clearanceDealRateCol: 'ಆಫರ್ ದರ',
+    clearanceDiscountCol: 'ರಿಯಾಯಿತಿ',
+    clearanceAvailQtyCol: 'ಲಭ್ಯ ಪ್ರಮಾಣ',
+    clearanceWasLabel: 'ಮೊದಲು',
+    clearanceOffWord: 'ರಿಯಾಯಿತಿ',
+    clearanceQtyShort: 'ಪ್ರಮಾಣ',
+
+    walletBalanceLabel: 'ವಾಲೆಟ್ ಬ್ಯಾಲೆನ್ಸ್',
+    walletApplyBtn: 'ವಾಲೆಟ್ ಬಳಸಿ ({amount})',
+    walletAppliedBtn: 'ವಾಲೆಟ್ ಬಳಸಲಾಗಿದೆ',
+    walletUsedLabel: 'ವಾಲೆಟ್ ಬಳಕೆ',
+    walletCreditedLabel: 'ವಾಲೆಟ್‌ಗೆ ಜಮೆ (ಚಿಲ್ಲರೆ)',
+    walletUpdatedBalanceLabel: 'ಹೊಸ ವಾಲೆಟ್ ಬ್ಯಾಲೆನ್ಸ್',
+    walletReceiptHeading: 'ಗ್ರಾಹಕರ ವಾಲೆಟ್ ವಿವರ',
+    walletChillarHeading: 'ಚಿಲ್ಲರೆ ಹಣವನ್ನು ವಾಲೆಟ್‌ಗೆ ಸೇರಿಸಿ',
+    walletChillarCustomBtn: 'ಇತರೆ ₹',
+    walletChillarCustomPlaceholder: 'ಚಿಲ್ಲರೆ ಮೊತ್ತ ನಮೂದಿಸಿ (₹)',
+    walletPhoneRequiredHint: 'ಚಿಲ್ಲರೆಯನ್ನು ವಾಲೆಟ್‌ನಲ್ಲಿ ಉಳಿಸಲು ಮೇಲೆ ಗ್ರಾಹಕರ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
+    walletChillarShort: 'ವಾಲೆಟ್‌ಗೆ',
+    walletNetPayableLabel: 'ನಿವ್ವಳ ಪಾವತಿ',
+    walletKhataCardTitle: 'ಗ್ರಾಹಕರ ವಾಲೆಟ್ (ಜಮೆ)',
+    walletKhataCreditHint: 'ಮುಂದಿನ ಬಿಲ್‌ಗೆ ಬಳಸಬಹುದಾದ ಚಿಲ್ಲರೆ / ಮುಂಗಡ ಜಮೆ — ಉದ್ರಿ ಬಾಕಿಯಿಂದ ಪ್ರತ್ಯೇಕ.',
+    walletCreditBadge: 'ಜಮೆ',
+    walletCreditShort: 'ವಾಲೆಟ್',
+    walletRecentHistoryHeading: 'ಇತ್ತೀಚಿನ ವಾಲೆಟ್ ವಹಿವಾಟುಗಳು',
+    walletTxnCreditLabel: 'ಚಿಲ್ಲರೆ / ವಾಲೆಟ್ ಜಮೆ',
+    walletTxnRedeemLabel: 'ವಾಲೆಟ್ ಬಳಕೆ',
+
+    // Phase 3 Sprint 18: Farmer Operations Pack
+    saving: 'ಉಳಿಸಲಾಗುತ್ತಿದೆ...',
+    confirmDelete: 'ಅಳಿಸಲು ಒತ್ತಿ',
+    date: 'ದಿನಾಂಕ',
+    notesOptional: 'ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)',
+    farmOpsSectionTitle: 'ಕೃಷಿ ನಿರ್ವಹಣೆ',
+    farmOpsLoadError: 'ಕೃಷಿ ನಿರ್ವಹಣಾ ವಿವರ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
+    farmOpsSaveError: 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+
+    // Crop Break-Even Ledger
+    cropOpBtnTitle: 'ಬೆಳೆ ಲಾಭ-ನಷ್ಟ',
+    cropOpBtnSub: 'ಪ್ರತಿ ಕೆಜಿ ವೆಚ್ಚ',
+    cropOpTitle: 'ಬೆಳೆ ಬ್ರೇಕ್-ಈವನ್ ಲೆಕ್ಕ',
+    cropOpSubtitle: 'ಬೆಳೆ ಹೂಡಿಕೆ, ಕೊಯ್ಲು ಆದಾಯ ಮತ್ತು ಕನಿಷ್ಠ ಮಂಡಿ ದರ',
+    cropOpNewBatch: 'ಹೊಸ ಬೆಳೆ',
+    cropOpCreateBatchTitle: 'ಹೊಸ ಬೆಳೆ ಬ್ಯಾಚ್ ಪ್ರಾರಂಭಿಸಿ',
+    cropOpCropNameLabel: 'ಬೆಳೆಯ ಹೆಸರು',
+    cropOpCropNamePlaceholder: 'ಉದಾ: ಟೊಮ್ಯಾಟೋ, ಈರುಳ್ಳಿ, ಮೆಣಸಿನಕಾಯಿ',
+    cropOpSeasonLabel: 'ಹಂಗಾಮು',
+    cropOpSeasonKharif: 'ಮುಂಗಾರು',
+    cropOpSeasonRabi: 'ಹಿಂಗಾರು',
+    cropOpSeasonSummer: 'ಬೇಸಿಗೆ',
+    cropOpAreaLabel: 'ವಿಸ್ತೀರ್ಣ',
+    cropOpUnitAcre: 'ಎಕರೆ',
+    cropOpUnitGunta: 'ಗುಂಟೆ',
+    cropOpExpectedYieldLabel: 'ನಿರೀಕ್ಷಿತ ಇಳುವರಿ (ಕೆಜಿ, ಐಚ್ಛಿಕ)',
+    cropOpExpectedShort: 'ಅಂದಾಜು ಇಳುವರಿ',
+    cropOpSaveBatch: 'ಬೆಳೆ ಬ್ಯಾಚ್ ಉಳಿಸಿ',
+    cropOpStatusActive: 'ಚಾಲ್ತಿಯಲ್ಲಿದೆ',
+    cropOpStatusHarvested: 'ಕೊಯ್ಲು ಮುಗಿದಿದೆ',
+    cropOpEmptyTitle: 'ಯಾವುದೇ ಬೆಳೆ ಬ್ಯಾಚ್ ಇಲ್ಲ',
+    cropOpEmptySub: 'ಪ್ರತಿ ಕೆಜಿ ಉತ್ಪಾದನಾ ವೆಚ್ಚ ಮತ್ತು ಬ್ರೇಕ್-ಈವನ್ ಮಂಡಿ ದರ ತಿಳಿಯಲು ಹೊಸ ಬೆಳೆ ಬ್ಯಾಚ್ ಸೇರಿಸಿ.',
+    cropOpTotalInvestment: 'ಒಟ್ಟು ಹೂಡಿಕೆ',
+    cropOpTotalRevenue: 'ಕೊಯ್ಲು ಆದಾಯ',
+    cropOpNetProfitLoss: 'ನಿವ್ವಳ ಲಾಭ / ನಷ್ಟ',
+    cropOpCostPerKg: 'ಪ್ರತಿ ಕೆಜಿ ವೆಚ್ಚ',
+    cropOpBreakEvenRate: 'ಬ್ರೇಕ್-ಈವನ್ ದರ',
+    cropOpHarvestedBasis: 'ಕೊಯ್ಲು ಮಾಡಿದ್ದು',
+    cropOpAvgSellRate: 'ಸರಾಸರಿ ದರ',
+    cropOpExpectedBasis: 'ನಿರೀಕ್ಷಿತ ಇಳುವರಿ ಆಧಾರಿತ',
+    cropOpNoYieldBasis: 'ಪ್ರತಿ ಕೆಜಿ ಬ್ರೇಕ್-ಈವನ್ ದರ ಲೆಕ್ಕಿಸಲು ನಿರೀಕ್ಷಿತ ಇಳುವರಿ ಅಥವಾ ಕೊಯ್ಲು ಮಾರಾಟ ದಾಖಲಿಸಿ.',
+    cropOpAddExpense: 'ಬೆಳೆ ವೆಚ್ಚ',
+    cropOpAddHarvestSale: 'ಕೊಯ್ಲು ಮಾರಾಟ',
+    cropOpCategoryLabel: 'ವೆಚ್ಚದ ವರ್ಗ',
+    cropOpCatSeeds: 'ಬೀಜ',
+    cropOpCatFertilizer: 'ಗೊಬ್ಬರ',
+    cropOpCatLabour: 'ಕೂಲಿ',
+    cropOpCatDiesel: 'ಡೀಸೆಲ್',
+    cropOpCatTransport: 'ಸಾಗಾಣಿಕೆ',
+    cropOpCatOther: 'ಇತರೆ',
+    cropOpHarvestSale: 'ಕೊಯ್ಲು ಮಾರಾಟ',
+    cropOpHarvestQtyLabel: 'ಕೊಯ್ಲು ಪ್ರಮಾಣ (ಕೆಜಿ)',
+    cropOpExpenseAmountLabel: 'ವೆಚ್ಚದ ಮೊತ್ತ (₹)',
+    cropOpSaleAmountLabel: 'ಮಾರಾಟದ ಮೊತ್ತ (₹)',
+    cropOpNotePlaceholder: 'ಅಂಗಡಿ ಹೆಸರು, ಮಂಡಿ ಅಥವಾ ವಿವರ',
+    cropOpSaveExpense: 'ವೆಚ್ಚ ಸೇರಿಸಿ',
+    cropOpSaveHarvestSale: 'ಮಾರಾಟ ಸೇರಿಸಿ',
+    cropOpLedgerHistory: 'ಬೆಳೆ ಲೆಕ್ಕದ ದಾಖಲೆಗಳು',
+    cropOpNoEntriesYet: 'ಈ ಬೆಳೆ ಬ್ಯಾಚ್‌ನಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ವೆಚ್ಚ ಅಥವಾ ಮಾರಾಟ ದಾಖಲಾಗಿಲ್ಲ.',
+    cropOpErrCropName: 'ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    cropOpErrValidNumber: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.',
+    cropOpErrAmount: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ.',
+    cropOpErrHarvestQty: 'ದಯವಿಟ್ಟು ಕೊಯ್ಲು ಪ್ರಮಾಣವನ್ನು ಕೆಜಿಯಲ್ಲಿ ನಮೂದಿಸಿ.',
+    cropOpErrDate: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ದಿನಾಂಕ ನಮೂದಿಸಿ (YYYY-MM-DD).',
+
+    // Labour Attendance & Wage Register
+    labourBtnTitle: 'ಕೂಲಿ ಹಾಜರಾತಿ',
+    labourBtnSub: 'ದಿನಗೂಲಿ ಲೆಕ್ಕ',
+    labourTitle: 'ಕೂಲಿ ಹಾಜರಾತಿ ಮತ್ತು ವೇತನ ಪುಸ್ತಕ',
+    labourSubtitle: 'ದೈನಂದಿನ ಹಾಜರಾತಿ, ಮುಂಗಡ ಮತ್ತು ವಾರದ ಕೂಲಿ ಪಾವತಿ',
+    labourAddWorker: 'ಕಾರ್ಮಿಕರನ್ನು ಸೇರಿಸಿ',
+    labourAddWorkerTitle: 'ಹೊಸ ಕೃಷಿ ಕಾರ್ಮಿಕರು',
+    labourWorkerNameLabel: 'ಕಾರ್ಮಿಕರ ಹೆಸರು',
+    labourWorkerNamePlaceholder: 'ಉದಾ: ರಮೇಶ್, ಸವಿತಾ',
+    labourDailyWageLabel: 'ದಿನದ ಕೂಲಿ (₹)',
+    labourPhoneOptional: 'ಫೋನ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    labourSaveWorker: 'ಕಾರ್ಮಿಕರನ್ನು ಉಳಿಸಿ',
+    labourTotalPending: 'ಒಟ್ಟು ಬಾಕಿ ಕೂಲಿ',
+    labourWorkersCount: 'ಕಾರ್ಮಿಕರು',
+    labourToday: 'ಇಂದು',
+    labourYesterday: 'ನಿನ್ನೆ',
+    labourEmptyTitle: 'ಯಾವುದೇ ಕಾರ್ಮಿಕರನ್ನು ಸೇರಿಸಿಲ್ಲ',
+    labourEmptySub: 'ದೈನಂದಿನ ಹಾಜರಾತಿ ಮತ್ತು ವಾರದ ಕೂಲಿ ಲೆಕ್ಕಿಸಲು ಕಾರ್ಮಿಕರನ್ನು ಸೇರಿಸಿ.',
+    labourDayUnit: 'ದಿನ',
+    labourNetPayable: 'ಪಾವತಿಸಬೇಕಾದ ಬಾಕಿ',
+    labourFullShort: 'ಪೂರ್ತಿ',
+    labourHalfShort: 'ಅರ್ಧ',
+    labourEarned: 'ಗಳಿಸಿದ ಕೂಲಿ',
+    labourAdvances: 'ಮುಂಗಡ',
+    labourAllSettled: 'ಎಲ್ಲಾ ಕೂಲಿ ಚುಕ್ತಾ ಆಗಿದೆ',
+    labourDateAlreadySettled: 'ಈ ದಿನದ ಕೂಲಿ ಈಗಾಗಲೇ ಚುಕ್ತಾ ಆಗಿದೆ',
+    labourMarkForDate: 'ಹಾಜರಾತಿ ದಿನಾಂಕ',
+    labourFullDay: 'ಪೂರ್ತಿ ದಿನ',
+    labourHalfDay: 'ಅರ್ಧ ದಿನ',
+    labourAbsent: 'ಗೈರು',
+    labourAdvancePlaceholder: 'ಇಂದು ನೀಡಿದ ಮುಂಗಡ (₹)',
+    labourSaveAdvance: 'ಮುಂಗಡ ಉಳಿಸಿ',
+    labourAdvanceSaved: 'ಮುಂಗಡ ಮೊತ್ತ ಉಳಿಸಲಾಗಿದೆ.',
+    labourShareSlip: 'ಕೂಲಿ ಚೀಟಿ',
+    labourSlipHeader: 'ಕೃಷಿ ಕೂಲಿ ವಿವರ',
+    labourSlipCopied: 'ಕೂಲಿ ವಿವರ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಾಗಿದೆ.',
+    labourMarkSettled: 'ಪಾವತಿ ಚುಕ್ತಾ ಮಾಡಿ',
+    labourConfirmSettled: 'ಚುಕ್ತಾ ಖಚಿತವೇ?',
+    labourSettledToast: 'ಕೂಲಿ ಪಾವತಿ ಚುಕ್ತಾ ಮಾಡಲಾಗಿದೆ.',
+    labourErrName: 'ದಯವಿಟ್ಟು ಕಾರ್ಮಿಕರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    labourErrWage: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ದಿನದ ಕೂಲಿ ನಮೂದಿಸಿ.',
+
+    // Spray & Harvest Safety (PHI)
+    sprayBtnTitle: 'ಸಿಂಪರಣೆ ಸುರಕ್ಷತೆ',
+    sprayBtnSub: 'ಕೊಯ್ಲು ಕಾಯುವಿಕೆ',
+    sprayTitle: 'ಸಿಂಪರಣೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಕೊಯ್ಲು (PHI)',
+    spraySubtitle: 'ಕೀಟನಾಶಕ ಕಾಯುವ ಅವಧಿ ಮತ್ತು ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ದಿನಾಂಕ',
+    sprayLogNew: 'ಸಿಂಪರಣೆ ದಾಖಲಿಸಿ',
+    sprayAddFormTitle: 'ಔಷಧ ಸಿಂಪರಣೆ ದಾಖಲಿಸಿ',
+    sprayPlotOptionalLabel: 'ತೋಟ / ಪ್ಲಾಟ್ (ಐಚ್ಛಿಕ)',
+    sprayPlotPlaceholder: 'ಉದಾ: ಉತ್ತರದ ಹೊಲ, ಬೋರ್‌ವೆಲ್ ಪ್ಲಾಟ್',
+    sprayChemicalLabel: 'ಕೀಟನಾಶಕ / ಶಿಲೀಂಧ್ರನಾಶಕ ಹೆಸರು',
+    sprayChemicalPlaceholder: 'ಉದಾ: ಇಮಿಡಾಕ್ಲೋಪ್ರಿಡ್, ಮ್ಯಾಂಕೋಜೆಬ್',
+    sprayDateLabel: 'ಸಿಂಪರಣೆ ದಿನಾಂಕ',
+    sprayPhiDaysLabel: 'ಸುರಕ್ಷಿತ ಕಾಯುವ ದಿನಗಳು (PHI)',
+    sprayDaysUnit: 'ದಿನಗಳು',
+    spraySafeHarvestOn: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ದಿನಾಂಕ',
+    sprayReminderHint: 'ಮೊಬೈಲ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ದಿನದಂದು ಬೆಳಿಗ್ಗೆ 7:00 ಗಂಟೆಗೆ ಜ್ಞಾಪನೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹೊಂದಿಸಲಾಗುತ್ತದೆ.',
+    sprayNotePlaceholder: 'ಪ್ರಮಾಣ, ಟ್ಯಾಂಕ್ ಸಂಖ್ಯೆ ಅಥವಾ ಟಿಪ್ಪಣಿ',
+    spraySaveBtn: 'ಸಿಂಪರಣೆ ದಾಖಲೆ ಉಳಿಸಿ',
+    spraySavedToast: 'ಸಿಂಪರಣೆ ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ.',
+    spraySavedWithReminder: 'ಸಿಂಪರಣೆ ಉಳಿಸಲಾಗಿದೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಜ್ಞಾಪನೆ ಹೊಂದಿಸಲಾಗಿದೆ.',
+    sprayActiveAlertBanner: '{count} ಸಿಂಪರಣೆ ಕಾಯುವ ಅವಧಿ ಚಾಲ್ತಿಯಲ್ಲಿದೆ',
+    sprayActiveAlertSub: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ದಿನಾಂಕ ಬರುವವರೆಗೆ ಈ ಬೆಳೆಯನ್ನು ಕೊಯ್ಲು ಮಾಡಬೇಡಿ.',
+    sprayEmptyTitle: 'ಯಾವುದೇ ಸಿಂಪರಣೆ ದಾಖಲೆ ಇಲ್ಲ',
+    sprayEmptySub: 'ವಿಷಮುಕ್ತ ಮತ್ತು ಸುರಕ್ಷಿತ ಕೊಯ್ಲಿಗಾಗಿ ಔಷಧ ಸಿಂಪರಣೆ ಮತ್ತು PHI ದಿನಗಳನ್ನು ದಾಖಲಿಸಿ.',
+    sprayDaysLeftBadge: '{days} ದಿನ ಬಾಕಿ',
+    spraySafeToHarvest: 'ಕೊಯ್ಲಿಗೆ ಸುರಕ್ಷಿತ',
+    sprayDoNotHarvestUntil: 'ಈ ದಿನಾಂಕದವರೆಗೆ ಕೊಯ್ಲು ಬೇಡ',
+    spraySafeSince: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪ್ರಾರಂಭ',
+    spraySprayedOn: 'ಸಿಂಪರಣೆ ದಿನ',
+    sprayReminderScheduled: 'ಜ್ಞಾಪನೆ ಹೊಂದಿಸಲಾಗಿದೆ (7:00 AM)',
+    sprayErrCrop: 'ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    sprayErrChemical: 'ದಯವಿಟ್ಟು ಔಷಧ / ರಾಸಾಯನಿಕದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    sprayErrPhiDays: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ಕಾಯುವ ದಿನಗಳನ್ನು ನಮೂದಿಸಿ (0-180).',
+    sprayPhiNotifTitle: 'ಕೊಯ್ಲಿಗೆ ಸುರಕ್ಷಿತ: {crop}',
+    sprayPhiNotifBody: '{crop} ಬೆಳೆಗೆ ಸಿಂಪಡಿಸಿದ {chemical} ನ {days} ದಿನಗಳ PHI ಕಾಯುವ ಅವಧಿ ಇಂದು ಪೂರ್ಣಗೊಂಡಿದೆ.',
+
+    // Phase 3 Sprint 19: Mandi Patti Settlement Tracker
+    pattiBtnTitle: 'ಮಂಡಿ ಪಟ್ಟಿ',
+    pattiBtnSub: 'ದಲ್ಲಾಳಿ ಕಡಿತ & ಬಾಕಿ',
+    pattiTitle: 'ಮಂಡಿ ಪಟ್ಟಿ ಚುಕ್ತಾ ಲೆಕ್ಕ',
+    pattiSubtitle: 'ಎಪಿಎಂಸಿ ಮಾರಾಟ, ಕಡಿತ ಮತ್ತು ದಲ್ಲಾಳಿ ಬಾಕಿ ಪಾವತಿ',
+    pattiNewBtn: 'ಹೊಸ ಪಟ್ಟಿ',
+    pattiFormTitle: 'ಮಂಡಿ ಪಟ್ಟಿ ದಾಖಲಿಸಿ',
+    pattiTotalPending: 'ದಲ್ಲಾಳಿಗಳಿಂದ ಬರಬೇಕಾದ ಬಾಕಿ',
+    pattiTotalReceived: 'ಒಟ್ಟು ಸ್ವೀಕರಿಸಿದ ಹಣ',
+    pattiAgentNameLabel: 'ಕಮಿಷನ್ ಏಜೆಂಟ್ / ದಲ್ಲಾಳಿ ಹೆಸರು',
+    pattiAgentNamePlaceholder: 'ಉದಾ: ಶ್ರೀ ಬಸವೇಶ್ವರ ಟ್ರೇಡರ್ಸ್',
+    pattiMandiNameLabel: 'ಎಪಿಎಂಸಿ / ಮಂಡಿ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+    pattiMandiPlaceholder: 'ಉದಾ: ಕೋಲಾರ ಎಪಿಎಂಸಿ, ಯಶವಂತಪುರ',
+    pattiAgentPhoneLabel: 'ದಲ್ಲಾಳಿ ಫೋನ್ (ಐಚ್ಛಿಕ)',
+    pattiUnitLabel: 'ಘಟಕ',
+    pattiUnitKg: 'ಕೆಜಿ',
+    pattiUnitCrates: 'ಕ್ರೇಟ್',
+    pattiUnitBags: 'ಚೀಲ',
+    pattiQtyLabel: 'ಪ್ರಮಾಣ',
+    pattiRateLabel: 'ದರ',
+    pattiDeductionsHeading: 'ಮಂಡಿ ಕಡಿತಗಳು',
+    pattiCommissionPctLabel: 'ಕಮಿಷನ್ (%)',
+    pattiHamaliLabel: 'ಹಮಾಲಿ (₹)',
+    pattiWeighingLabel: 'ತೂಕದ ವೆಚ್ಚ (₹)',
+    pattiTransportLabel: 'ಸಾಗಾಣಿಕೆ (₹)',
+    pattiOtherDedLabel: 'ಇತರೆ ಕಡಿತ (₹)',
+    pattiGrossAmount: 'ಒಟ್ಟು ಮಾರಾಟ ಮೊತ್ತ',
+    pattiTotalDeductions: 'ಒಟ್ಟು ಕಡಿತ',
+    pattiDeductionsShort: 'ಕಡಿತ',
+    pattiNetReceivable: 'ನಿವ್ವಳ ಬರಬೇಕಾದ ಹಣ',
+    pattiHighDeductionAlert: 'ಹೆಚ್ಚಿನ ಕಡಿತ ಎಚ್ಚರಿಕೆ: ಒಟ್ಟು ಕಡಿತ {pct}% (12% ಕ್ಕಿಂತ ಹೆಚ್ಚು).',
+    pattiHighDeductionBadge: 'ಹೆಚ್ಚಿನ ಕಡಿತ: ಒಟ್ಟು ಮೊತ್ತದ {pct}% (>12%)',
+    pattiInitialReceivedLabel: 'ಈಗ ಪಡೆದ ಹಣ (₹, ಐಚ್ಛಿಕ)',
+    pattiPhotoOptional: 'ಪಟ್ಟಿ ಫೋಟೋ (ಐಚ್ಛಿಕ)',
+    pattiTakePhoto: 'ಫೋಟೋ ತೆಗೆಯಿರಿ',
+    pattiChoosePhoto: 'ಗ್ಯಾಲರಿ',
+    pattiNotePlaceholder: 'ಲಾಟ್ ಸಂಖ್ಯೆ, ವಾಹನ ಅಥವಾ ಟಿಪ್ಪಣಿ',
+    pattiSaveBtn: 'ಮಂಡಿ ಪಟ್ಟಿ ಉಳಿಸಿ',
+    pattiSavedToast: 'ಮಂಡಿ ಪಟ್ಟಿ ಉಳಿಸಲಾಗಿದೆ.',
+    pattiPaymentRecordedToast: 'ದಲ್ಲಾಳಿ ಪಾವತಿ ದಾಖಲಾಗಿದೆ.',
+    pattiDriveArchivedToast: 'ಪಟ್ಟಿ ಫೋಟೋ ಗೂಗಲ್ ಡ್ರೈವ್ BS Diary ಫೋಲ್ಡರ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ.',
+    pattiDriveArchivedBadge: 'BS Diary ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ',
+    pattiArchiveToDriveBtn: 'ಡ್ರೈವ್‌ಗೆ ಉಳಿಸಿ (BS Diary)',
+    pattiTabList: 'ಪಟ್ಟಿಗಳು',
+    pattiTabByAgent: 'ದಲ್ಲಾಳಿವಾರು',
+    pattiEmptyTitle: 'ಯಾವುದೇ ಮಂಡಿ ಪಟ್ಟಿ ದಾಖಲಾಗಿಲ್ಲ',
+    pattiEmptySub: 'ಮಂಡಿ ಕಡಿತ ಪರಿಶೀಲಿಸಲು ಮತ್ತು ಬಾಕಿ ಹಣ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಪಟ್ಟಿ ದಾಖಲಿಸಿ.',
+    pattiStatusPending: 'ಬಾಕಿ',
+    pattiStatusPartial: 'ಭಾಗಶಃ',
+    pattiStatusSettled: 'ಚುಕ್ತಾ',
+    pattiReceivedLabel: 'ಪಡೆದಿದ್ದು',
+    pattiPendingBalance: 'ಬಾಕಿ ಮೊತ್ತ',
+    pattiPendingShort: 'ಬಾಕಿ',
+    pattiRecordPaymentBtn: 'ಪಾವತಿ ಸೇರಿಸಿ',
+    pattiMarkFullPaid: 'ಪೂರ್ತಿ ಪಾವತಿ',
+    pattiWaFollowUpBtn: 'ವಾಟ್ಸಾಪ್ ಬಾಕಿ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಿ',
+    pattiWaReminderText: 'ನಮಸ್ಕಾರ {agent}, ಬಾಕಿ ಇರುವ ಮಂಡಿ ಪಟ್ಟಿ ಮೊತ್ತ {amount} ಪಾವತಿ ಕುರಿತು ಜ್ಞಾಪನೆ. ದಯವಿಟ್ಟು ಪಾವತಿ ದಿನಾಂಕ ತಿಳಿಸಿ.',
+    pattiErrAgent: 'ದಯವಿಟ್ಟು ದಲ್ಲಾಳಿ ಅಥವಾ ಏಜೆಂಟ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    pattiErrQtyRate: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ಪ್ರಮಾಣ ಮತ್ತು ದರ ನಮೂದಿಸಿ.',
+
+    // Harvest Tomorrow Pre-Book Card
+    prebookBtnTitle: 'ನಾಳಿನ ಕೊಯ್ಲು',
+    prebookBtnSub: 'ನೇರ ಮಾರಾಟ ಕಾರ್ಡ್',
+    prebookTitle: 'ನಾಳಿನ ಕೊಯ್ಲು ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್',
+    prebookSubtitle: 'ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು ಮತ್ತು ಖರೀದಿದಾರರಿಗೆ ನೇರ ಹೊಲದ ದರ ಹಂಚಿಕೊಳ್ಳಿ',
+    prebookNewBtn: 'ಹೊಸ ಕಾರ್ಡ್',
+    prebookFormTitle: 'ಕೊಯ್ಲು ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್ ರಚಿಸಿ',
+    prebookCardBadge: 'ನಾಳಿನ ತಾಜಾ ಕೊಯ್ಲು - ಪ್ರೀ-ಬುಕ್',
+    prebookFromFarm: 'ತೋಟ',
+    prebookGradeLabel: 'ಗುಣಮಟ್ಟದ ಗ್ರೇಡ್',
+    prebookGradeA: 'ಗ್ರೇಡ್ A',
+    prebookGradeB: 'ಗ್ರೇಡ್ B',
+    prebookGradeMix: 'ಮಿಶ್ರ',
+    prebookAvailQtyLabel: 'ಲಭ್ಯವಿರುವ ಪ್ರಮಾಣ',
+    prebookFarmGateRateLabel: 'ತೋಟದ ನೇರ ದರ',
+    prebookEstLotValue: 'ಅಂದಾಜು ಮೌಲ್ಯ',
+    prebookHarvestDateLabel: 'ಕೊಯ್ಲು / ಪಿಕಪ್ ದಿನಾಂಕ',
+    prebookTomorrow: 'ನಾಳೆ',
+    prebookDayAfter: 'ನಾಡಿದ್ದು',
+    prebookPickupWindowLabel: 'ಪಿಕಪ್ ಸಮಯ',
+    prebookLocationLabel: 'ತೋಟದ ಸ್ಥಳ (ಐಚ್ಛಿಕ)',
+    prebookLocationPlaceholder: 'ಗ್ರಾಮ, ಗುರುತು ಅಥವಾ ತಾಲೂಕು',
+    prebookContactLabel: 'ಸಂಪರ್ಕ ಫೋನ್ (ಐಚ್ಛಿಕ)',
+    prebookNotePlaceholder: 'ತಾಜಾ ಕೊಯ್ಲು, ಕ್ರೇಟ್ ಲಭ್ಯ, ಸಗಟು ರಿಯಾಯಿತಿ ಇತ್ಯಾದಿ',
+    prebookSaveBtn: 'ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್ ಉಳಿಸಿ',
+    prebookSavedToast: 'ಕೊಯ್ಲು ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್ ರಚಿಸಲಾಗಿದೆ.',
+    prebookEmptyTitle: 'ಯಾವುದೇ ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್ ಇಲ್ಲ',
+    prebookEmptySub: 'ವ್ಯಾಪಾರಿಗಳಿಗೆ ಮತ್ತು ಅಂಗಡಿಗಳಿಗೆ ನಾಳಿನ ತಾಜಾ ಕೊಯ್ಲು ವಿವರ ಕಳುಹಿಸಲು ಕಾರ್ಡ್ ರಚಿಸಿ.',
+    prebookSharePdfBtn: 'ಕಾರ್ಡ್ ಹಂಚಿ (PDF)',
+    prebookCopyWaBtn: 'ವಾಟ್ಸಾಪ್ ನಕಲಿಸಿ',
+    prebookShareWaLabel: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ',
+    prebookCopiedToast: 'ವಾಟ್ಸಾಪ್ ಪ್ರೀ-ಬುಕ್ ಸಂದೇಶ ನಕಲಾಗಿದೆ.',
+    prebookWaCallToAction: 'ನೇರ ತೋಟದಿಂದ ಪೂರೈಕೆ - ಮುಂಗಡ ಬುಕಿಂಗ್‌ಗಾಗಿ ಕರೆ ಅಥವಾ ವಾಟ್ಸಾಪ್ ಮಾಡಿ.',
+    prebookPdfDialogTitle: 'ಕೊಯ್ಲು ಪ್ರೀ-ಬುಕ್ ಕಾರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಿ',
+
+    // Phase 3 Sprint 20: Tank-Mix Calculator, Livestock Calendar, Cold Storage Tracker
+    tankCalcBtnTitle: 'ಟ್ಯಾಂಕ್ ಲೆಕ್ಕ',
+    tankCalcBtnSub: 'ಔಷಧ & ಗೊಬ್ಬರ',
+    tankCalcTitle: 'ಟ್ಯಾಂಕ್-ಮಿಕ್ಸ್ ಮತ್ತು ಗೊಬ್ಬರ ಕ್ಯಾಲ್ಕುಲೇಟರ್',
+    tankCalcSubtitle: 'ಪ್ರತಿ ಟ್ಯಾಂಕ್ ಔಷಧ ಪ್ರಮಾಣ ಮತ್ತು ಎಕರೆಗೆ ಗೊಬ್ಬರ ಚೀಲಗಳ ಲೆಕ್ಕ',
+    tankCalcSprayMode: 'ಸಿಂಪರಣೆ ಟ್ಯಾಂಕ್-ಮಿಕ್ಸ್',
+    tankCalcFertMode: 'ಗೊಬ್ಬರ ಪ್ರಮಾಣ',
+    tankCalcPlotSizeLabel: 'ಹೊಲದ ವಿಸ್ತೀರ್ಣ',
+    tankCalcGuntaConversionHint: '40 ಗುಂಟೆ = 1 ಎಕರೆ',
+    tankCalcChemicalOptional: 'ಔಷಧ / ಕೀಟನಾಶಕ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+    tankCalcTankSizeLabel: 'ಸ್ಪ್ರೇಯರ್ ಟ್ಯಾಂಕ್ ಗಾತ್ರ',
+    tankCalcWaterPerAcreLabel: 'ಎಕರೆಗೆ ನೀರು',
+    tankCalcRecDoseLabel: 'ಶಿಫಾರಸು ಪ್ರಮಾಣ',
+    tankCalcPricePerLitreOptional: 'ಔಷಧ ದರ (₹ / ಲೀಟರ್, ಐಚ್ಛಿಕ)',
+    tankCalcPricePerKgOptional: 'ಔಷಧ ದರ (₹ / ಕೆಜಿ, ಐಚ್ಛಿಕ)',
+    tankCalcFertNameLabel: 'ಗೊಬ್ಬರದ ಹೆಸರು',
+    tankCalcRecKgPerAcre: 'ಶಿಫಾರಸು (ಕೆಜಿ/ಎಕರೆ)',
+    tankCalcBagPriceOptional: '50 ಕೆಜಿ ಚೀಲದ ದರ (₹, ಐಚ್ಛಿಕ)',
+    tankCalcResultsTitle: 'ಲೆಕ್ಕಾಚಾರದ ವಿವರ',
+    tankCalcDosePerTank: 'ಪ್ರತಿ ಟ್ಯಾಂಕ್ ಪ್ರಮಾಣ',
+    tankCalcTotalTanks: 'ಒಟ್ಟು ಟ್ಯಾಂಕ್‌ಗಳು',
+    tankCalcTotalWater: 'ಒಟ್ಟು ನೀರು',
+    tankCalcTotalChemical: 'ಬೇಕಾದ ಒಟ್ಟು ಔಷಧ',
+    tankCalcTotalFertKg: 'ಒಟ್ಟು ಗೊಬ್ಬರ',
+    tankCalcBags50Kg: '50 ಕೆಜಿ ಚೀಲಗಳು',
+    tankCalcEstimatedCost: 'ಅಂದಾಜು ವೆಚ್ಚ',
+    tankCalcCopyBtn: 'ಲೆಕ್ಕ ನಕಲಿಸಿ',
+    tankCalcShareWaBtn: 'ವಾಟ್ಸಾಪ್ ಹಂಚಿ',
+    tankCalcCopiedToast: 'ಪ್ರಮಾಣದ ಲೆಕ್ಕ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಾಗಿದೆ.',
+
+    livestockBtnTitle: 'ಪಶುಪಾಲನೆ',
+    livestockBtnSub: 'ಕರು & ಲಸಿಕೆ',
+    livestockTitle: 'ಪಶುಪಾಲನೆ ಮತ್ತು ಲಸಿಕೆ ಕ್ಯಾಲೆಂಡರ್',
+    livestockSubtitle: 'ಕೃತಕ ಗರ್ಭಧಾರಣೆ (AI), ನಿರೀಕ್ಷಿತ ಕರು ಹಾಕುವ ದಿನಾಂಕ ಮತ್ತು ಲಸಿಕೆ ಜ್ಞಾಪನೆ',
+    livestockAddBtn: 'ಪ್ರಾಣಿ ಸೇರಿಸಿ',
+    livestockFormTitle: 'ಹೊಸ ಪಶು ದಾಖಲೆ ಸೇರಿಸಿ',
+    livestockNameTagLabel: 'ಪ್ರಾಣಿಯ ಹೆಸರು / ಟ್ಯಾಗ್ ಸಂಖ್ಯೆ',
+    livestockNameTagPlaceholder: 'ಉದಾ: ಗೌರಿ #102, ಲಕ್ಷ್ಮಿ',
+    livestockSpeciesLabel: 'ಪ್ರಾಣಿ ವಿಧ',
+    livestockSpeciesCow: 'ಹಸು',
+    livestockSpeciesBuffalo: 'ಎಮ್ಮೆ',
+    livestockSpeciesGoat: 'ಮೇಕೆ',
+    livestockSpeciesSheep: 'ಕುರಿ',
+    livestockSpeciesOther: 'ಇತರೆ',
+    livestockBreedOptional: 'ತಳಿ (ಐಚ್ಛಿಕ)',
+    livestockBreedPlaceholder: 'ಉದಾ: ಎಚ್‌ಎಫ್, ಗಿರ್, ಮುರ್ರಾ',
+    livestockAiDateOptional: 'ಕೃತಕ ಗರ್ಭಧಾರಣೆ (AI) ದಿನಾಂಕ',
+    livestockExpectedCalving: 'ನಿರೀಕ್ಷಿತ ಕರು ಹಾಕುವ ದಿನಾಂಕ',
+    livestockVaccinationLabel: 'ಲಸಿಕೆ ವಿವರಗಳು',
+    livestockVaccinePlaceholder: 'ಉದಾ: FMD, HS, BQ, ಜಂತುನಾಶಕ',
+    livestockLastVacDateLabel: 'ಕೊನೆಯ ಲಸಿಕೆ ದಿನಾಂಕ',
+    livestockNextVacDateLabel: 'ಮುಂದಿನ ಲಸಿಕೆ ದಿನಾಂಕ',
+    livestockNotePlaceholder: 'ಹಾಲಿನ ಇಳುವರಿ, ಪಶುವೈದ್ಯರು ಅಥವಾ ಆರೋಗ್ಯ ಟಿಪ್ಪಣಿ',
+    livestockSaveBtn: 'ಪ್ರಾಣಿ ದಾಖಲೆ ಉಳಿಸಿ',
+    livestockSavedToast: 'ಪಶು ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ.',
+    livestockSavedWithReminder: 'ಪಶು ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ ಮತ್ತು ಜ್ಞಾಪನೆ ಹೊಂದಿಸಲಾಗಿದೆ.',
+    livestockVacUpdatedToast: 'ಲಸಿಕೆ ವಿವರ ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಜ್ಞಾಪನೆ ಹೊಂದಿಸಲಾಗಿದೆ.',
+    livestockUpcomingBanner: '{count} ಮುಂಬರುವ ಕರು ಹಾಕುವ ಅಥವಾ ಲಸಿಕೆ ಜ್ಞಾಪನೆಗಳಿವೆ',
+    livestockEmptyTitle: 'ಯಾವುದೇ ಪಶು ದಾಖಲೆ ಇಲ್ಲ',
+    livestockEmptySub: 'ಕರು ಹಾಕುವ ದಿನಾಂಕ ಮತ್ತು ಲಸಿಕೆ ಜ್ಞಾಪನೆ ಪಡೆಯಲು ಹಸು, ಎಮ್ಮೆ, ಮೇಕೆ ಅಥವಾ ಕುರಿ ಸೇರಿಸಿ.',
+    livestockCalvingShort: 'ಕರು ಹಾಕುವಿಕೆ',
+    livestockVaccineShort: 'ಲಸಿಕೆ',
+    livestockAiShort: 'AI ದಿನ',
+    livestockDoneShort: 'ನೀಡಿದ್ದು',
+    livestockNextShort: 'ಮುಂದಿನದು',
+    livestockDueInDays: '{days} ದಿನ ಬಾಕಿ',
+    livestockDueToday: 'ಇಂದೇ ಬಾಕಿ',
+    livestockOverdueDays: '{days} ದಿನ ಮೀರಿದೆ',
+    livestockLogVacBtn: 'ಲಸಿಕೆ ದಾಖಲಿಸಿ',
+    livestockErrName: 'ದಯವಿಟ್ಟು ಪ್ರಾಣಿಯ ಹೆಸರು ಅಥವಾ ಟ್ಯಾಗ್ ನಮೂದಿಸಿ.',
+    livestockErrVaccineName: 'ದಯವಿಟ್ಟು ಲಸಿಕೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    livestockCalvingNotifTitle: 'ಕರು ಹಾಕುವ ದಿನಾಂಕ ಹತ್ತಿರ: {name}',
+    livestockCalvingNotifBody: '{name} ಗೆ {date} ರಂದು (7 ದಿನಗಳಲ್ಲಿ) ಕರು ಹಾಕುವ ನಿರೀಕ್ಷೆಯಿದೆ. ಆರೈಕೆಗೆ ಸಿದ್ಧತೆ ಮಾಡಿ.',
+    livestockVaccineNotifTitle: 'ಲಸಿಕೆ ಬಾಕಿ ಇದೆ: {name}',
+    livestockVaccineNotifBody: '{name} ಗೆ ಇಂದು ({date}) {vaccine} ಲಸಿಕೆ ನೀಡಬೇಕಾಗಿದೆ.',
+
+    storageBtnTitle: 'ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್',
+    storageBtnSub: 'ಗೋದಾಮು & ಬಾಡಿಗೆ',
+    storageTitle: 'ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್ ಮತ್ತು ಗೋದಾಮು ಸ್ಟಾಕ್',
+    storageSubtitle: 'ಶೇಖರಿಸಿದ ಚೀಲಗಳು, ಮಾಸಿಕ ಬಾಡಿಗೆ ಮತ್ತು ಬ್ರೇಕ್-ಈವನ್ ದರ',
+    storageNewLotBtn: 'ಲಾಟ್ ಸೇರಿಸಿ',
+    storageFormTitle: 'ಗೋದಾಮು / ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್ ಲಾಟ್ ದಾಖಲಿಸಿ',
+    storageGodownNameLabel: 'ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್ / ಗೋದಾಮು ಹೆಸರು',
+    storageGodownPlaceholder: 'ಉದಾ: ಶ್ರೀ ವೆಂಕಟೇಶ್ವರ ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್',
+    storageCropPlaceholder: 'ಉದಾ: ಈರುಳ್ಳಿ, ಆಲೂಗಡ್ಡೆ, ಒಣ ಮೆಣಸಿನಕಾಯಿ',
+    storageLotNumberOptional: 'ಲಾಟ್ / ರಸೀದಿ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+    storageEntryDateLabel: 'ದಾಸ್ತಾನು ದಿನಾಂಕ',
+    storageTotalBagsLabel: 'ಒಟ್ಟು ಚೀಲಗಳು',
+    storageBagWeightOptional: 'ಚೀಲದ ತೂಕ (ಕೆಜಿ, ಐಚ್ಛಿಕ)',
+    storageMonthlyRentLabel: 'ತಿಂಗಳ ಬಾಡಿಗೆ / ಚೀಲ (₹)',
+    storageCostPerKgOptional: 'ಬೆಳೆ ವೆಚ್ಚ / ಖರೀದಿ ದರ (₹/ಕೆಜಿ)',
+    storageNotePlaceholder: 'ಚೇಂಬರ್ ಸಂಖ್ಯೆ, ಗುಣಮಟ್ಟ ಅಥವಾ ಟಿಪ್ಪಣಿ',
+    storageSaveBtn: 'ಲಾಟ್ ಉಳಿಸಿ',
+    storageSavedToast: 'ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್ ಲಾಟ್ ಉಳಿಸಲಾಗಿದೆ.',
+    storageWithdrawnToast: 'ಚೀಲ ಹಿಂಪಡೆಯುವಿಕೆ ದಾಖಲಾಗಿದೆ.',
+    storageRemainingBags: 'ಉಳಿದ ಚೀಲಗಳು',
+    storageDaysStored: 'ದಾಸ್ತಾನು ದಿನಗಳು',
+    storageAccumulatedRent: 'ಸಂಚಿತ ಬಾಡಿಗೆ',
+    storageEnteredOn: 'ದಾಸ್ತಾನು',
+    storageMonthShort: 'ತಿಂ',
+    storageStatusStored: 'ದಾಸ್ತಾನು ಇದೆ',
+    storageStatusPartial: 'ಭಾಗಶಃ',
+    storageStatusCleared: 'ಖಾಲಿಯಾಗಿದೆ',
+    storageBreakEvenLabel: 'ಬ್ರೇಕ್-ಈವನ್ ಮಾರಾಟ ದರ',
+    storageWithdrawBtn: 'ಚೀಲ ಹಿಂಪಡೆಯಿರಿ',
+    storageAllBags: 'ಎಲ್ಲಾ',
+    storageConfirmWithdraw: 'ಹಿಂಪಡೆಯಿರಿ',
+    storageEmptyTitle: 'ಯಾವುದೇ ಗೋದಾಮು ಲಾಟ್ ಇಲ್ಲ',
+    storageEmptySub: 'ಮಾಸಿಕ ಬಾಡಿಗೆ ಮತ್ತು ಬ್ರೇಕ್-ಈವನ್ ದರ ತಿಳಿಯಲು ಈರುಳ್ಳಿ, ಆಲೂಗಡ್ಡೆ ಅಥವಾ ಮೆಣಸಿನಕಾಯಿ ಲಾಟ್ ಸೇರಿಸಿ.',
+    storageErrGodown: 'ದಯವಿಟ್ಟು ಗೋದಾಮು ಅಥವಾ ಕೋಲ್ಡ್ ಸ್ಟೋರೇಜ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    storageErrBags: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ಚೀಲಗಳ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
+    storageErrRent: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ಮಾಸಿಕ ಬಾಡಿಗೆ ನಮೂದಿಸಿ.',
+
+    // Phase 3 Sprint 21: Independent Voice Language Pill & Biometric Status
+    voiceLangSwitchLabel: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಭಾಷೆ ಬದಲಿಸಿ',
+    ownerLockBiometricAvailableBadge: 'ಲಭ್ಯವಿದೆ',
+    ownerLockBiometricWebBadge: 'ಪಿನ್ ಮಾತ್ರ (ವೆಬ್)',
+    ownerLockBiometricNotEnrolledBadge: 'ಸೆಟ್ ಆಗಿಲ್ಲ',
+    ownerLockBiometricWebNote: 'ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅನ್‌ಲಾಕ್ Android ಮತ್ತು iOS ಆ್ಯಪ್‌ನಲ್ಲಿ ಲಭ್ಯವಿದೆ. ವೆಬ್ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಿಮ್ಮ 4-ಅಂಕಿಯ ಮಾಲೀಕರ PIN ಬಳಸಿ.',
+    ownerLockBiometricNotEnrolledNote: '1-ಟ್ಯಾಪ್ ಅನ್‌ಲಾಕ್‌ಗಾಗಿ ನಿಮ್ಮ ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಸೇರಿಸಿ. ನಿಮ್ಮ 4-ಅಂಕಿಯ PIN ಯಾವಾಗಲೂ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.',
+
+    // Phase 3 Sprint 23: Safe-Harvest Passport QR
+    passportBtnTitle: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು QR',
+    passportBtnSub: 'ಕ್ರೇಟ್ ಮತ್ತು ಖರೀದಿದಾರರ ಟ್ಯಾಗ್',
+    passportTitle: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್ QR',
+    passportSubtitle: 'ಕ್ರೇಟ್ ಮತ್ತು ಖರೀದಿದಾರರಿಗಾಗಿ ಉಚಿತ ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪ್ರಮಾಣೀಕರಣ',
+    passportNewBtn: 'ಹೊಸ QR',
+    passportCreateTitle: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್ ರಚಿಸಿ',
+    passportCardHeader: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್',
+    passportCodeLabel: 'ಪಾಸ್‌ಪೋರ್ಟ್ ID',
+    passportGradeNatural: 'ನೈಸರ್ಗಿಕ / ಸಿಂಪಡಣೆ ರಹಿತ',
+    passportQtyLabel: 'ಲಾಟ್ ಪ್ರಮಾಣ',
+    passportHarvestDateLabel: 'ಕೊಯ್ಲು ದಿನಾಂಕ',
+    passportFarmerLabel: 'ರೈತರ ಹೆಸರು',
+    passportVillageLabel: 'ಗ್ರಾಮ / ತೋಟದ ವಿಳಾಸ',
+    passportPhoneOptionalLabel: 'ಸಂಪರ್ಕ ಫೋನ್ (ಐಚ್ಛಿಕ)',
+    passportNotePlaceholder: 'ಬೆಳಗಿನ ತಾಜಾ ಕೊಯ್ಲು, ಆಯ್ದ ಕ್ರೇಟ್‌ಗಳು...',
+    passportGenerateBtn: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು QR ರಚಿಸಿ',
+    passportSavedToast: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್ QR ರಚಿಸಲಾಗಿದೆ.',
+    passportCopiedToast: 'WhatsApp ಪರಿಶೀಲನೆ ಪಠ್ಯವನ್ನು ನಕಲಿಸಲಾಗಿದೆ.',
+    passportEmptyTitle: 'ಇನ್ನೂ ಯಾವುದೇ ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್ ಇಲ್ಲ',
+    passportEmptySub: 'ಖರೀದಿದಾರರ ವಿಶ್ವಾಸ ಹೆಚ್ಚಿಸಲು ನಿಮ್ಮ ಸ್ಪ್ರೇ PHI ದಾಖಲೆಗೆ ಜೋಡಿಸಲಾದ ಸ್ಕ್ಯಾನ್ ಮಾಡಬಹುದಾದ QR ಬ್ಯಾಡ್ಜ್ ರಚಿಸಿ.',
+    passportPhiStatusLabel: 'PHI ಸುರಕ್ಷತಾ ಸ್ಥಿತಿ',
+    passportLastSprayLabel: 'ಕೊನೆಯ ಸಿಂಪಡಣೆ',
+    passportPhiPassedTitle: 'PHI ಪೂರ್ಣಗೊಂಡಿದೆ — ಕೊಯ್ಲಿಗೆ ಸುರಕ್ಷಿತ',
+    passportPhiPassedShort: 'PHI ಸುರಕ್ಷಿತ',
+    passportPhiPassedSub: 'ಕೊನೆಯ ಸಿಂಪಡಣೆ: {chemical} ({date}, {days} ದಿನಗಳ ಹಿಂದೆ). ಕಾಯುವ ಅವಧಿ ಮುಗಿದಿದೆ.',
+    passportPhiNoSprayTitle: 'ರಾಸಾಯನಿಕ ಸಿಂಪಡಣೆ ದಾಖಲಾಗಿಲ್ಲ',
+    passportPhiNoSprayShort: 'ಸಿಂಪಡಣೆ ಇಲ್ಲ',
+    passportPhiNoSpraySub: 'ನಿಮ್ಮ ಸ್ಪ್ರೇ ಸುರಕ್ಷತಾ ದಾಖಲೆಯಲ್ಲಿ ಈ ಬೆಳೆಗೆ ಯಾವುದೇ ರಾಸಾಯನಿಕ ಸಿಂಪಡಣೆ ದಾಖಲಾಗಿಲ್ಲ.',
+    passportPhiActiveTitle: 'ಎಚ್ಚರಿಕೆ: PHI ಕಾಯುವ ಅವಧಿ ಇನ್ನೂ ಚಾಲ್ತಿಯಲ್ಲಿದೆ',
+    passportPhiActiveShort: 'PHI ಕಾಯುವಿಕೆ',
+    passportPhiActiveBanner: 'ಎಚ್ಚರಿಕೆ: PHI ಕಾಯುವ ಅವಧಿ ಚಾಲ್ತಿಯಲ್ಲಿದೆ ({days} ದಿನ ಕಾಯಿರಿ)',
+    passportPhiActiveSub: 'ಕೊನೆಯ ಸಿಂಪಡಣೆ: {chemical}. ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ದಿನಾಂಕ: {date}.',
+    passportShowQrBtn: 'ಸ್ಕ್ಯಾನ್ ಮಾಡುವ QR ಕೋಡ್ ತೋರಿಸಿ',
+    passportHideQrBtn: 'QR ಕೋಡ್ ಮರೆಮಾಡಿ',
+    passportScanToVerify: 'ಕೊಯ್ಲು ಸುರಕ್ಷತೆ ಪರಿಶೀಲಿಸಲು QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+    passportCrateStickerHint: 'ಪ್ರಿಂಟ್ ಮಾಡಿ ಕ್ರೇಟ್ ಮೇಲೆ ಅಂಟಿಸಿ ಅಥವಾ WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
+    passportSharePdfBtn: 'ಕಾರ್ಡ್ / ಸ್ಟಿಕರ್ ಹಂಚಿಕೊಳ್ಳಿ (PDF)',
+    passportCopyWaBtn: 'WhatsApp ಪಠ್ಯ ನಕಲಿಸಿ',
+    passportPdfDialogTitle: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು ಪಾಸ್‌ಪೋರ್ಟ್ PDF ಹಂಚಿಕೊಳ್ಳಿ',
+    passportErrCrop: 'ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    passportErrQty: 'ದಯವಿಟ್ಟು 0 ಗಿಂತ ಹೆಚ್ಚಿನ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ.',
+    passportErrFarmer: 'ದಯವಿಟ್ಟು ರೈತರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    passportErrVillage: 'ದಯವಿಟ್ಟು ಗ್ರಾಮ ಅಥವಾ ತೋಟದ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.',
+    sprayCreatePassportQrBtn: 'ಸುರಕ್ಷಿತ ಕೊಯ್ಲು QR ರಚಿಸಿ',
+
+    // Phase 3 Sprint 24: Muddy-Hands Single-Sentence Voice Splitter
+    muddyBtnTitle: 'ಧ್ವನಿ ತ್ವರಿತ ದಾಖಲೆ',
+    muddyBtnSub: 'ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಕೂಲಿ, ಸಿಂಪಡಣೆ ಮತ್ತು ಖರ್ಚು ದಾಖಲಿಸಿ',
+    muddyBtnSubShort: 'ಒಂದೇ ವಾಕ್ಯದ ದಾಖಲೆ',
+    muddyTitle: 'ಧ್ವನಿ ತ್ವರಿತ ದಾಖಲೆ (ಮಡ್ಡಿ-ಹ್ಯಾಂಡ್ಸ್)',
+    muddySubtitle: 'ಒಂದು ವಾಕ್ಯ ಹೇಳಿ — ಕೂಲಿ, ಸ್ಪ್ರೇ ಮತ್ತು ಖರ್ಚು ಸ್ವಯಂ ವಿಭಜನೆ',
+    muddySelectVoiceLang: 'ಮಾತನಾಡುವ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ (ಆ್ಯಪ್ ಭಾಷೆಯಿಂದ ಪ್ರತ್ಯೇಕ)',
+    muddyTapToSpeak: 'ಮಾತನಾಡಲು ಒತ್ತಿ',
+    muddyListeningStop: 'ಕೇಳುತ್ತಿದೆ... ನಿಲ್ಲಿಸಲು ಒತ್ತಿ',
+    muddySpeakOneSentenceHint: 'ಕೂಲಿ, ಔಷಧಿ ಸಿಂಪಡಣೆ, ಖರೀದಿ ಅಥವಾ ಡೈರಿ ಟಿಪ್ಪಣಿ ಒಟ್ಟಿಗೆ ಹೇಳಿ',
+    muddySpokenSentenceLabel: 'ಹೇಳಿದ ವಾಕ್ಯ (ತಿದ್ದುಪಡಿ ಮಾಡಬಹುದು)',
+    muddyTryExampleBtn: 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ',
+    muddyClearBtn: 'ತೆರವುಗೊಳಿಸಿ',
+    muddyExampleEn: 'Paid Ramesh 500 coolie, sprayed Tomato 2 acres and bought fertilizer 1200',
+    muddyExampleKn: 'ರಮೇಶ್ಗೆ 500 ರೂಪಾಯಿ ಕೂಲಿ ಕೊಟ್ಟೆ ಮತ್ತು ಟೊಮೆಟೊಗೆ ಔಷಧಿ ಹೊಡೆದೆ ಮತ್ತು ಗೊಬ್ಬರ 1200 ರೂಪಾಯಿ',
+    muddyExampleHi: 'रमेश को 500 रुपये मजदूरी दी और टमाटर पर दवा छिड़की और खाद 1200 रुपये',
+    muddyDetectedCount: 'ಉಳಿಸಲು ಸಿದ್ಧವಿರುವ {count} ದಾಖಲೆಗಳು ಪತ್ತೆಯಾಗಿವೆ',
+    muddyEmptyTitle: 'ಮೇಲೆ ಒಂದು ವಾಕ್ಯ ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ',
+    muddyEmptySub: 'ಕೂಲಿ, ಸ್ಪ್ರೇ PHI, ಖರ್ಚು ಮತ್ತು ಡೈರಿ ಟಿಪ್ಪಣಿಗಳನ್ನು ವಿಭಜಿಸಲು "ಮತ್ತು", ಅಲ್ಪವಿರಾಮ ಅಥವಾ "and" ಬಳಸಿ.',
+    muddyKindLabour: 'ಕೂಲಿ / ಕಾರ್ಮಿಕರು',
+    muddyKindSpray: 'ಸ್ಪ್ರೇ PHI',
+    muddyKindFinance: 'ಖರ್ಚು / ಆದಾಯ',
+    muddyKindDiary: 'ಕೃಷಿ ಡೈರಿ',
+    muddyAmountInrLabel: 'ಮೊತ್ತ (₹)',
+    muddyWageTypeLabel: 'ಹಾಜರಾತಿ / ಪಾವತಿ ವಿಧ',
+    muddyModeAdvance: 'ಮುಂಗಡ',
+    muddyDiaryTitleLabel: 'ಚಟುವಟಿಕೆ ಶೀರ್ಷಿಕೆ',
+    muddyDefaultSprayChem: 'ಸಿಂಪಡಣೆ ಔಷಧಿ',
+    muddySaveAllBtn: 'ಎಲ್ಲಾ ({count}) ದಾಖಲೆಗಳನ್ನು ಉಳಿಸಿ',
+    muddySavedAllToast: '{count} ಕೃಷಿ ದಾಖಲೆಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.',
+    muddyErrEmpty: 'ಉಳಿಸುವ ಮೊದಲು ಕನಿಷ್ಠ ಒಂದು ಚಟುವಟಿಕೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ನಮೂದಿಸಿ.',
+    muddyErrWorkerName: 'ದಾಖಲೆ #{num}: ದಯವಿಟ್ಟು ಕಾರ್ಮಿಕರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    muddyErrCropName: 'ದಾಖಲೆ #{num}: ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    muddyErrAmount: 'ದಾಖಲೆ #{num}: ದಯವಿಟ್ಟು ಸರಿಯಾದ ₹ ಮೊತ್ತ ನಮೂದಿಸಿ.',
+    muddyErrTitle: 'ದಾಖಲೆ #{num}: ದಯವಿಟ್ಟು ಚಟುವಟಿಕೆಯ ಶೀರ್ಷಿಕೆ ನಮೂದಿಸಿ.',
   },
   hi: {
     tagline: 'हर खेत की कहानी, एक ही डायरी में',
@@ -2379,6 +4061,7 @@ export const copy: Record<Language, Copy> = {
     authErrorWeakPassword: 'कम से कम 6 अक्षरों का पासवर्ड चुनें।',
     authErrorWrongCredentials: 'ग़लत ईमेल या पासवर्ड।',
     authErrorTooManyRequests: 'बहुत ज़्यादा प्रयास हो गए। थोड़ी देर बाद फिर कोशिश करें।',
+    authErrorUnauthorizedDomain: 'Firebase Auth सेटिंग्स में सत्यापन लिंक डोमेन अधिकृत नहीं है। Firebase Console के Authorized domains में इस डोमेन को जोड़ें और फिर प्रयास करें।',
     authErrorNetwork: 'नेटवर्क त्रुटि। अपना कनेक्शन जांचें और फिर कोशिश करें।',
     authErrorPopupClosed: 'साइन-इन रद्द कर दिया गया।',
     authErrorGeneric: 'कुछ गलत हो गया। कृपया फिर कोशिश करें।',
@@ -2473,10 +4156,12 @@ export const copy: Record<Language, Copy> = {
     syncFailed: 'क्लाउड सिंक पूरा नहीं हो सका। आपका स्थानीय डेटा पूरी तरह सुरक्षित है।',
     syncStatusActive: 'सक्रिय',
     syncStatusFailed: 'विफल',
-    verificationEmailSent: 'सत्यापन ईमेल भेज दिया गया है! अपना खाता सत्यापित करने के लिए इनबॉक्स जांचें।',
+    verificationEmailSent: 'सत्यापन ईमेल भेज दिया गया है। अपना इनबॉक्स या स्पैम फ़ोल्डर जांचें, फिर स्थिति रिफ़्रेश करें दबाएँ।',
+    verificationEmailRateLimited: 'बहुत अधिक प्रयास हो गए हैं। दूसरा सत्यापन ईमेल मांगने से पहले कृपया कुछ मिनट प्रतीक्षा करें।',
     emailNotVerified: 'ईमेल अभी सत्यापित नहीं है',
     emailVerified: 'सत्यापित',
     resendVerificationEmail: 'सत्यापन ईमेल फिर से भेजें',
+    resendVerificationCountdown: '{sec} सेकंड में फिर भेजें',
     refreshVerificationStatusBtn: 'स्थिति रिफ़्रेश करें',
     emailVerifiedRefreshedMsg: 'ईमेल सत्यापित हो गया! आपके खाते की स्थिति अपडेट हो गई है।',
     emailStillNotVerifiedMsg: 'ईमेल अभी सत्यापित नहीं हुआ है। अपने इनबॉक्स या स्पैम फ़ोल्डर में सत्यापन लिंक खोलें, फिर स्थिति रिफ़्रेश करें दबाएँ।',
@@ -3059,5 +4744,931 @@ export const copy: Record<Language, Copy> = {
     khataWaPendingBagsLine: 'बकाया बोरी / क्रेट: {count} (डिपॉज़िट: {deposit})',
     khataWaPayUpiLine: 'तुरंत भुगतान के लिए UPI: {upi}',
     khataWaClosingLine: 'आपके सहयोग के लिए धन्यवाद।',
+
+    ownerLockCardTitle: 'मालिक सुरक्षा और लॉक',
+    ownerLockCardSubtitle: 'गल्ला नकद हिसाब, ग्राहक खाता और Google Drive बैकअप को 4-अंकीय PIN या फिंगरप्रिंट से सुरक्षित रखें।',
+    ownerLockStatusActive: 'सुरक्षित',
+    ownerLockStatusOff: 'बंद',
+    ownerLockEnableLabel: 'मालिक लॉक चालू करें',
+    ownerLockEnableSubtitle: 'संवेदनशील वित्तीय स्क्रीन खोलने से पहले मालिक PIN या फिंगरप्रिंट आवश्यक होगा।',
+    ownerLockBiometricLabel: 'फिंगरप्रिंट / Face ID से अनलॉक करें',
+    ownerLockBiometricSubtitle: 'तेज़ 1-टैप मालिक अनलॉक के लिए अपने फ़ोन के बायोमेट्रिक सेंसर का उपयोग करें।',
+    ownerLockChangePinBtn: '4-अंकीय PIN बदलें',
+    ownerLockLockNowBtn: 'अभी लॉक करें',
+    ownerLockLockedNowMsg: 'मालिक सत्र लॉक हो गया है। अब PIN या फिंगरप्रिंट आवश्यक है।',
+    ownerLockEnabledMsg: 'मालिक लॉक चालू हो गया है। वित्तीय स्क्रीन अब सुरक्षित हैं।',
+    ownerLockDisabledMsg: 'मालिक लॉक बंद कर दिया गया है।',
+    ownerLockPinUpdatedMsg: '4-अंकीय मालिक PIN अपडेट हो गया है।',
+    ownerLockProtectedHint: 'दुकान के सहायकों के लिए क्विक बिल POS खुला रहता है। आज का गल्ला, ग्राहक खाता और Google Drive बैकअप लॉक रहते हैं और 5 मिनट बाद फिर लॉक हो जाते हैं।',
+    ownerLockSetupTitle: '4-अंकीय मालिक PIN सेट करें',
+    ownerLockChangeTitle: '4-अंकीय मालिक PIN बदलें',
+    ownerLockEnterNewPin: 'मालिक स्क्रीन के लिए नया 4-अंकीय PIN दर्ज करें।',
+    ownerLockConfirmNewPin: 'पुष्टि करने के लिए वही 4-अंकीय PIN फिर से दर्ज करें।',
+    ownerLockPinMismatch: 'PIN मेल नहीं खाया। कृपया वही 4 अंक फिर से दर्ज करें।',
+    ownerLockPinInvalid: 'कृपया सही 4-अंकीय PIN दर्ज करें।',
+    ownerLockUnlockTitle: 'मालिक सत्यापन आवश्यक',
+    ownerLockUnlockSubtitle: 'आगे बढ़ने के लिए 4-अंकीय मालिक PIN दर्ज करें या फिंगरप्रिंट का उपयोग करें।',
+    ownerLockUnlockGallaSubtitle: 'आज का गल्ला खोलने के लिए फिंगरप्रिंट या 4-अंकीय PIN सत्यापित करें।',
+    ownerLockUnlockKhataSubtitle: 'ग्राहक खाता खोलने के लिए फिंगरप्रिंट या 4-अंकीय PIN सत्यापित करें।',
+    ownerLockUnlockDriveSubtitle: 'Google Drive बैकअप प्रबंधित करने के लिए फिंगरप्रिंट या 4-अंकीय PIN सत्यापित करें।',
+    ownerLockDisablePrompt: 'मालिक लॉक बंद करने से पहले फिंगरप्रिंट या 4-अंकीय PIN सत्यापित करें।',
+    ownerLockVerifyChangePinPrompt: 'नया PIN सेट करने से पहले वर्तमान PIN या फिंगरप्रिंट सत्यापित करें।',
+    ownerLockWrongPin: 'गलत PIN। कृपया फिर से प्रयास करें।',
+    ownerLockUseFingerprintBtn: 'फिंगरप्रिंट उपयोग करें',
+    ownerLockBiometricPrompt: 'मालिक अनुभाग अनलॉक करें',
+    ownerLockBiometricFallback: '4-अंकीय PIN उपयोग करें',
+    ownerLockBiometricFailed: 'बायोमेट्रिक सत्यापन सफल नहीं हुआ। नीचे अपना 4-अंकीय PIN दर्ज करें।',
+    ownerLockStepBack: 'अलग PIN दर्ज करें',
+    accountHubTitle: 'खाता और मालिक सुरक्षा',
+    accountHubSubtitle: 'क्लाउड सिंक, मालिक लॉक, पेमेंट स्कैनर और Google Drive',
+    accountHeaderBtnLabel: 'खाता और मालिक सुरक्षा खोलें',
+    ownerLockUnlockAccountSubtitle: 'खाता और सुरक्षा खोलने के लिए फिंगरप्रिंट या 4-अंकीय PIN सत्यापित करें।',
+
+    rateBookCostPriceLabel: 'खरीद / लागत मूल्य (₹)',
+    rateBookCostPricePlaceholder: 'वैकल्पिक (जैसे 38)',
+    rateBookOwnerOnlyBadge: 'केवल मालिक (बिल पर नहीं दिखेगा)',
+    rateBookMarginPreview: 'मार्जिन: {amount}{unit} ({pct}%)',
+    rateBookCostShort: 'लागत',
+    billBelowCostWarning: 'लागत मूल्य से कम',
+    gallaProfitSection: 'लाभ और मार्जिन सारांश',
+    gallaOwnerOnlyTag: 'केवल मालिक',
+    gallaProfitRevenueLabel: 'कुल बिक्री (राजस्व)',
+    gallaProfitCogsLabel: 'ट्रैक की गई माल लागत (COGS)',
+    gallaEstimatedNetProfit: 'अनुमानित शुद्ध लाभ',
+    gallaAverageMargin: 'औसत मार्जिन',
+    gallaTopProfitableItem: 'आज का सबसे लाभदायक आइटम',
+    gallaProfitEmptyHint: 'दैनिक शुद्ध लाभ को स्वतः ट्रैक करने के लिए अपनी रेट बुक में वैकल्पिक खरीद/लागत मूल्य जोड़ें।',
+
+    clearanceBtn: 'शाम की ताज़ा छूट',
+    clearanceTitle: 'शाम की ताज़ा छूट (क्लियरेंस)',
+    clearanceSubtitle: 'बचा हुआ ताज़ा माल जल्दी बेचने के लिए शाम 6 बजे का डील कार्ड और WhatsApp स्टेटस बनाएं।',
+    clearanceBannerBadge: 'शाम की ताज़ा क्लियरेंस डील',
+    clearanceDiscountPresetLabel: 'त्वरित छूट विकल्प',
+    clearancePreset10: '10% छूट',
+    clearancePreset20: '20% छूट',
+    clearancePreset30: '30% छूट',
+    clearancePresetCustomPct: 'कस्टम %',
+    clearancePresetDirectPrice: 'सीधा भाव ₹',
+    clearanceCustomPctInputLabel: 'कस्टम छूट (%)',
+    clearanceFromRateBook: 'रेट बुक से चुनें',
+    clearanceRegularPriceLabel: 'सामान्य भाव (₹)',
+    clearanceDealPriceLabel: 'छूट भाव (₹)',
+    clearanceAvailQtyPlaceholder: 'बची मात्रा (जैसे 15 किलो)',
+    clearanceAddCustomItemBtn: 'अन्य आइटम जोड़ें',
+    clearanceValidUntilLabel: 'ऑफ़र की समय सीमा',
+    clearanceValid9Pm: 'आज रात 9:00 बजे तक',
+    clearanceValid8Pm: 'आज रात 8:00 बजे तक',
+    clearanceValidWhileStockLasts: 'स्टॉक रहने तक',
+    clearanceValidCustom: 'कस्टम',
+    clearanceValidCustomPlaceholder: 'जैसे आज रात 10:00 बजे तक',
+    clearanceValidPrefix: 'मान्य समय:',
+    clearanceNoteLabel: 'दुकान / पिकअप नोट (वैकल्पिक)',
+    clearanceNotePlaceholder: 'जैसे ताज़ा माल काउंटर पर उपलब्ध है, आने से पहले कॉल करें',
+    clearancePreviewHeading: 'WhatsApp स्टेटस प्रीव्यू',
+    clearanceSharePdfBtn: 'डील कार्ड शेयर करें (PDF / WhatsApp)',
+    clearanceCopyStatusBtn: 'WhatsApp स्टेटस टेक्स्ट कॉपी करें',
+    clearancePdfDialogTitle: 'शाम की ताज़ा क्लियरेंस डील कार्ड शेयर करें',
+    clearancePdfReadyToast: 'क्लियरेंस डील कार्ड PDF शेयर के लिए तैयार है।',
+    clearanceCopiedToast: 'WhatsApp स्टेटस टेक्स्ट कॉपी हो गया!',
+    clearanceEmptyError: 'कृपया पहले छूट भाव के साथ कम से कम एक आइटम जोड़ें।',
+    clearanceOrigRateCol: 'सामान्य भाव',
+    clearanceDealRateCol: 'छूट भाव',
+    clearanceDiscountCol: 'छूट',
+    clearanceAvailQtyCol: 'उपलब्ध मात्रा',
+    clearanceWasLabel: 'पहले',
+    clearanceOffWord: 'छूट',
+    clearanceQtyShort: 'मात्रा',
+
+    walletBalanceLabel: 'वॉलेट बैलेंस',
+    walletApplyBtn: 'वॉलेट लगाएं ({amount})',
+    walletAppliedBtn: 'वॉलेट लागू',
+    walletUsedLabel: 'वॉलेट उपयोग',
+    walletCreditedLabel: 'वॉलेट में जमा (चिल्लर)',
+    walletUpdatedBalanceLabel: 'नया वॉलेट बैलेंस',
+    walletReceiptHeading: 'ग्राहक वॉलेट सारांश',
+    walletChillarHeading: 'चिल्लर (खुल्ला पैसा) वॉलेट में जोड़ें',
+    walletChillarCustomBtn: 'कस्टम ₹',
+    walletChillarCustomPlaceholder: 'चिल्लर राशि दर्ज करें (₹)',
+    walletPhoneRequiredHint: 'चिल्लर को वॉलेट में सेव करने के लिए ऊपर ग्राहक का फोन नंबर दर्ज करें।',
+    walletChillarShort: 'वॉलेट में',
+    walletNetPayableLabel: 'शुद्ध देय राशि',
+    walletKhataCardTitle: 'ग्राहक वॉलेट (क्रेडिट)',
+    walletKhataCreditHint: 'अगले बिल के लिए उपलब्ध चिल्लर / एडवांस क्रेडिट — उधार बकाया से अलग।',
+    walletCreditBadge: 'क्रेडिट',
+    walletCreditShort: 'वॉलेट',
+    walletRecentHistoryHeading: 'हाल के वॉलेट लेनदेन',
+    walletTxnCreditLabel: 'चिल्लर / वॉलेट जमा',
+    walletTxnRedeemLabel: 'वॉलेट उपयोग',
+
+    // Phase 3 Sprint 18: Farmer Operations Pack
+    saving: 'सेव हो रहा है...',
+    confirmDelete: 'हटाने के लिए दबाएं',
+    date: 'तारीख',
+    notesOptional: 'नोट (वैकल्पिक)',
+    farmOpsSectionTitle: 'किसान संचालन',
+    farmOpsLoadError: 'किसान संचालन डेटा लोड नहीं हो सका।',
+    farmOpsSaveError: 'बदलाव सेव नहीं हो सके। कृपया पुनः प्रयास करें।',
+
+    // Crop Break-Even Ledger
+    cropOpBtnTitle: 'फसल लागत व लाभ',
+    cropOpBtnSub: 'लागत/किग्रा व मुनाफा',
+    cropOpTitle: 'फसल ब्रेक-ईवन खाता',
+    cropOpSubtitle: 'सीजन लागत, उपज बिक्री और न्यूनतम मंडी भाव जानें',
+    cropOpNewBatch: 'नया बैच',
+    cropOpCreateBatchTitle: 'नया फसल बैच शुरू करें',
+    cropOpCropNameLabel: 'फसल का नाम',
+    cropOpCropNamePlaceholder: 'जैसे: टमाटर, प्याज, मिर्च',
+    cropOpSeasonLabel: 'सीजन',
+    cropOpSeasonKharif: 'खरीफ',
+    cropOpSeasonRabi: 'रबी',
+    cropOpSeasonSummer: 'गर्मी / जायद',
+    cropOpAreaLabel: 'खेत का क्षेत्रफल',
+    cropOpUnitAcre: 'एकड़',
+    cropOpUnitGunta: 'गुंटा',
+    cropOpExpectedYieldLabel: 'अनुमानित उपज (किग्रा, वैकल्पिक)',
+    cropOpExpectedShort: 'अनुमानित उपज',
+    cropOpSaveBatch: 'फसल बैच बनाएं',
+    cropOpStatusActive: 'सक्रिय',
+    cropOpStatusHarvested: 'कटाई पूर्ण',
+    cropOpEmptyTitle: 'अभी कोई फसल बैच नहीं है',
+    cropOpEmptySub: 'प्रति किग्रा लागत और ब्रेक-ईवन मंडी भाव जानने के लिए एक फसल बैच बनाएं।',
+    cropOpTotalInvestment: 'कुल निवेश',
+    cropOpTotalRevenue: 'कुल बिक्री आय',
+    cropOpNetProfitLoss: 'शुद्ध लाभ / हानि',
+    cropOpCostPerKg: 'लागत प्रति किग्रा',
+    cropOpBreakEvenRate: 'ब्रेक-ईवन भाव',
+    cropOpHarvestedBasis: 'कटाई हुई उपज',
+    cropOpAvgSellRate: 'औसत बिक्री',
+    cropOpExpectedBasis: 'अनुमानित उपज के आधार पर',
+    cropOpNoYieldBasis: 'प्रति किग्रा ब्रेक-ईवन भाव जानने के लिए अनुमानित उपज या फसल बिक्री दर्ज करें।',
+    cropOpAddExpense: 'फसल खर्च',
+    cropOpAddHarvestSale: 'उपज बिक्री',
+    cropOpCategoryLabel: 'खर्च की श्रेणी',
+    cropOpCatSeeds: 'बीज',
+    cropOpCatFertilizer: 'खाद',
+    cropOpCatLabour: 'मजदूरी',
+    cropOpCatDiesel: 'डीजल',
+    cropOpCatTransport: 'परिवहन',
+    cropOpCatOther: 'अन्य',
+    cropOpHarvestSale: 'उपज बिक्री',
+    cropOpHarvestQtyLabel: 'उपज की मात्रा (किग्रा)',
+    cropOpExpenseAmountLabel: 'खर्च राशि (₹)',
+    cropOpSaleAmountLabel: 'बिक्री राशि (₹)',
+    cropOpNotePlaceholder: 'दुकान का नाम, मंडी या टिप्पणी',
+    cropOpSaveExpense: 'खर्च जोड़ें',
+    cropOpSaveHarvestSale: 'बिक्री जोड़ें',
+    cropOpLedgerHistory: 'फसल खाता प्रविष्टियाँ',
+    cropOpNoEntriesYet: 'इस बैच में अभी कोई खर्च या बिक्री दर्ज नहीं है।',
+    cropOpErrCropName: 'कृपया फसल का नाम दर्ज करें।',
+    cropOpErrValidNumber: 'कृपया सही संख्या दर्ज करें।',
+    cropOpErrAmount: 'कृपया 0 से अधिक राशि दर्ज करें।',
+    cropOpErrHarvestQty: 'कृपया उपज की मात्रा किग्रा में दर्ज करें।',
+    cropOpErrDate: 'कृपया सही तारीख दर्ज करें (YYYY-MM-DD)।',
+
+    // Labour Attendance & Wage Register
+    labourBtnTitle: 'मजदूर रजिस्टर',
+    labourBtnSub: 'हाजिरी व मजदूरी',
+    labourTitle: 'मजदूर हाजिरी व वेतन रजिस्टर',
+    labourSubtitle: 'दैनिक हाजिरी, एडवांस और साप्ताहिक मजदूरी हिसाब',
+    labourAddWorker: 'मजदूर जोड़ें',
+    labourAddWorkerTitle: 'नया खेत मजदूर जोड़ें',
+    labourWorkerNameLabel: 'मजदूर का नाम',
+    labourWorkerNamePlaceholder: 'जैसे: रमेश, सविता',
+    labourDailyWageLabel: 'दैनिक मजदूरी (₹)',
+    labourPhoneOptional: 'फोन नंबर (वैकल्पिक)',
+    labourSaveWorker: 'मजदूर सेव करें',
+    labourTotalPending: 'कुल बकाया मजदूरी',
+    labourWorkersCount: 'मजदूर',
+    labourToday: 'आज',
+    labourYesterday: 'कल',
+    labourEmptyTitle: 'अभी कोई मजदूर नहीं जोड़ा गया है',
+    labourEmptySub: 'दैनिक हाजिरी लगाने और साप्ताहिक मजदूरी तय करने के लिए मजदूर जोड़ें।',
+    labourDayUnit: 'दिन',
+    labourNetPayable: 'कुल देय',
+    labourFullShort: 'पूरा',
+    labourHalfShort: 'आधा',
+    labourEarned: 'कमाई',
+    labourAdvances: 'एडवांस',
+    labourAllSettled: 'सभी मजदूरी चुकता है',
+    labourDateAlreadySettled: 'इस तारीख की मजदूरी चुकता हो चुकी है',
+    labourMarkForDate: 'हाजिरी तारीख',
+    labourFullDay: 'पूरा दिन',
+    labourHalfDay: 'आधा दिन',
+    labourAbsent: 'अनुपस्थित',
+    labourAdvancePlaceholder: 'आज दिया गया नकद एडवांस (₹)',
+    labourSaveAdvance: 'एडवांस सेव करें',
+    labourAdvanceSaved: 'नकद एडवांस अपडेट हो गया।',
+    labourShareSlip: 'वेतन पर्ची',
+    labourSlipHeader: 'खेत मजदूरी पर्ची',
+    labourSlipCopied: 'वेतन पर्ची क्लिपबोर्ड पर कॉपी हो गई।',
+    labourMarkSettled: 'चुकता / भुगतान करें',
+    labourConfirmSettled: 'भुगतान पक्का?',
+    labourSettledToast: 'मजदूरी चुकता कर दी गई।',
+    labourErrName: 'कृपया मजदूर का नाम दर्ज करें।',
+    labourErrWage: 'कृपया 0 से अधिक दैनिक मजदूरी दर्ज करें।',
+
+    // Spray & Harvest Safety (PHI)
+    sprayBtnTitle: 'स्प्रे PHI सुरक्षा',
+    sprayBtnSub: 'सुरक्षित कटाई अवधि',
+    sprayTitle: 'स्प्रे और सुरक्षित कटाई (PHI)',
+    spraySubtitle: 'दवा छिड़काव की प्रतीक्षा अवधि और सुरक्षित कटाई तारीख',
+    sprayLogNew: 'स्प्रे दर्ज करें',
+    sprayAddFormTitle: 'रासायनिक स्प्रे दर्ज करें',
+    sprayPlotOptionalLabel: 'खेत / प्लॉट (वैकल्पिक)',
+    sprayPlotPlaceholder: 'जैसे: उत्तरी खेत, बोरवेल प्लॉट',
+    sprayChemicalLabel: 'कीटनाशक / फफूंदनाशी का नाम',
+    sprayChemicalPlaceholder: 'जैसे: इमिडाक्लोप्रिड, मैंकोज़ेब',
+    sprayDateLabel: 'स्प्रे की तारीख',
+    sprayPhiDaysLabel: 'सुरक्षित प्रतीक्षा अवधि (PHI दिन)',
+    sprayDaysUnit: 'दिन',
+    spraySafeHarvestOn: 'कटाई के लिए सुरक्षित तारीख',
+    sprayReminderHint: 'मोबाइल पर सुरक्षित कटाई की तारीख को सुबह 7:00 बजे रिमाइंडर अपने आप सेट हो जाएगा।',
+    sprayNotePlaceholder: 'मात्रा, टंकी संख्या या मौसम का नोट',
+    spraySaveBtn: 'स्प्रे लॉग सेव करें',
+    spraySavedToast: 'स्प्रे लॉग सेव हो गया।',
+    spraySavedWithReminder: 'स्प्रे सेव हो गया और सुरक्षित कटाई रिमाइंडर सेट हो गया।',
+    sprayActiveAlertBanner: '{count} स्प्रे प्रतीक्षा अवधि अभी सक्रिय है',
+    sprayActiveAlertSub: 'सुरक्षित कटाई तारीख से पहले इन फसलों की तुड़ाई न करें।',
+    sprayEmptyTitle: 'अभी कोई स्प्रे लॉग दर्ज नहीं है',
+    sprayEmptySub: 'सुरक्षित और अवशेष-मुक्त उपज के लिए दवा छिड़काव और PHI प्रतीक्षा दिन दर्ज करें।',
+    sprayDaysLeftBadge: '{days} दिन बाकी',
+    spraySafeToHarvest: 'कटाई के लिए सुरक्षित',
+    sprayDoNotHarvestUntil: 'इस तारीख तक कटाई न करें',
+    spraySafeSince: 'कटाई सुरक्षित हुई',
+    spraySprayedOn: 'छिड़काव',
+    sprayReminderScheduled: 'रिमाइंडर सेट (सुबह 7:00)',
+    sprayErrCrop: 'कृपया फसल का नाम दर्ज करें।',
+    sprayErrChemical: 'कृपया कीटनाशक या रसायन का नाम दर्ज करें।',
+    sprayErrPhiDays: 'कृपया सही PHI प्रतीक्षा दिन दर्ज करें (0-180)।',
+    sprayPhiNotifTitle: 'कटाई के लिए सुरक्षित: {crop}',
+    sprayPhiNotifBody: '{crop} पर {chemical} के छिड़काव की {days} दिन की PHI प्रतीक्षा अवधि आज पूरी हो गई है।',
+
+    // Phase 3 Sprint 19: Mandi Patti Settlement Tracker
+    pattiBtnTitle: 'मंडी पट्टी',
+    pattiBtnSub: 'आढ़त कटौती व बकाया',
+    pattiTitle: 'मंडी पट्टी हिसाब-किताब',
+    pattiSubtitle: 'एपीएमसी बिक्री, कटौती और आढ़तिया बकाया ट्रैक करें',
+    pattiNewBtn: 'नई पट्टी',
+    pattiFormTitle: 'मंडी पट्टी दर्ज करें',
+    pattiTotalPending: 'आढ़तियों पर कुल बकाया',
+    pattiTotalReceived: 'कुल प्राप्त राशि',
+    pattiAgentNameLabel: 'कमीशन एजेंट / आढ़तिया नाम',
+    pattiAgentNamePlaceholder: 'जैसे: श्री बसवेश्वर ट्रेडर्स',
+    pattiMandiNameLabel: 'एपीएमसी / मंडी का नाम (वैकल्पिक)',
+    pattiMandiPlaceholder: 'जैसे: कोलार मंडी, आज़ादपुर मंडी',
+    pattiAgentPhoneLabel: 'एजेंट का फोन (वैकल्पिक)',
+    pattiUnitLabel: 'इकाई',
+    pattiUnitKg: 'किग्रा',
+    pattiUnitCrates: 'क्रेट',
+    pattiUnitBags: 'बोरी',
+    pattiQtyLabel: 'मात्रा',
+    pattiRateLabel: 'भाव',
+    pattiDeductionsHeading: 'मंडी कटौती',
+    pattiCommissionPctLabel: 'कमीशन / आढ़त (%)',
+    pattiHamaliLabel: 'हमाली (₹)',
+    pattiWeighingLabel: 'तुलाई (₹)',
+    pattiTransportLabel: 'भाड़ा / परिवहन (₹)',
+    pattiOtherDedLabel: 'अन्य कटौती (₹)',
+    pattiGrossAmount: 'कुल बिक्री राशि',
+    pattiTotalDeductions: 'कुल कटौती',
+    pattiDeductionsShort: 'कटौती',
+    pattiNetReceivable: 'शुद्ध प्राप्य राशि',
+    pattiHighDeductionAlert: 'अधिक कटौती चेतावनी: कुल कटौती {pct}% है (कुल राशि के 12% से अधिक)।',
+    pattiHighDeductionBadge: 'अधिक कटौती: कुल बिक्री का {pct}% (>12%)',
+    pattiInitialReceivedLabel: 'अभी प्राप्त राशि (₹, वैकल्पिक)',
+    pattiPhotoOptional: 'पट्टी की फोटो (वैकल्पिक)',
+    pattiTakePhoto: 'फोटो लें',
+    pattiChoosePhoto: 'गैलरी',
+    pattiNotePlaceholder: 'लॉट नंबर, गाड़ी या अन्य विवरण',
+    pattiSaveBtn: 'मंडी पट्टी सेव करें',
+    pattiSavedToast: 'मंडी पट्टी सेव हो गई।',
+    pattiPaymentRecordedToast: 'एजेंट भुगतान दर्ज हो गया।',
+    pattiDriveArchivedToast: 'पट्टी फोटो Google Drive के BS Diary फोल्डर में सेव हो गई।',
+    pattiDriveArchivedBadge: 'BS Diary में सुरक्षित',
+    pattiArchiveToDriveBtn: 'Drive में सेव करें (BS Diary)',
+    pattiTabList: 'पट्टियाँ',
+    pattiTabByAgent: 'एजेंट के अनुसार',
+    pattiEmptyTitle: 'अभी कोई मंडी पट्टी दर्ज नहीं है',
+    pattiEmptySub: 'कटौती जांचने और आढ़तिया बकाया ट्रैक करने के लिए मंडी पट्टी दर्ज करें।',
+    pattiStatusPending: 'बकाया',
+    pattiStatusPartial: 'आंशिक',
+    pattiStatusSettled: 'चुकता',
+    pattiReceivedLabel: 'प्राप्त',
+    pattiPendingBalance: 'बकाया',
+    pattiPendingShort: 'बकाया',
+    pattiRecordPaymentBtn: 'भुगतान जोड़ें',
+    pattiMarkFullPaid: 'पूरा भुगतान',
+    pattiWaFollowUpBtn: 'व्हाट्सएप बकाया रिमाइंडर भेजें',
+    pattiWaReminderText: 'नमस्ते {agent}, मंडी पट्टी की बकाया राशि {amount} के भुगतान के लिए विनम्र अनुस्मारक। कृपया भुगतान की तारीख बताएं।',
+    pattiErrAgent: 'कृपया एजेंट या आढ़तिया का नाम दर्ज करें।',
+    pattiErrQtyRate: 'कृपया 0 से अधिक सही मात्रा और भाव दर्ज करें।',
+
+    // Harvest Tomorrow Pre-Book Card
+    prebookBtnTitle: 'कल की कटाई',
+    prebookBtnSub: 'सीधा खरीदार कार्ड',
+    prebookTitle: 'कल की कटाई प्री-बुक कार्ड',
+    prebookSubtitle: 'स्थानीय दुकानों और थोक खरीदारों के साथ सीधा खेत भाव साझा करें',
+    prebookNewBtn: 'नया कार्ड',
+    prebookFormTitle: 'कटाई प्री-बुक कार्ड बनाएं',
+    prebookCardBadge: 'कल की ताज़ा कटाई - प्री-बुक',
+    prebookFromFarm: 'खेत',
+    prebookGradeLabel: 'क्वालिटी ग्रेड',
+    prebookGradeA: 'ग्रेड A',
+    prebookGradeB: 'ग्रेड B',
+    prebookGradeMix: 'मिक्स',
+    prebookAvailQtyLabel: 'उपलब्ध मात्रा',
+    prebookFarmGateRateLabel: 'खेत भाव (फार्म-गेट)',
+    prebookEstLotValue: 'अनुमानित मूल्य',
+    prebookHarvestDateLabel: 'कटाई / पिकअप तारीख',
+    prebookTomorrow: 'कल',
+    prebookDayAfter: 'परसों',
+    prebookPickupWindowLabel: 'पिकअप समय',
+    prebookLocationLabel: 'खेत का स्थान (वैकल्पिक)',
+    prebookLocationPlaceholder: 'गांव, पहचान या तहसील',
+    prebookContactLabel: 'संपर्क फोन (वैकल्पिक)',
+    prebookNotePlaceholder: 'ताज़ी तुड़ाई, क्रेट उपलब्ध, थोक छूट आदि',
+    prebookSaveBtn: 'प्री-बुक कार्ड बनाएं',
+    prebookSavedToast: 'कटाई प्री-बुक कार्ड बन गया।',
+    prebookEmptyTitle: 'अभी कोई प्री-बुक कार्ड नहीं है',
+    prebookEmptySub: 'दुकानदारों और थोक व्यापारियों को कल की ताज़ी उपज का भाव भेजने के लिए कार्ड बनाएं।',
+    prebookSharePdfBtn: 'कार्ड शेयर करें (PDF)',
+    prebookCopyWaBtn: 'व्हाट्सएप कॉपी करें',
+    prebookShareWaLabel: 'व्हाट्सएप में खोलें',
+    prebookCopiedToast: 'व्हाट्सएप प्री-बुक संदेश कॉपी हो गया।',
+    prebookWaCallToAction: 'सीधे खेत से ताज़ी सप्लाई - प्री-बुक करने के लिए कॉल या व्हाट्सएप करें।',
+    prebookPdfDialogTitle: 'कटाई प्री-बुक कार्ड शेयर करें',
+
+    // Phase 3 Sprint 20: Tank-Mix Calculator, Livestock Calendar, Cold Storage Tracker
+    tankCalcBtnTitle: 'टैंक-मिक्स कैल्क',
+    tankCalcBtnSub: 'दवा व खाद मात्रा',
+    tankCalcTitle: 'टैंक-मिक्स व खाद कैलकुलेटर',
+    tankCalcSubtitle: 'प्रति टंकी दवा की सही मात्रा और प्रति खेत खाद की बोरियाँ',
+    tankCalcSprayMode: 'स्प्रे टैंक-मिक्स',
+    tankCalcFertMode: 'खाद की मात्रा',
+    tankCalcPlotSizeLabel: 'खेत का क्षेत्रफल',
+    tankCalcGuntaConversionHint: '40 गुंटा = 1 एकड़',
+    tankCalcChemicalOptional: 'दवा / रसायन का नाम (वैकल्पिक)',
+    tankCalcTankSizeLabel: 'स्प्रेयर टंकी का आकार',
+    tankCalcWaterPerAcreLabel: 'पानी प्रति एकड़',
+    tankCalcRecDoseLabel: 'अनुशंसित मात्रा (डोज़)',
+    tankCalcPricePerLitreOptional: 'दवा की कीमत (₹ / लीटर, वैकल्पिक)',
+    tankCalcPricePerKgOptional: 'दवा की कीमत (₹ / किग्रा, वैकल्पिक)',
+    tankCalcFertNameLabel: 'खाद का नाम',
+    tankCalcRecKgPerAcre: 'अनुशंसित (किग्रा/एकड़)',
+    tankCalcBagPriceOptional: '50 किग्रा बोरी कीमत (₹, वैकल्पिक)',
+    tankCalcResultsTitle: 'गणना परिणाम',
+    tankCalcDosePerTank: 'प्रति टंकी मात्रा',
+    tankCalcTotalTanks: 'कुल टंकियाँ',
+    tankCalcTotalWater: 'कुल पानी',
+    tankCalcTotalChemical: 'कुल दवा आवश्यक',
+    tankCalcTotalFertKg: 'कुल खाद',
+    tankCalcBags50Kg: '50 किग्रा बोरियाँ',
+    tankCalcEstimatedCost: 'अनुमानित खर्च',
+    tankCalcCopyBtn: 'गणना कॉपी करें',
+    tankCalcShareWaBtn: 'व्हाट्सएप शेयर',
+    tankCalcCopiedToast: 'दवा / खाद गणना क्लिपबोर्ड पर कॉपी हो गई।',
+
+    livestockBtnTitle: 'पशुपालन केयर',
+    livestockBtnSub: 'ब्यांत व टीकाकरण',
+    livestockTitle: 'पशुपालन व डेयरी कैलेंडर',
+    livestockSubtitle: 'कृत्रिम गर्भाधान (AI), ब्यांत तारीख और टीकाकरण रिमाइंडर',
+    livestockAddBtn: 'पशु जोड़ें',
+    livestockFormTitle: 'नया पशु रिकॉर्ड जोड़ें',
+    livestockNameTagLabel: 'पशु का नाम / कान टैग नंबर',
+    livestockNameTagPlaceholder: 'जैसे: गौरी #102, लक्ष्मी',
+    livestockSpeciesLabel: 'पशु प्रकार',
+    livestockSpeciesCow: 'गाय',
+    livestockSpeciesBuffalo: 'भैंस',
+    livestockSpeciesGoat: 'बकरी',
+    livestockSpeciesSheep: 'भेड़',
+    livestockSpeciesOther: 'अन्य',
+    livestockBreedOptional: 'नस्ल (वैकल्पिक)',
+    livestockBreedPlaceholder: 'जैसे: एचएफ, गिर, मुर्रा',
+    livestockAiDateOptional: 'गर्भाधान (AI) तारीख (वैकल्पिक)',
+    livestockExpectedCalving: 'संभावित ब्यांत तारीख',
+    livestockVaccinationLabel: 'टीकाकरण विवरण',
+    livestockVaccinePlaceholder: 'जैसे: FMD, HS, BQ, कृमिनाशक',
+    livestockLastVacDateLabel: 'पिछले टीकाकरण की तारीख',
+    livestockNextVacDateLabel: 'अगली टीका तारीख',
+    livestockNotePlaceholder: 'दूध उत्पादन, पशु चिकित्सक या स्वास्थ्य नोट',
+    livestockSaveBtn: 'पशु रिकॉर्ड सेव करें',
+    livestockSavedToast: 'पशु रिकॉर्ड सेव हो गया।',
+    livestockSavedWithReminder: 'पशु रिकॉर्ड सेव हो गया और रिमाइंडर सेट हो गया।',
+    livestockVacUpdatedToast: 'टीकाकरण अपडेट हो गया और रिमाइंडर सेट हो गया।',
+    livestockUpcomingBanner: '{count} आगामी ब्यांत या टीकाकरण अलर्ट हैं',
+    livestockEmptyTitle: 'अभी कोई पशु रिकॉर्ड नहीं है',
+    livestockEmptySub: 'ब्यांत काउंटडाउन और टीकाकरण रिमाइंडर के लिए गाय, भैंस, बकरी या भेड़ जोड़ें।',
+    livestockCalvingShort: 'ब्यांत',
+    livestockVaccineShort: 'टीका',
+    livestockAiShort: 'AI',
+    livestockDoneShort: 'पूर्ण',
+    livestockNextShort: 'अगला',
+    livestockDueInDays: '{days} दिन बाकी',
+    livestockDueToday: 'आज देय',
+    livestockOverdueDays: '{days} दिन विलंब',
+    livestockLogVacBtn: 'टीका दर्ज करें',
+    livestockErrName: 'कृपया पशु का नाम या टैग नंबर दर्ज करें।',
+    livestockErrVaccineName: 'कृपया टीके का नाम दर्ज करें।',
+    livestockCalvingNotifTitle: 'ब्यांत नजदीक है: {name}',
+    livestockCalvingNotifBody: '{name} का संभावित ब्यांत {date} को है (7 दिन शेष)। देखभाल की तैयारी करें।',
+    livestockVaccineNotifTitle: 'टीकाकरण देय है: {name}',
+    livestockVaccineNotifBody: '{name} के लिए आज ({date}) {vaccine} का टीका लगवाना है।',
+
+    storageBtnTitle: 'कोल्ड स्टोरेज',
+    storageBtnSub: 'गोदाम स्टॉक व किराया',
+    storageTitle: 'कोल्ड स्टोरेज व गोदाम स्टॉक',
+    storageSubtitle: 'भंडारित बोरियाँ, मासिक किराया और ब्रेक-ईवन बिक्री भाव',
+    storageNewLotBtn: 'लॉट जोड़ें',
+    storageFormTitle: 'कोल्ड स्टोरेज / गोदाम लॉट दर्ज करें',
+    storageGodownNameLabel: 'कोल्ड स्टोरेज / गोदाम का नाम',
+    storageGodownPlaceholder: 'जैसे: श्री वेंकटेश्वर कोल्ड स्टोरेज',
+    storageCropPlaceholder: 'जैसे: प्याज, आलू, सूखी मिर्च',
+    storageLotNumberOptional: 'लॉट / रसीद नंबर (वैकल्पिक)',
+    storageEntryDateLabel: 'भंडारण तारीख',
+    storageTotalBagsLabel: 'कुल बोरियाँ',
+    storageBagWeightOptional: 'बोरी का वजन (किग्रा, वैकल्पिक)',
+    storageMonthlyRentLabel: 'मासिक किराया / बोरी (₹)',
+    storageCostPerKgOptional: 'लागत / खरीद भाव (₹/किग्रा, वैकल्पिक)',
+    storageNotePlaceholder: 'चेंबर नंबर, ग्रेड या टिप्पणी',
+    storageSaveBtn: 'स्टोरेज लॉट सेव करें',
+    storageSavedToast: 'कोल्ड स्टोरेज लॉट सेव हो गया।',
+    storageWithdrawnToast: 'बोरी निकासी दर्ज हो गई।',
+    storageRemainingBags: 'शेष बोरियाँ',
+    storageDaysStored: 'भंडारण दिन',
+    storageAccumulatedRent: 'कुल संचित किराया',
+    storageEnteredOn: 'भंडारित',
+    storageMonthShort: 'माह',
+    storageStatusStored: 'भंडारित',
+    storageStatusPartial: 'आंशिक',
+    storageStatusCleared: 'खाली',
+    storageBreakEvenLabel: 'ब्रेक-ईवन बिक्री भाव',
+    storageWithdrawBtn: 'बोरियाँ निकालें',
+    storageAllBags: 'सभी',
+    storageConfirmWithdraw: 'निकालें',
+    storageEmptyTitle: 'अभी कोई गोदाम लॉट नहीं है',
+    storageEmptySub: 'संचित किराया और ब्रेक-ईवन भाव जानने के लिए प्याज, आलू या मिर्च के लॉट दर्ज करें।',
+    storageErrGodown: 'कृपया गोदाम या कोल्ड स्टोरेज का नाम दर्ज करें।',
+    storageErrBags: 'कृपया 0 से अधिक कुल बोरियाँ दर्ज करें।',
+    storageErrRent: 'कृपया सही मासिक किराया दर्ज करें।',
+
+    // Phase 3 Sprint 21: Independent Voice Language Pill & Biometric Status
+    voiceLangSwitchLabel: 'आवाज़ टाइपिंग भाषा बदलें',
+    ownerLockBiometricAvailableBadge: 'उपलब्ध',
+    ownerLockBiometricWebBadge: 'केवल PIN (वेब)',
+    ownerLockBiometricNotEnrolledBadge: 'सेट नहीं है',
+    ownerLockBiometricWebNote: 'फिंगरप्रिंट अनलॉक Android और iOS ऐप पर काम करता है। वेब ब्राउज़र पर अपने 4-अंकों के ओनर PIN से अनलॉक करें।',
+    ownerLockBiometricNotEnrolledNote: '1-टैप अनलॉक के लिए अपने फ़ोन की सेटिंग में फिंगरप्रिंट सेट करें। आपका 4-अंकों का PIN हमेशा काम करता है।',
+
+    // Phase 3 Sprint 23: Safe-Harvest Passport QR
+    passportBtnTitle: 'सुरक्षित फसल QR',
+    passportBtnSub: 'क्रेट व खरीदार भरोसा टैग',
+    passportTitle: 'सुरक्षित फसल पासपोर्ट QR',
+    passportSubtitle: 'क्रेट और खरीदारों के लिए निःशुल्क सुरक्षित तुड़ाई प्रमाण',
+    passportNewBtn: 'नया QR',
+    passportCreateTitle: 'सुरक्षित फसल पासपोर्ट बनाएं',
+    passportCardHeader: 'सुरक्षित फसल पासपोर्ट',
+    passportCodeLabel: 'पासपोर्ट ID',
+    passportGradeNatural: 'प्राकृतिक / बिना स्प्रे',
+    passportQtyLabel: 'लॉट मात्रा',
+    passportHarvestDateLabel: 'तुड़ाई की तारीख',
+    passportFarmerLabel: 'किसान का नाम',
+    passportVillageLabel: 'गाँव / खेत का पता',
+    passportPhoneOptionalLabel: 'संपर्क फ़ोन (वैकल्पिक)',
+    passportNotePlaceholder: 'सुबह की ताज़ा तुड़ाई, छांटे हुए क्रेट...',
+    passportGenerateBtn: 'सुरक्षित फसल QR बनाएं',
+    passportSavedToast: 'सुरक्षित फसल पासपोर्ट QR तैयार हो गया।',
+    passportCopiedToast: 'WhatsApp सत्यापन टेक्स्ट कॉपी हो गया।',
+    passportEmptyTitle: 'अभी कोई सुरक्षित फसल पासपोर्ट नहीं है',
+    passportEmptySub: 'खरीदारों का भरोसा बढ़ाने के लिए अपने स्प्रे PHI रिकॉर्ड से जुड़ा स्कैन करने योग्य QR बैज बनाएं।',
+    passportPhiStatusLabel: 'PHI सुरक्षा स्थिति',
+    passportLastSprayLabel: 'अंतिम स्प्रे',
+    passportPhiPassedTitle: 'PHI पूर्ण — तुड़ाई के लिए सुरक्षित',
+    passportPhiPassedShort: 'PHI सुरक्षित',
+    passportPhiPassedSub: 'अंतिम स्प्रे: {chemical}, तारीख {date} ({days} दिन पहले)। प्रतीक्षा अवधि पूरी हो चुकी है।',
+    passportPhiNoSprayTitle: 'कोई रासायनिक स्प्रे दर्ज नहीं',
+    passportPhiNoSprayShort: 'कोई स्प्रे नहीं',
+    passportPhiNoSpraySub: 'आपके स्प्रे सुरक्षा लॉग में इस फसल के लिए कोई रासायनिक स्प्रे दर्ज नहीं है।',
+    passportPhiActiveTitle: 'चेतावनी: PHI प्रतीक्षा अवधि अभी सक्रिय है',
+    passportPhiActiveShort: 'PHI प्रतीक्षा',
+    passportPhiActiveBanner: 'चेतावनी: PHI प्रतीक्षा अवधि सक्रिय है ({days} दिन रुकें)',
+    passportPhiActiveSub: 'अंतिम स्प्रे: {chemical}। सुरक्षित तुड़ाई {date} से शुरू होगी।',
+    passportShowQrBtn: 'स्कैन करने योग्य QR कोड दिखाएं',
+    passportHideQrBtn: 'QR कोड छिपाएं',
+    passportScanToVerify: 'फसल सुरक्षा जांचने के लिए QR स्कैन करें',
+    passportCrateStickerHint: 'प्रिंट कर क्रेट पर चिपकाएं या WhatsApp पर खरीदारों को भेजें',
+    passportSharePdfBtn: 'कार्ड / स्टिकर शेयर करें (PDF)',
+    passportCopyWaBtn: 'WhatsApp टेक्स्ट कॉपी करें',
+    passportPdfDialogTitle: 'सुरक्षित फसल पासपोर्ट PDF शेयर करें',
+    passportErrCrop: 'कृपया फसल का नाम दर्ज करें।',
+    passportErrQty: 'कृपया 0 से अधिक मात्रा दर्ज करें।',
+    passportErrFarmer: 'कृपया किसान का नाम दर्ज करें।',
+    passportErrVillage: 'कृपया गाँव या खेत का पता दर्ज करें।',
+    sprayCreatePassportQrBtn: 'सुरक्षित फसल QR बनाएं',
+
+    // Phase 3 Sprint 24: Muddy-Hands Single-Sentence Voice Splitter
+    muddyBtnTitle: 'बोलकर तुरंत लिखें',
+    muddyBtnSub: 'एक वाक्य बोलें — मजदूरी, स्प्रे और खर्च सब साथ दर्ज',
+    muddyBtnSubShort: '1-वाक्य मल्टी-लॉग',
+    muddyTitle: 'बोलकर तुरंत लिखें (मडी-हैंड्स)',
+    muddySubtitle: 'एक वाक्य बोलें — मजदूरी, स्प्रे और खर्च अपने आप अलग होंगे',
+    muddySelectVoiceLang: 'बोलने की भाषा चुनें (ऐप भाषा से अलग)',
+    muddyTapToSpeak: 'बोलने के लिए दबाएं',
+    muddyListeningStop: 'सुन रहा है... रोकने के लिए दबाएं',
+    muddySpeakOneSentenceHint: 'मजदूरी, दवा छिड़काव, खरीद या खेत की बात एक साथ बोलें',
+    muddySpokenSentenceLabel: 'बोला गया वाक्य (बदल सकते हैं)',
+    muddyTryExampleBtn: 'उदाहरण देखें',
+    muddyClearBtn: 'साफ करें',
+    muddyExampleEn: 'Paid Ramesh 500 coolie, sprayed Tomato 2 acres and bought fertilizer 1200',
+    muddyExampleKn: 'ರಮೇಶ್ಗೆ 500 ರೂಪಾಯಿ ಕೂಲಿ ಕೊಟ್ಟೆ ಮತ್ತು ಟೊಮೆಟೊಗೆ ಔಷಧಿ ಹೊಡೆದೆ ಮತ್ತು ಗೊಬ್ಬರ 1200 ರೂಪಾಯಿ',
+    muddyExampleHi: 'रमेश को 500 रुपये मजदूरी दी और टमाटर पर दवा छिड़की और खाद 1200 रुपये',
+    muddyDetectedCount: 'सेव के लिए तैयार {count} प्रविष्टियाँ मिलीं',
+    muddyEmptyTitle: 'ऊपर एक वाक्य बोलें या लिखें',
+    muddyEmptySub: 'मजदूरी, स्प्रे PHI, खर्च और डायरी नोट अलग करने के लिए "और", कॉमा या "and" का उपयोग करें।',
+    muddyKindLabour: 'मजदूरी / श्रमिक',
+    muddyKindSpray: 'स्प्रे PHI',
+    muddyKindFinance: 'खर्च / आय',
+    muddyKindDiary: 'खेत की डायरी',
+    muddyAmountInrLabel: 'राशि (₹)',
+    muddyWageTypeLabel: 'हाजिरी / भुगतान प्रकार',
+    muddyModeAdvance: 'एडवांस',
+    muddyDiaryTitleLabel: 'गतिविधि शीर्षक',
+    muddyDefaultSprayChem: 'स्प्रे दवाई',
+    muddySaveAllBtn: 'सभी ({count}) प्रविष्टियाँ सेव करें',
+    muddySavedAllToast: '{count} कृषि प्रविष्टियाँ सफलतापूर्वक सेव हो गईं।',
+    muddyErrEmpty: 'सेव करने से पहले कम से कम एक गतिविधि बोलें या लिखें।',
+    muddyErrWorkerName: 'प्रविष्टि #{num}: कृपया श्रमिक का नाम दर्ज करें।',
+    muddyErrCropName: 'प्रविष्टि #{num}: कृपया फसल का नाम दर्ज करें।',
+    muddyErrAmount: 'प्रविष्टि #{num}: कृपया सही ₹ राशि दर्ज करें।',
+    muddyErrTitle: 'प्रविष्टि #{num}: कृपया गतिविधि का शीर्षक दर्ज करें।',
   },
+};
+
+const teCopy: Partial<Copy> = {
+  tagline: 'ప్రతి పొలం కథ, ఒకే డైరీలో',
+  greeting: 'మీ పొలం, మీ కథ.',
+  intro: 'మీ రోజువారీ వ్యవసాయ పనులు, ఖర్చులు మరియు సీజన్ రికార్డులను ఒకే చోట ఉంచండి.',
+  addActivity: 'పని జోడించు',
+  activities: 'పనులు',
+  plots: 'పొలాలు',
+  season: 'ప్రస్తుత సీజన్',
+  recentActivities: 'ఇటీవలి పనులు',
+  viewAll: 'అన్నీ చూడండి',
+  noActivities: 'ఇంకా పనులు లేవు',
+  startDiary: 'మీ డైరీని ప్రారంభించడానికి మొదటి వ్యవసాయ పనిని జోడించండి.',
+  farmerTools: 'రైతు సాధనాలు',
+  diary: 'వ్యవసాయ డైరీ',
+  diarySubtitle: 'మీ పొలంలో జరిగే పనుల సరళమైన రికార్డు.',
+  home: 'హోమ్',
+  farm: 'పొలం',
+  records: 'రికార్డులు',
+  more: 'మరిన్ని',
+  myFarm: 'నా పొలం',
+  settingsSubtitle: 'భాష మరియు యాప్ సెట్టింగ్‌లు',
+  language: 'యాప్ భాష',
+  privacyTitle: 'మీ డేటా, మీ నియంత్రణ',
+  activityTitle: 'పని పేరు',
+  activityPlaceholder: 'ఉదా. టమాటా పొలానికి నీరు పెట్టాను',
+  category: 'పని రకం',
+  notes: 'గమనికలు (ఐచ్ఛికం)',
+  notesPlaceholder: 'పరిమాణం, ఖర్చు లేదా ఇతర వివరాలు…',
+  saveActivity: 'పని సేవ్ చేయండి',
+  requiredTitle: 'పని పేరు అవసరం',
+  enterActivity: 'కొనసాగించడానికి పని పేరును నమోదు చేయండి.',
+  deleteEntry: 'పనిని తొలగించాలా?',
+  deleteConfirm: 'ఈ పని ఈ పరికరం నుండి తొలగించబడుతుంది.',
+  cancel: 'రద్దు',
+  delete: 'తొలగించు',
+  save: 'సేవ్',
+  today: 'ఈరోజు',
+  invalidDate: 'YYYY-MM-DD ఫార్మాట్‌లో సరైన తేదీని నమోదు చేయండి.',
+  requiredField: 'ఈ ఫీల్డ్ అవసరం.',
+  editActivity: 'పని సవరించు',
+  noneOption: 'ఏదీ లేదు',
+  profileTab: 'ప్రొఫైల్',
+  plotsTab: 'పొలాలు',
+  cropsTab: 'పంటలు',
+  farmName: 'పొలం పేరు',
+  farmNamePlaceholder: 'ఉదా. శ్రీ లక్ష్మి ఫామ్',
+  farmerName: 'రైతు పేరు',
+  farmerNamePlaceholder: 'ఉదా. రమేష్ రావు',
+  village: 'గ్రామం',
+  villagePlaceholder: 'ఉదా. నందిగామ',
+  taluk: 'మండలం / తాలూకా',
+  talukPlaceholder: 'ఉదా. గుంటూరు',
+  district: 'జిల్లా',
+  districtPlaceholder: 'ఉదా. గుంటూరు',
+  stateField: 'రాష్ట్రం',
+  statePlaceholder: 'ఉదా. ఆంధ్రప్రదేశ్ / తెలంగాణ',
+  totalArea: 'మొత్తం విస్తీర్ణం',
+  unit: 'యూనిట్',
+  addPlot: 'పొలం జోడించు',
+  editPlot: 'పొలం సవరించు',
+  plotName: 'పొలం పేరు',
+  plotArea: 'విస్తీర్ణం',
+  addCrop: 'పంట జోడించు',
+  editCrop: 'పంట సవరించు',
+  cropName: 'పంట పేరు',
+  seasonField: 'సీజన్',
+  sowingDate: 'విత్తిన తేదీ',
+  expectedHarvestDate: 'అంచనా కోత తేదీ',
+  expenses: 'ఖర్చులు',
+  income: 'ఆదాయం',
+  addExpense: 'ఖర్చు జోడించు',
+  addIncome: 'ఆదాయం జోడించు',
+  amount: 'మొత్తం (₹)',
+  financeCategory: 'వర్గం',
+  financeDate: 'తేదీ',
+  totalExpenses: 'మొత్తం ఖర్చులు',
+  totalIncome: 'మొత్తం ఆదాయం',
+  netBalance: 'నికర లాభం',
+  harvests: 'కోతలు',
+  addHarvest: 'కోత జోడించు',
+  harvestDate: 'కోత తేదీ',
+  quantity: 'పరిమాణం',
+  sellingPrice: 'అమ్మకం ధర',
+  buyer: 'కొనుగోలుదారు',
+  recordsOverviewTab: 'సారాంశం',
+  financeTab: 'ఖర్చులు / ఆదాయం',
+  harvestsTab: 'కోతలు',
+  marketTab: 'మార్కెట్',
+  backupRestore: 'బ్యాకప్ & రీస్టోర్',
+  account: 'ఖాతా',
+  signIn: 'సైన్ ఇన్',
+  signOut: 'సైన్ అవుట్',
+  createAccount: 'ఖాతా సృష్టించు',
+  syncNow: 'ఇప్పుడు సింక్ చేయండి',
+  syncing: 'సింక్ అవుతోంది…',
+  workspaces: 'వర్క్‌స్పేస్‌లు',
+  notificationsTitle: 'నోటిఫికేషన్‌లు & అలారాలు',
+  date: 'తేదీ',
+  notesOptional: 'గమనికలు (ఐచ్ఛికం)',
+  saving: 'సేవ్ అవుతోంది…',
+  quickBillTitle: 'క్విక్ కస్టమర్ బిల్',
+  customerNameOptionalLabel: 'కస్టమర్ పేరు (ఐచ్ఛికం)',
+  billCustomerWhatsappLabel: 'కస్టమర్ WhatsApp నంబర్ (ఐచ్ఛికం)',
+  voiceInputStart: 'వాయిస్ ఇన్‌పుట్ ప్రారంభించండి',
+  voiceInputStop: 'వాయిస్ ఇన్‌పుట్ ఆపండి',
+  voiceListening: 'వింటోంది…',
+  voiceLangSwitchLabel: 'వాయిస్ భాష మార్చండి',
+  muddyBtnTitle: 'మాట్లాడి నమోదు చేయండి',
+  muddyBtnSub: 'ఒకే వాక్యంలో కూలి, స్ప్రే & ఖర్చు నమోదు',
+  muddyTitle: 'వాయిస్ తక్షణ నమోదు',
+  muddySelectVoiceLang: 'మాట్లాడే భాషను ఎంచుకోండి (యాప్ భాషకు వేరు)',
+  muddyTapToSpeak: 'మాట్లాడటానికి నొక్కండి',
+  muddyListeningStop: 'వింటోంది... ఆపడానికి నొక్కండి',
+  muddySpokenSentenceLabel: 'మాట్లాడిన వాక్యం (సవరించవచ్చు)',
+  muddyTryExampleBtn: 'ఉదాహరణ చూడండి',
+  muddyClearBtn: 'క్లియర్',
+  muddySaveAllBtn: 'అన్నీ ({count}) సేవ్ చేయండి',
+};
+
+const taCopy: Partial<Copy> = {
+  tagline: 'ஒவ்வொரு பண்ணையின் கதையும் ஒரே நாட்குறிப்பில்',
+  greeting: 'உங்கள் பண்ணை, உங்கள் கதை.',
+  intro: 'தினசரி விவசாய பணிகள், செலவுகள் மற்றும் பருவ பதிவுகளை ஒரே இடத்தில் வையுங்கள்.',
+  addActivity: 'பணி சேர்க்க',
+  activities: 'பணிகள்',
+  plots: 'நிலங்கள்',
+  season: 'நடப்பு பருவம்',
+  recentActivities: 'சமீபத்திய பணிகள்',
+  viewAll: 'அனைத்தையும் காண்க',
+  noActivities: 'இன்னும் பணிகள் இல்லை',
+  startDiary: 'உங்கள் நாட்குறிப்பைத் தொடங்க முதல் விவசாய பணியைச் சேர்க்கவும்.',
+  farmerTools: 'விவசாயி கருவிகள்',
+  diary: 'விவசாய நாட்குறிப்பு',
+  diarySubtitle: 'உங்கள் பண்ணையில் நடக்கும் பணிகளின் எளிய பதிவு.',
+  home: 'முகப்பு',
+  farm: 'பண்ணை',
+  records: 'பதிவுகள்',
+  more: 'மேலும்',
+  myFarm: 'என் பண்ணை',
+  settingsSubtitle: 'மொழி மற்றும் செயலி அமைப்புகள்',
+  language: 'செயலி மொழி',
+  privacyTitle: 'உங்கள் தரவு, உங்கள் கட்டுப்பாடு',
+  activityTitle: 'பணியின் பெயர்',
+  activityPlaceholder: 'எ.கா. தக்காளி தோட்டத்திற்கு நீர் பாய்ச்சினேன்',
+  category: 'பணி வகை',
+  notes: 'குறிப்புகள் (விருப்பம்)',
+  notesPlaceholder: 'அளவு, செலவு அல்லது பிற விவரங்கள்…',
+  saveActivity: 'பணியை சேமி',
+  requiredTitle: 'பணி பெயர் தேவை',
+  enterActivity: 'தொடர பணியின் பெயரை உள்ளிடவும்.',
+  deleteEntry: 'பணியை நீக்கவா?',
+  deleteConfirm: 'இந்தப் பணி இந்தச் சாதனத்திலிருந்து நீக்கப்படும்.',
+  cancel: 'ரத்து',
+  delete: 'நீக்கு',
+  save: 'சேமி',
+  today: 'இன்று',
+  invalidDate: 'YYYY-MM-DD வடிவத்தில் சரியான தேதியை உள்ளிடவும்.',
+  requiredField: 'இந்த புலம் கட்டாயமானது.',
+  editActivity: 'பணியை திருத்து',
+  noneOption: 'ஏதுமில்லை',
+  profileTab: 'சுயவிவரம்',
+  plotsTab: 'நிலங்கள்',
+  cropsTab: 'பயிர்கள்',
+  farmName: 'பண்ணை பெயர்',
+  farmNamePlaceholder: 'எ.கா. பசுமை பண்ணை',
+  farmerName: 'விவசாயி பெயர்',
+  farmerNamePlaceholder: 'எ.கா. முருகன்',
+  village: 'கிராமம்',
+  villagePlaceholder: 'எ.கா. பொள்ளாச்சி',
+  taluk: 'வட்டம் / தாலுகா',
+  talukPlaceholder: 'எ.கா. பொள்ளாச்சி',
+  district: 'மாவட்டம்',
+  districtPlaceholder: 'எ.கா. கோயம்புத்தூர்',
+  stateField: 'மாநிலம்',
+  statePlaceholder: 'எ.கா. தமிழ்நாடு',
+  totalArea: 'மொத்த பரப்பளவு',
+  unit: 'அலகு',
+  addPlot: 'நிலம் சேர்க்க',
+  editPlot: 'நிலம் திருத்து',
+  plotName: 'நிலத்தின் பெயர்',
+  plotArea: 'பரப்பளவு',
+  addCrop: 'பயிர் சேர்க்க',
+  editCrop: 'பயிர் திருத்து',
+  cropName: 'பயிர் பெயர்',
+  seasonField: 'பருவம்',
+  sowingDate: 'விதைப்பு தேதி',
+  expectedHarvestDate: 'எதிர்பார்க்கப்படும் அறுவடை தேதி',
+  expenses: 'செலவுகள்',
+  income: 'வருமானம்',
+  addExpense: 'செலவு சேர்க்க',
+  addIncome: 'வருமானம் சேர்க்க',
+  amount: 'தொகை (₹)',
+  financeCategory: 'வகை',
+  financeDate: 'தேதி',
+  totalExpenses: 'மொத்த செலவுகள்',
+  totalIncome: 'மொத்த வருமானம்',
+  netBalance: 'நிகர லாபம்',
+  harvests: 'அறுவடைகள்',
+  addHarvest: 'அறுவடை சேர்க்க',
+  harvestDate: 'அறுவடை தேதி',
+  quantity: 'அளவு',
+  sellingPrice: 'விற்பனை விலை',
+  buyer: 'வாங்குபவர்',
+  recordsOverviewTab: 'சுருக்கம்',
+  financeTab: 'செலவு / வரவு',
+  harvestsTab: 'அறுவடைகள்',
+  marketTab: 'சந்தை',
+  backupRestore: 'காப்புப்பிரதி & மீட்பு',
+  account: 'கணக்கு',
+  signIn: 'உள்நுழைக',
+  signOut: 'வெளியேறு',
+  createAccount: 'கணக்கு உருவாக்கு',
+  syncNow: 'இப்போது ஒத்திசை',
+  syncing: 'ஒத்திசைக்கிறது…',
+  workspaces: 'பணியிடங்கள்',
+  notificationsTitle: 'அறிவிப்புகள் & அலாரங்கள்',
+  date: 'தேதி',
+  notesOptional: 'குறிப்புகள் (விருப்பம்)',
+  saving: 'சேமிக்கிறது…',
+  quickBillTitle: 'விரைவு வாடிக்கையாளர் பில்',
+  customerNameOptionalLabel: 'வாடிக்கையாளர் பெயர் (விருப்பம்)',
+  billCustomerWhatsappLabel: 'வாடிக்கையாளர் WhatsApp எண் (விருப்பம்)',
+  voiceInputStart: 'குரல் உள்ளீட்டைத் தொடங்கு',
+  voiceInputStop: 'குரல் உள்ளீட்டை நிறுத்து',
+  voiceListening: 'கேட்கிறது…',
+  voiceLangSwitchLabel: 'குரல் மொழியை மாற்று',
+  muddyBtnTitle: 'பேசி உடனடி பதிவு',
+  muddyBtnSub: 'ஒரே வாக்கியத்தில் கூலி, மருந்து & செலவு பதிவு',
+  muddyTitle: 'குரல் உடனடி பதிவு',
+  muddySelectVoiceLang: 'பேசும் மொழியைத் தேர்ந்தெடுக்கவும் (செயலி மொழிக்கு தனி)',
+  muddyTapToSpeak: 'பேச தட்டவும்',
+  muddyListeningStop: 'கேட்கிறது... நிறுத்த தட்டவும்',
+  muddySpokenSentenceLabel: 'பேசிய வாக்கியம் (திருத்தலாம்)',
+  muddyTryExampleBtn: 'உதாரணம்',
+  muddyClearBtn: 'அழி',
+  muddySaveAllBtn: 'அனைத்தையும் ({count}) சேமி',
+};
+
+const mlCopy: Partial<Copy> = {
+  tagline: 'ഓരോ കൃഷിയിടത്തിന്റെയും കഥ, ഒറ്റ ഡയറിയിൽ',
+  greeting: 'നിങ്ങളുടെ കൃഷിയിടം, നിങ്ങളുടെ കഥ.',
+  intro: 'ദൈനംദിന കൃഷിപ്പണികളും ചെലവുകളും വിളവെടുപ്പ് രേഖകളും ഒരിടത്ത് സൂക്ഷിക്കുക.',
+  addActivity: 'പ്രവർത്തനം ചേർക്കുക',
+  activities: 'പ്രവർത്തനങ്ങൾ',
+  plots: 'പറമ്പുകൾ',
+  season: 'നിലവിലെ സീസൺ',
+  recentActivities: 'സമീപകാല പ്രവർത്തനങ്ങൾ',
+  viewAll: 'എല്ലാം കാണുക',
+  noActivities: 'പ്രവർത്തനങ്ങൾ ഇതുവരെ ഇല്ല',
+  startDiary: 'നിങ്ങളുടെ ഡയറി തുടങ്ങാൻ ആദ്യത്തെ കൃഷിപ്പണി ചേർക്കുക.',
+  farmerTools: 'കർഷക ഉപകരണങ്ങൾ',
+  diary: 'കൃഷി ഡയറി',
+  diarySubtitle: 'നിങ്ങളുടെ കൃഷിയിടത്തിലെ ദൈനംദിന പണികളുടെ ലളിതമായ രേഖ.',
+  home: 'ഹോം',
+  farm: 'കൃഷിയിടം',
+  records: 'രേഖകൾ',
+  more: 'കൂടുതൽ',
+  myFarm: 'എന്റെ കൃഷിയിടം',
+  settingsSubtitle: 'ഭാഷയും ആപ്പ് ക്രമീകരണങ്ങളും',
+  language: 'ആപ്പ് ഭാഷ',
+  privacyTitle: 'നിങ്ങളുടെ ഡാറ്റ, നിങ്ങളുടെ നിയന്ത്രണം',
+  activityTitle: 'പ്രവർത്തനത്തിന്റെ പേര്',
+  activityPlaceholder: 'ഉദാ. തക്കാളി തോട്ടത്തിൽ നനച്ചു',
+  category: 'പ്രവർത്തന തരം',
+  notes: 'കുറിപ്പുകൾ (ഐച്ഛികം)',
+  notesPlaceholder: 'അളവ്, ചെലവ് അല്ലെങ്കിൽ മറ്റ് വിവരങ്ങൾ…',
+  saveActivity: 'പ്രവർത്തനം സേവ് ചെയ്യുക',
+  requiredTitle: 'പ്രവർത്തനത്തിന്റെ പേര് ആവശ്യമാണ്',
+  enterActivity: 'തുടരാൻ പ്രവർത്തനത്തിന്റെ പേര് നൽകുക.',
+  deleteEntry: 'പ്രവർത്തനം നീക്കം ചെയ്യണോ?',
+  deleteConfirm: 'ഈ പ്രവർത്തനം ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കം ചെയ്യും.',
+  cancel: 'റദ്ദാക്കുക',
+  delete: 'നീക്കുക',
+  save: 'സേവ്',
+  today: 'ഇന്ന്',
+  invalidDate: 'YYYY-MM-DD രൂപത്തിൽ ശരിയായ തീയതി നൽകുക.',
+  requiredField: 'ഈ ഫീൽഡ് നിർബന്ധമാണ്.',
+  editActivity: 'പ്രവർത്തനം എഡിറ്റ് ചെയ്യുക',
+  noneOption: 'ഒന്നുമില്ല',
+  profileTab: 'പ്രൊഫൈൽ',
+  plotsTab: 'പറമ്പുകൾ',
+  cropsTab: 'വിളകൾ',
+  farmName: 'കൃഷിയിടത്തിന്റെ പേര്',
+  farmNamePlaceholder: 'ഉദാ. ഹരിത ഫാം',
+  farmerName: 'കർഷകന്റെ പേര്',
+  farmerNamePlaceholder: 'ഉദാ. രാജേഷ്',
+  village: 'ഗ്രാമം',
+  villagePlaceholder: 'ഉദാ. പാലക്കാട്',
+  taluk: 'താലൂക്ക്',
+  talukPlaceholder: 'ഉദാ. ആലത്തൂർ',
+  district: 'ജില്ല',
+  districtPlaceholder: 'ഉദാ. പാലക്കാട്',
+  stateField: 'സംസ്ഥാനം',
+  statePlaceholder: 'ഉദാ. കേരളം',
+  totalArea: 'ആകെ വിസ്തീർണ്ണം',
+  unit: 'യൂണിറ്റ്',
+  addPlot: 'പറമ്പ് ചേർക്കുക',
+  editPlot: 'പറമ്പ് എഡിറ്റ് ചെയ്യുക',
+  plotName: 'പറമ്പിന്റെ പേര്',
+  plotArea: 'വിസ്തീർണ്ണം',
+  addCrop: 'വിള ചേർക്കുക',
+  editCrop: 'വിള എഡിറ്റ് ചെയ്യുക',
+  cropName: 'വിളയുടെ പേര്',
+  seasonField: 'സീസൺ',
+  sowingDate: 'വിതച്ച തീയതി',
+  expectedHarvestDate: 'പ്രതീക്ഷിക്കുന്ന വിളവെടുപ്പ് തീയതി',
+  expenses: 'ചെലവുകൾ',
+  income: 'വരുമാനം',
+  addExpense: 'ചെലവ് ചേർക്കുക',
+  addIncome: 'വരുമാനം ചേർക്കുക',
+  amount: 'തുക (₹)',
+  financeCategory: 'വിഭാഗം',
+  financeDate: 'തീയതി',
+  totalExpenses: 'ആകെ ചെലവ്',
+  totalIncome: 'ആകെ വരുമാനം',
+  netBalance: 'അറ്റാദായം',
+  harvests: 'വിളവെടുപ്പുകൾ',
+  addHarvest: 'വിളവെടുപ്പ് ചേർക്കുക',
+  harvestDate: 'വിളവെടുപ്പ് തീയതി',
+  quantity: 'അളവ്',
+  sellingPrice: 'വിൽപ്പന വില',
+  buyer: 'വാങ്ങുന്നയാൾ',
+  recordsOverviewTab: 'ചുരുക്കം',
+  financeTab: 'ചെലവ് / വരുമാനം',
+  harvestsTab: 'വിളവെടുപ്പ്',
+  marketTab: 'മാർക്കറ്റ്',
+  backupRestore: 'ബാക്കപ്പ് & റീസ്റ്റോർ',
+  account: 'അക്കൗണ്ട്',
+  signIn: 'സൈൻ ഇൻ',
+  signOut: 'സൈൻ ഔട്ട്',
+  createAccount: 'അക്കൗണ്ട് സൃഷ്ടിക്കുക',
+  syncNow: 'ഇപ്പോൾ സിങ്ക് ചെയ്യുക',
+  syncing: 'സിങ്ക് ചെയ്യുന്നു…',
+  workspaces: 'വർക്ക്‌സ്പേസുകൾ',
+  notificationsTitle: 'നോട്ടിഫിക്കേഷനുകളും അലാറങ്ങളും',
+  date: 'തീയതി',
+  notesOptional: 'കുറിപ്പുകൾ (ഐച്ഛികം)',
+  saving: 'സേവ് ചെയ്യുന്നു…',
+  quickBillTitle: 'ക്വിക്ക് കസ്റ്റമർ ബിൽ',
+  customerNameOptionalLabel: 'കസ്റ്റമറുടെ പേര് (ഐച്ഛികം)',
+  billCustomerWhatsappLabel: 'കസ്റ്റമറുടെ WhatsApp നമ്പർ (ഐച്ഛികം)',
+  voiceInputStart: 'വോയ്‌സ് ഇൻപുട്ട് തുടങ്ങുക',
+  voiceInputStop: 'വോയ്‌സ് ഇൻപുട്ട് നിർത്തുക',
+  voiceListening: 'കേൾക്കുന്നു…',
+  voiceLangSwitchLabel: 'വോയ്‌സ് ഭാഷ മാറ്റുക',
+  muddyBtnTitle: 'പറഞ്ഞ് രേഖപ്പെടുത്തുക',
+  muddyBtnSub: 'ഒറ്റ വാചകത്തിൽ കൂലി, മരുന്ന്, ചെലവ് എന്നിവ രേഖപ്പെടുത്താം',
+  muddyTitle: 'വോയ്‌സ് തൽക്ഷണ രേഖ',
+  muddySelectVoiceLang: 'സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക (ആപ്പ് ഭാഷയിൽ നിന്ന് വ്യത്യസ്തം)',
+  muddyTapToSpeak: 'സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക',
+  muddyListeningStop: 'കേൾക്കുന്നു... നിർത്താൻ ടാപ്പ് ചെയ്യുക',
+  muddySpokenSentenceLabel: 'പറഞ്ഞ വാചകം (തിരുത്താം)',
+  muddyTryExampleBtn: 'ഉദാഹരണം',
+  muddyClearBtn: 'മായ്ക്കുക',
+  muddySaveAllBtn: 'എല്ലാം ({count}) സേവ് ചെയ്യുക',
+};
+
+function withEnglishFallback(partial: Partial<Copy>): Copy {
+  return { ...baseCopy.en, ...partial };
+}
+
+export const copy: Record<Language, Copy> = {
+  en: baseCopy.en,
+  kn: baseCopy.kn,
+  te: withEnglishFallback(teCopy),
+  ta: withEnglishFallback(taCopy),
+  ml: withEnglishFallback(mlCopy),
+  hi: baseCopy.hi,
 };
