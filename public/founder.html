@@ -25,7 +25,8 @@
     content="Meet Akshay Kumar K N, Founder &amp; Architect of BhoomiShakti and BS Vaani (BS Diary)—connecting Indian farmers, dairy sheds, mandis, retailers, wholesalers, and households across 7 languages."
   />
   <meta property="og:url" content="https://app.bhoomishakti.in/founder.html" />
-  <meta property="og:image" content="https://app.bhoomishakti.in/images/akshay-kumar-kn.jpg" />
+  <!-- IMAGE 1: WhatsApp & LinkedIn Preview Photo -->
+  <meta property="og:image" content="https://raw.githubusercontent.com/Akshay-appu/BHOOMIIMAGE/main/team/akshay.jpeg" />
   <meta property="og:site_name" content="BS Vaani by BhoomiShakti" />
 
   <!-- Twitter Card -->
@@ -35,9 +36,11 @@
     name="twitter:description"
     content="Founder &amp; Developer of BS Vaani (BS Diary) and the BhoomiShakti AgriTech ecosystem from Karnataka, India."
   />
-  <meta name="twitter:image" content="https://github.com/Akshay-appu/BHOOMIIMAGE/blob/main/team/akshay.jpeg?raw=true" />
+  <!-- IMAGE 2: Twitter / X Card Photo -->
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/Akshay-appu/BHOOMIIMAGE/main/team/akshay.jpeg" />
 
   <!-- Rich Structured Data for Google Knowledge Graph -->
+  <!-- IMAGE 3: Google Search Structured Data Photo (inside "image" field below) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,7 +50,7 @@
         "@id": "https://app.bhoomishakti.in/founder.html#person",
         "name": "Akshay Kumar K N",
         "url": "https://app.bhoomishakti.in/founder.html",
-        "image": "https://app.bhoomishakti.in/images/akshay-kumar-kn.jpg",
+        "image": "https://raw.githubusercontent.com/Akshay-appu/BHOOMIIMAGE/main/team/akshay.jpeg",
         "jobTitle": "Founder & Software Architect",
         "worksFor": {
           "@id": "https://www.bhoomishakti.in/#organization"
@@ -293,6 +296,7 @@
       height: 156px;
       border-radius: 50%;
       object-fit: cover;
+      object-position: center top;
       border: 4px solid rgba(255, 255, 255, 0.9);
       background: #dcfce7;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
@@ -731,13 +735,16 @@
     <section class="hero" aria-label="Founder introduction">
       <div class="hero-grid">
         <div class="avatar-wrap">
+          <!-- IMAGE 4: Visible Founder Portrait -->
           <img
-            src="/images/akshay-kumar-kn.jpg"
-            onerror="this.onerror=null;this.src='/images/akshay-kumar-kn.png';"
+            src="https://raw.githubusercontent.com/Akshay-appu/BHOOMIIMAGE/main/team/akshay.jpeg"
+            onerror="this.onerror=null;this.src='/images/akshay-kumar-kn.jpg';"
             alt="Akshay Kumar K N — Founder of BhoomiShakti and BS Vaani"
             class="avatar"
             width="156"
             height="156"
+            loading="eager"
+            decoding="async"
           />
           <span class="avatar-badge" title="Verified Founder">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -963,7 +970,7 @@
           </div>
         </div>
 
-        <div class="feature-card">
+        <!-- <div class="feature-card">
           <h3>Core Engineering Stack</h3>
           <div class="pill-group">
             <span class="pill">React Native &amp; Expo</span>
@@ -977,7 +984,7 @@
             <span class="pill">AI / ML &amp; Voice</span>
             <span class="pill">ESP32 &amp; IoT</span>
           </div>
-        </div>
+        </div> -->
       </div>
     </section>
   </main>
